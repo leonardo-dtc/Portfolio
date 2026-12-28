@@ -1,7 +1,8 @@
 'use strict';
 /* v6 · the pixel edition · sound.js: every sound of the site.
-   Owner: the sound builder (rounds three and four). Contract: v6/BUILD.md,
-   "Round three", "Sound", and "Round four", "The player". Round four plays
+   Owner: the sound builder (rounds three, four and seven). Contract: v6/BUILD.md,
+   "Round three", "Sound", "Round four", "The player", and "Round seven", "The
+   sounds of space" (all synthesized). Round four plays
    recordings: the effects and beds tools/v6-audio-build.py cut into
    assets/audio/ (sounds.json; SOURCES.md says where each came from) and the
    two pieces tools/v6-music-build.py made (music.json). Every other sound, and
@@ -15,6 +16,8 @@
                       pan (-1 .. 1), rate (pitch and speed, default 1), delay (s),
                       x (art px across V6.stage.W: pans it, gently, by half) }.
                       An unknown name is silent.
+     hush(name, fade) what still sounds of a one-shot goes, over fade (default 0.4 s):
+                      for a long one whose picture has closed
      loop(name, o)    a bed -> { set({ gain, x, pan }), stop(fade) }. It fades in
                       over 0.45 s and out over fade (default 0.45 s); set() eases
                       the gain (a gust) in about 0.3 s. One bed per name: asking
@@ -55,8 +58,9 @@
                       the start of the piece; 'music:summer': the phrase.
                       'synth:' + name renders the synthesized version of a recorded
                       name. raw: a synthesized bed's own mix, unscaled and straight
-                      out (to measure its NORM). Seeded, so a level repeats. It
-                      fetches and decodes what it needs, with or without a context.
+                      out (to measure its NORM). opt.rate: a one-shot's rate.
+                      Seeded, so a level repeats (to 1 dB in the peak of a click).
+                      It fetches and decodes what it needs, with or without a context.
      _catalogue       [[group, [names]]] as in BUILD.md, plus the extras and the pieces
      _class(name)     'ui' | 'tick' | 'him' | 'game' | 'bed' | 'music' (its level target)
      _dur(name)       how long to render it for (s): a recorded name its longest
@@ -66,7 +70,7 @@
      _play(name, o, how), _loop(name, o, how)   how 'rec' | 'synth': only that version
      _piece(name)     a piece's whole entry, strokes and rests included
      _addPieces(json, base)   more pieces (dev/audio/alt.json), for music() only
-     _duck(kind)      'term' | 'game' | 'none': the ducking, by hand; without an
+     _duck(kind)      'term' | 'game' | 'film' | 'none': the ducking, by hand; without an
                       argument, what it is: { want, gain, hz }
      _loaded()        a promise: both manifests have arrived or failed
      _files()         every file asked for: { url, what, name, state, bytes }
@@ -115,12 +119,19 @@
      plays at the level the levels tool measures.
      Ducking: while the laptop's screen (scene 'terminal') is on, the amb bus
      dips 6 dB through a lowpass at 1 kHz; while a game ('game-...') is, it
-     dips 12 dB; each eases over 0.4 s and back, following V6.on('route') and
-     V6.active(). The laptop's own whirr (amb.term, OWN) is not ducked by its
-     own screen: it would sit 6 dB under the beds' level there, its only place.
+     dips 12 dB; under a film of space 18 dB, so that the film's own sound is
+     heard, and its silence; each eases over 0.4 s and back, following
+     V6.on('route'), V6.on('transition') and V6.active(). The laptop's own
+     whirr (amb.term, OWN) is not ducked by its own screen: it would sit 6 dB
+     under the beds' level there, its only place.
      The pond stops its beds as it hides, so its wind is kept on behind the
      laptop's screen (behind), dipped and muffled, until he is back; the hut and
      the games have no bed, so a game has nothing to dip.
+     Space: a film's sound (film.*, started by main.js) ends with the film: a
+     click that skips it fades it in 0.25 s, a film over it in 0.1 s. A place's
+     own one-shots (PLACE) fade in 0.4 s as he leaves it; the Tesseract's may
+     ring on into the way home. The three pins' animals take turns: one fades
+     as the next is woken.
      The graph: each voice -> its group's bus -> the master -> a 9 kHz
      lowpass (nothing stings up there) -> a gentle compressor (-18 dB, 3:1,
      knee 12) -> the speakers. The game bus has its own 5.2 kHz lowpass (chip
@@ -164,11 +175,12 @@
    one place. The compressor starts cold in a fresh context, so in the running
    site a one-shot plays some 4 to 7 dB over what the tool reports, recorded
    or not. Measured as the site plays them (the worst take or seed, RMS over
-   the part that sounds; 84 names, none flagged): the interface RMS -43.1
-   (ui.page) to -38.1 (term.on), peaks -24.1 at most (ui.wipe); ticks -46.5 and
-   -45.8; him -41.8 (page.flip) to -36.1 (glove.save), peaks -20.2 at most
+   the part that sounds; 148 names, one flag: the interface's spread is 6.5 dB
+   since round six, by space.fall at -36.6): the interface RMS -43.1 (ui.page)
+   to -38.0 (term.on) but for that one, peaks -24.1 at most (ui.wipe); ticks
+   -46.5 and -45.8; him -41.8 (page.flip) to -36.1 (glove.save), peaks -20.2 at most
    (hut.door.open); games -36.0 to -31.0, peaks -19.1 at most; beds -42.5
-   (amb.lantern) to -39.5 (amb.stage), peaks -31.0 at most; the pieces peak at
+   (amb.lantern) to -39.5 (amb.stage), peaks -30.3 at most (amb.venus); the pieces peak at
    -12.0 (bach) and -15.3 (bruch), RMS -31.4 both, and the phrase, which
    stands in for a piece whose file fails, is as loud (peaks -22.9, RMS -31.3).
 
@@ -271,6 +283,81 @@
      term.move      the menu's cursor: a 30 ms triangle blip, one per 60 ms at most (a tick)
      term.select    a choice: two triangle blips rising a fifth
      amb.term   [R] (bed) the laptop's fan, very soft, and a low hum
+   space (round seven, all synthesized; bus him but where it says ui). No
+   tune of anyone's: what is tuned is tuned to the viola's open strings
+     space.in, space.out, space.fall (ui) round six's zooms and fall (no longer called)
+     space.pick (ui) something out there chosen: two small notes
+     amb.space      (bed) the quiet between: a low open fifth and a breath of noise
+     amb.hole       (bed) an open fifth that sinks and never lands, and what is on
+                    its way in, going round from ear to ear
+     sun.flare      a loop of fire: a slow roar, a low swell under it, sparks
+     ship.lift      his ship goes up, 1.25 s: a thump, a crackling push that brightens
+     suit.step, suit.jump, suit.land   him in his suit, short and soft, three of
+                    each: a sole and the cloth of the leg; a push and a breath; a
+                    thud and what hangs on the pack
+   the films (as long as they are in ms, and in step with them)
+     film.launch    2200: lit behind the trees, past us at .8 s, then quiet and a fifth
+     film.reentry   2000: fire to .9 s, the clouds, down at 1.8 s
+     film.moon      2400: a push, a glide past from side to side, the lander's jet, its feet at 2 s
+     film.pull      1900 (1500 out of the hole): a pitch that falls back, eight small lights
+     film.dive      1700: down the rail and round, loudest at .95 s
+     film.approach  2400: the crossing to 1 s, then a place's own air, slowing
+     film.ascent    2000: goes on from ship.lift; the air thins, a spark at 1.5 s
+     film.hyper     2800: it gathers, jumps at .54 s, the rush, out at 2.22 s with a soft ring
+     film.spiral    2200: round and round, faster and lower
+     film.fall      3200: faster and faster to 1.7 s, nothing to 2 s, then thread after
+                    thread of light, high up
+     film.light     2400: a warm chord opens over .8 s, then grains as soft as snow
+     film.home      1100: a zip, left to right, and two notes
+   the Earth and the Voyagers
+     pin.dragon     a cymbal's swell, a small gong that bends up, wooden blocks and
+                    a small drum in a figure of their own, the gong once more
+     pin.geese      seven honks a long way off, left to right, wings, and an echo
+     pin.gator      drops, a splash, a low growl, the jaws at 3.07 s, under again
+     voyager.ping   a thin tone sent; 1.2 s after its end a fainter one comes back
+     voyager.record the cover off, the needle down at 2.4 s, crackle, and G and D
+                    bowed plainly together on the phrase's viola (no vibrato), 6.9 s
+   the Moon
+     amb.moon       (bed) no air: his own slow breath, the suit's fan, a radio's hiss
+     flag.plant     two pushes .8 s apart, and a flutter that dies away
+     puck.space     a slap felt in the stick, and a tone that goes on and on, up
+   Mercury
+     amb.mercury    (bed) a low hum, and the dry ticks of metal cooling and warming
+     mercury.sizzle, mercury.frost   the lit side; the dark one, crystal by crystal
+   Venus
+     amb.venus      (bed) a heavy rumble, pressed down, and steel that creaks
+     venus.hiss     a shower that never lands: a dull hiss and drops, 4.4 s
+     venus.thunder  no crack, a weight that rolls
+     venus.erupt    a grumble, the burst at .9 s, what it threw landing from 3.3 s
+     umbrella       the catch, the cloth filling, tight at .33 s
+   Mars
+     amb.mars       (bed) a thin, high wind that comes and goes, with grit in it
+     mars.rover     2 s of motors and sand; again within 1.5 s it runs on without a seam
+     mars.heli      3.5 s of rotor (19 beats a second); again within 2.2 s, the same
+     mars.devil     three turns round him, up and down again, 3.5 s
+     mars.dusk      a warm third that sinks to a cool open fifth as the Sun goes, 5.5 s
+   Jupiter
+     amb.jupiter    (bed) deep, wide: two winds, one up as the other is down
+     jupiter.burner the balloon's burner (at a low rate, its vent)
+     jupiter.thunder  a crack, and three rolls that part to both sides
+     jupiter.swirl  round the storm's edge, from ear to ear
+   Saturn
+     amb.saturn     (bed) glass that hardly sounds, and now and then a long quiet chime
+     saturn.ice, saturn.skate   two pieces of ring meet; one long edge, and the slab hums
+     saturn.chime   the rings plucked, seven notes from the outside in
+   Uranus
+     amb.uranus     (bed) breath over the neck of something very large
+     uranus.visor, uranus.whiff   the seal and the glass; a sniff, and a sinking wobble
+     uranus.winter  the Sun goes down for 21 years: a tick for each, and the cold, 6.6 s
+   Neptune
+     amb.neptune    (bed) a roaring wind a long way off, in gusts
+     neptune.gust, neptune.catch, neptune.line   one gust from side to side; a diamond
+                    in the glove (at a low rate, off the helmet); the reel runs
+   the Tesseract
+     amb.tesseract  (bed) C G D A, each string coming and going by itself, all of
+                    it breathing: noise through very narrow filters
+     tess.strand    a plucked string, C3 at rate 1 (1.498 G3, 2.245 D4, 3.364 A4), 4 s
+     tess.knock, tess.light   two soft raps on wood and glass; a slow bell on C
    games (bus game; square, pulse, triangle and noise, short; all synthesized)
      game.start     a quick pulse arpeggio up (C5 E5 G5 C6)
      game.pause     two triangle blips falling; resume plays it a step higher
@@ -374,6 +461,19 @@
     'fire.pop': -11.4, 'fire.log': -17,
     /* space (round six): the zooms and the pick with the interface, the fall with the world */
     'space.in': -22, 'space.out': -22, 'space.pick': -19, 'space.fall': -22,
+    /* space (round seven): RMS -41.5 (his steps in the suit) to -37 (the launch); where a sound has one sharp peak, that sets it */
+    'sun.flare': -25.7, 'ship.lift': -24.8, 'suit.step': -17.5, 'suit.jump': -17.5, 'suit.land': -21.7,
+    'film.launch': -23.9, 'film.reentry': -23.0, 'film.moon': -20.5, 'film.pull': -24.0, 'film.dive': -23.9, 'film.approach': -22.7, 'film.ascent': -23.2, 'film.hyper': -23.1, 'film.spiral': -23.0, 'film.fall': -21.9, 'film.light': -22.2, 'film.home': -14.5,
+    'pin.dragon': -17.4, 'pin.geese': -17.7, 'pin.gator': -20.6, 'voyager.ping': -20.1, 'voyager.record': -25.1,
+    'flag.plant': -16.3, 'puck.space': -14.3,
+    'mercury.sizzle': -14.8, 'mercury.frost': -13.3,
+    'venus.hiss': -16.2, 'venus.thunder': -22.2, 'venus.erupt': -22.7, 'umbrella': -24.3,
+    'mars.rover': -24.1, 'mars.heli': -23.5, 'mars.devil': -14.5, 'mars.dusk': -22.4,
+    'jupiter.burner': -27.2, 'jupiter.thunder': -21.2, 'jupiter.swirl': -21.4,
+    'saturn.ice': -18.0, 'saturn.skate': -16.6, 'saturn.chime': -22.0,
+    'uranus.visor': -16.7, 'uranus.whiff': -22.8, 'uranus.winter': -23.8,
+    'neptune.gust': -20.8, 'neptune.catch': -16.1, 'neptune.line': -16.1,
+    'tess.strand': -22.5, 'tess.knock': -19.6, 'tess.light': -22.5,
     /* games: RMS -36 (the move tick) to -31 (the jingles) */
     'game.start': -19.5, 'game.pause': -22.1, 'game.over': -22.4, 'game.win': -19.5, 'game.best': -19.8,
     'run.jump': -9.6, 'run.duck': -11.9, 'run.land': -11.5, 'run.hit': -12.6, 'resurface.pick': -18.3, 'resurface.turn': -9.8,
@@ -383,6 +483,7 @@
     /* beds: RMS about -40.5 (the lantern's flame and the laptop's fan a little under,
        the fire's pops need the room); the clipper bounds every peak under -30 */
     'amb.wind': -31.2, 'amb.lantern': -33.2, 'amb.stage': -31.3, 'amb.lab': -28.4, 'amb.fire': -31.2, 'amb.term': -32.4, 'amb.space': -31.8,
+    'amb.hole': -30.7, 'amb.moon': -31.1, 'amb.mercury': -31.8, 'amb.venus': -30.6, 'amb.mars': -33.2, 'amb.jupiter': -30.8, 'amb.saturn': -31.4, 'amb.uranus': -31.1, 'amb.neptune': -30.7, 'amb.tesseract': -31.2,
     /* the phrase: as loud as the pieces it stands in for (RMS -31.3) */
     'music:summer': -24.5
   };
@@ -427,7 +528,18 @@
     ['lab', ['lab.knob', 'lab.slide', 'lab.bubble', 'amb.lab']],
     ['camp', ['amb.fire', 'fire.pop', 'fire.log']],
     ['terminal', ['term.zoom', 'term.zoomout', 'term.on', 'term.off', 'term.key', 'term.move', 'term.select', 'amb.term']],
-    ['space', ['space.in', 'space.out', 'space.pick', 'space.fall', 'amb.space']],
+    ['space', ['space.in', 'space.out', 'space.pick', 'space.fall', 'amb.space', 'amb.hole', 'sun.flare', 'ship.lift', 'suit.step', 'suit.jump', 'suit.land']],
+    ['the films', ['film.launch', 'film.reentry', 'film.moon', 'film.pull', 'film.dive', 'film.approach', 'film.ascent', 'film.hyper', 'film.spiral', 'film.fall', 'film.light', 'film.home']],
+    ['the Earth and the Voyagers', ['pin.dragon', 'pin.geese', 'pin.gator', 'voyager.ping', 'voyager.record']],
+    ['the Moon', ['amb.moon', 'flag.plant', 'puck.space']],
+    ['Mercury', ['amb.mercury', 'mercury.sizzle', 'mercury.frost']],
+    ['Venus', ['amb.venus', 'venus.hiss', 'venus.thunder', 'venus.erupt', 'umbrella']],
+    ['Mars', ['amb.mars', 'mars.rover', 'mars.heli', 'mars.devil', 'mars.dusk']],
+    ['Jupiter', ['amb.jupiter', 'jupiter.burner', 'jupiter.thunder', 'jupiter.swirl']],
+    ['Saturn', ['amb.saturn', 'saturn.ice', 'saturn.skate', 'saturn.chime']],
+    ['Uranus', ['amb.uranus', 'uranus.visor', 'uranus.whiff', 'uranus.winter']],
+    ['Neptune', ['amb.neptune', 'neptune.gust', 'neptune.catch', 'neptune.line']],
+    ['the Tesseract', ['amb.tesseract', 'tess.strand', 'tess.knock', 'tess.light']],
     ['games', ['game.start', 'game.pause', 'game.over', 'game.win', 'game.best', 'run.jump', 'run.duck', 'run.land', 'run.hit',
       'resurface.pick', 'resurface.turn', 'resurface.crash', 'icehouse.move', 'icehouse.rotate', 'icehouse.drop', 'icehouse.clear',
       'thinice.test', 'thinice.mark', 'thinice.crack', 'thinice.clear', 'butterfly.shot', 'butterfly.save', 'butterfly.goal']],
@@ -550,10 +662,11 @@
 
   /* ---------------------------------------------------------- ducking
      While the laptop's screen is on, the beds dip 6 dB through a lowpass at
-     1 kHz; while a game is, they dip 12 dB. Each eases over 0.4 s and back.
-     The route says which (V6.active() once V6.emit('route') has fired). */
-  const DUCK = { none: [0, 0], term: [-6, 1000], game: [-12, 0] };
-  let duckWant = 'none';
+     1 kHz; while a game is, they dip 12 dB; under a film of space, 18, for its
+     own sound (and its silences). Each eases over 0.4 s and back. The route says
+     which (V6.active() once V6.emit('route') has fired), and a film's start and end. */
+  const DUCK = { none: [0, 0], term: [-6, 1000], game: [-12, 0], film: [-18, 0] };
+  let duckWant = 'none', filming = false;
   const duckOf = id => (id === 'terminal' ? 'term' : typeof id === 'string' && id.indexOf('game-') === 0 ? 'game' : 'none');
   /* what a ramp planned { a, b, t0, d } has reached at t (exp: a ratio a second, as exponentialRampToValueAtTime) */
   const planAt = (p, t) => { const u = p.d > 0 ? clamp((t - p.t0) / p.d, 0, 1) : 1; return p.exp ? p.a * Math.pow(p.b / p.a, u) : p.a + (p.b - p.a) * u; };
@@ -583,12 +696,32 @@
   let behind = null, sceneWas = null;
   function onRoute() {
     const id = V6.active ? V6.active() : null;
-    duckTo(duckOf(id));
+    duckTo(filming ? 'film' : duckOf(id));
+    const here = id === 'space' && V6.state ? V6.state.place : null;
+    fadeOut(n => { const p = placeOf(n); return !!p && p !== here; }, 0.4, 0.1);
     if (id === 'terminal') { if (sceneWas === 'pond' && !behind) behind = loop('amb.wind'); }
     else if (behind) { if (id !== 'pond') behind.stop(0.6); behind = null; }
     sceneWas = id;
   }
-  if (typeof V6.on === 'function') V6.on('route', onRoute);
+  /* a film's sound is as long as the film: a click that skips it, or a new film over it, ends both */
+  function onTransition(e) {
+    if (!e || e.kind !== 'film') return;
+    filming = e.phase === 'start';
+    fadeOut(n => n.indexOf('film.') === 0, filming ? 0.1 : 0.25, 0.12);
+    duckTo(filming ? 'film' : duckOf(V6.active ? V6.active() : null));
+  }
+  if (typeof V6.on === 'function') { V6.on('route', onRoute); V6.on('transition', onTransition); }
+  /* the place in space a sound belongs to: what still sounds of it as he leaves goes with it (the
+     Tesseract's bell may ring on into the way home) */
+  const PLACE = { pin: 'earth', voyager: 'solar', flag: 'moon', umbrella: 'venus' };
+  ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].forEach(p => { PLACE[p] = p; });
+  const placeOf = name => (name === 'puck.space' ? 'moon' : PLACE[name.split('.')[0]]);
+  /** the voices of every name that passes test, if they have more than left s to go: out over fade s */
+  function fadeOut(test, fade, left) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (const n in voices) if (test(n)) for (const v of voices[n]) if (v.end > t + left) steal(v, t, fade);
+  }
 
   /* ---------------------------------------------------------- voices
      v.out is where a recipe plays into; v.src(node, t0, t1, offset, len)
@@ -616,13 +749,15 @@
     };
     return v;
   }
-  function steal(v, t) {
+  /** a voice cut short: out over fade s (15 ms, to make room for the next, when it is not given) */
+  function steal(v, t, fade) {
     if (!v || v.stolen) return;
     v.stolen = true;
+    fade = fade || 0.015;
     const g = v.out.gain;
-    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.015); } catch (e) { /* ended */ }
-    for (const s of v.srcs) try { s.stop(t + 0.02); } catch (e) { /* ended */ }
-    v.end = t + 0.02;
+    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade); } catch (e) { /* ended */ }
+    for (const s of v.srcs) try { s.stop(t + fade + 0.005); } catch (e) { /* ended */ }
+    v.end = t + fade + 0.005;
   }
 
   /* ---------------------------------------------------------- building blocks
@@ -908,6 +1043,454 @@
   def('space.fall', 'ui', 1, 1.2, (c, v, t, o, r) => M(
     T(c, v, t, { f0: 330 * r, f1: 55 * r, g: 0.9, a: 0.08, h: 0.5, p: 0.42, d: 0.4 }),
     N(c, v, t, { k: 'brown', f: 'lowpass', f0: 900 * r, f1: 140 * r, q: 0.7, a: 0.2, h: 0.4, p: 0.4, d: 0.4 })));
+  /* space (round seven). What the films and the places need beside the blocks
+     above: Sw, a voice drawn with lines of points [s, value], and Rg, a struck
+     thing: partials that ring down each in its own time. */
+  /** a line through points on a param, from t: by ratio (exp) for pitches; k scales it */
+  function line(p, t, a, exp, k) {
+    k = k || 1;
+    if (!Array.isArray(a)) { p.setValueAtTime(a * k, t); return; }
+    p.setValueAtTime(a[0][1] * k, t + a[0][0]);
+    for (let i = 1; i < a.length; i++) p[exp ? 'exponentialRampToValueAtTime' : 'linearRampToValueAtTime'](a[i][1] * k, t + a[i][0]);
+  }
+  /** a swell: noise { k, f: filter type, q } or a tone { w, det (cents), lp: its lowpass }, with
+      hz, g (its first and last points are where it starts and ends), pan as lines, r the rate,
+      am: { hz, d, pan } a flutter of depth d that may also swing it from side to side */
+  function Sw(c, v, t, s) {
+    const r = s.r || 1, e = amp(c, 0), t0 = t + s.g[0][0], end = t + s.g[s.g.length - 1][0];
+    let n, head, off;
+    if (s.k) {
+      const f = bq(c, s.f || 'bandpass', 1000, s.q === undefined ? 0.8 : s.q);
+      n = c.createBufferSource(); n.buffer = noise(c, s.k); n.loop = true; off = rand() * n.buffer.duration * 0.8;
+      line(f.frequency, t, s.hz, true, r); n.connect(f); head = f;
+      if (s.f === 'lowpass') { head = bq(c, 'highpass', 80, 0.6); f.connect(head); }   // what no small speaker can play would only eat the headroom
+    } else {
+      n = osc(c, s.w || 'sine', 440); if (s.det) n.detune.value = s.det;
+      line(n.frequency, t, s.hz, true, r); head = n;
+      if (s.lp) { const f = bq(c, 'lowpass', 1000, 0.7); line(f.frequency, t, s.lp, true, r); head.connect(f); head = f; }
+    }
+    line(e.gain, t, s.g);
+    head.connect(e); head = e;
+    let side = null;
+    if ((s.pan || (s.am && s.am.pan)) && c.createStereoPanner) { side = c.createStereoPanner(); if (s.pan) line(side.pan, t, s.pan); }
+    if (s.am) {
+      const o = osc(c, 'sine', 1), g = amp(c, 1 - s.am.d / 2), a = amp(c, s.am.d / 2);
+      line(o.frequency, t, s.am.hz, true); o.connect(a); a.connect(g.gain); head.connect(g); head = g;
+      if (side && s.am.pan) { const b = amp(c, s.am.pan); o.connect(b); b.connect(side.pan); }
+      v.src(o, t0, end + 0.005);
+    }
+    if (side) { head.connect(side); head = side; }
+    head.connect(v.out);
+    v.src(n, t0, end + 0.005, off);
+    return end;
+  }
+  /** a struck thing: f its pitch, parts [[ratio, gain, s to fall 60 dB], ...], a the attack, p times every gain, f1 a pitch it bends to in g s */
+  function Rg(c, v, t, s) {
+    let end = t;
+    for (const [k, p, d] of s.parts) end = M(end, T(c, v, t, { w: s.w, f0: s.f * k, f1: s.f1 ? s.f1 * k : 0, g: s.g, a: s.a === undefined ? 0.003 : s.a, p: p * (s.p || 1), d: d * (s.d || 1), dt: s.dt }));
+    return end;
+  }
+  const GLASS = [[1, 1, 1], [2.76, 0.28, 0.5], [5.4, 0.08, 0.22]];              // a glass bar's partials
+  const GONG = [[1, 1, 1], [1.47, 0.6, 0.8], [2.09, 0.5, 0.62], [2.56, 0.3, 0.5], [3.39, 0.2, 0.34], [4.08, 0.12, 0.25]];
+  const any = a => a[Math.floor(rand() * a.length)];
+
+  /* him in his suit: heard all the time, so short, soft and never twice the same (three of each) */
+  def('suit.step', 'him', 2, 0.13, (c, v, t, o, r) => {
+    const [k, f, d] = any([[1, 1500, 0.012], [0.92, 1250, 0.022], [1.08, 1800, 0.006]]);
+    return M(
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 560 * r * k, q: 0.7, a: 0.006, p: 0.6, d: 0.08 }),
+      T(c, v, t, { f0: 165 * r * k, f1: 115 * r * k, g: 0.05, a: 0.005, p: 0.22, d: 0.07 }),
+      N(c, v, t, { k: 'pink', f0: f * r, q: 1.1, lin: true, a: 0.018, h: 0.01, p: 0.16, d: 0.06, dt: d }));   // the cloth of the leg
+  });
+  def('suit.jump', 'him', 2, 0.36, (c, v, t, o, r) => {
+    const k = any([1, 0.94, 1.07]);
+    return M(
+      N(c, v, t, { k: 'pink', f0: 480 * r * k, f1: 1250 * r * k, q: 1, lin: true, a: 0.07, h: 0.02, p: 0.42, d: 0.24 }),
+      T(c, v, t, { f0: 120 * r * k, f1: 205 * r * k, g: 0.12, a: 0.012, p: 0.26, d: 0.15 }),
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 420 * r, q: 0.7, a: 0.004, p: 0.4, d: 0.07 }));
+  });
+  def('suit.land', 'him', 2, 0.24, (c, v, t, o, r) => {
+    const [k, n, f] = any([[1, 2, 2100], [0.93, 3, 1800], [1.07, 1, 2400]]);
+    return M(
+      T(c, v, t, { f0: 128 * r * k, f1: 78 * r * k, g: 0.09, a: 0.005, p: 0.5, d: 0.16 }),
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 620 * r * k, q: 0.7, a: 0.004, p: 0.6, d: 0.12 }),
+      Gr(c, v, t, { n, span: 0.07, f0: f * r, q: 3, p: 0.12, gd: 0.014, dt: 0.035 }));                        // what hangs on the pack
+  });
+
+  /* his ship, the Sun */
+  def('ship.lift', 'him', 1, 1.26, (c, v, t, o, r) => M(
+    T(c, v, t, { f0: 105 * r, f1: 58 * r, g: 0.18, a: 0.006, p: 0.4, d: 0.3 }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0, 260], [0.3, 420], [1.25, 1500]], g: [[0, 0], [0.04, 0.5], [0.3, 0.55], [0.85, 0.9], [1.05, 0.8], [1.25, 0]], am: { hz: 27, d: 0.35 } }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.7, hz: [[0, 700], [1.25, 2100]], g: [[0, 0], [0.3, 0.1], [0.95, 0.3], [1.25, 0]] }),
+    Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 58], [0.3, 62], [1.25, 104]], lp: [[0, 260], [1.25, 620]], g: [[0, 0], [0.2, 0.14], [0.95, 0.2], [1.25, 0]] })));
+  def('sun.flare', 'him', 1, 2.42, (c, v, t, o, r) => M(
+    Sw(c, v, t, { r, k: 'pink', f: 'lowpass', q: 0.8, hz: [[0, 220], [0.5, 1500], [1.2, 700], [2.4, 240]], g: [[0, 0], [0.12, 0.3], [0.42, 0.75], [1.1, 0.42], [1.8, 0.14], [2.4, 0]], am: { hz: [[0, 9], [2.4, 4]], d: 0.3 } }),
+    Sw(c, v, t, { r, hz: [[0, 98], [0.5, 165], [2.4, 110]], g: [[0, 0], [0.4, 0.26], [1.1, 0.14], [2.3, 0]] }),
+    Sw(c, v, t, { r, w: 'triangle', hz: [[0, 294], [0.6, 440], [2.4, 330]], g: [[0.1, 0], [0.6, 0.06], [1.4, 0.03], [2.3, 0]] }),
+    Gr(c, v, t, { n: 16, span: 1.3, f0: 2600 * r, q: 1, p: 0.09, gd: 0.02, dt: 0.3 })));
+
+  /* the films: as long as they are, and in step with what they show */
+  def('film.launch', 'him', 1, 2.22, (c, v, t, o, r) => M(             // lit behind the trees, past us at .8 s, then the Earth comes up
+    T(c, v, t, { f0: 98 * r, f1: 52 * r, g: 0.25, a: 0.012, p: 0.5, d: 0.5, dt: 0.04 }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0, 200], [0.35, 380], [0.8, 1700], [1.2, 620], [2.2, 240]], g: [[0, 0], [0.1, 0.5], [0.4, 0.5], [0.8, 1], [1.15, 0.45], [1.7, 0.1], [2.2, 0]], am: { hz: [[0, 24], [2.2, 18]], d: 0.35 } }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.9, hz: [[0, 420], [0.8, 2300], [1.4, 800]], g: [[0, 0], [0.4, 0.08], [0.8, 0.42], [1.1, 0.14], [1.6, 0]], pan: [[0, 0.25], [0.8, 0], [1.6, -0.25]] }),
+    Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 58], [0.8, 92], [1.6, 66]], lp: [[0, 240], [0.8, 700], [1.6, 200]], g: [[0, 0], [0.2, 0.12], [0.8, 0.22], [1.6, 0]] }),
+    Sw(c, v, t, { r, hz: 196, g: [[0.95, 0], [1.6, 0.13], [1.9, 0.1], [2.2, 0]] }),
+    Sw(c, v, t, { r, hz: 293.7, g: [[1.1, 0], [1.7, 0.1], [1.9, 0.08], [2.2, 0]] }),
+    Sw(c, v, t, { r, hz: 587.3, g: [[1.25, 0], [1.8, 0.035], [2.2, 0]] })));
+  def('film.reentry', 'him', 1, 2.02, (c, v, t, o, r) => M(            // fire at .9 s, the clouds, down behind the pines at 1.85 s
+    Sw(c, v, t, { r, k: 'pink', q: 0.7, hz: [[0, 340], [0.86, 1700], [1.35, 620], [2, 280]], g: [[0, 0], [0.2, 0.12], [0.86, 0.6], [1.3, 0.2], [1.8, 0.07], [2, 0]] }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0, 240], [0.86, 1100], [1.4, 420], [2, 260]], g: [[0, 0], [0.35, 0.3], [0.86, 1], [1.25, 0.35], [1.5, 0.34], [1.82, 0.3], [2, 0]], am: { hz: [[0, 14], [0.9, 23], [2, 19]], d: 0.45 } }),
+    Sw(c, v, t, { r, hz: [[0.1, 660], [1.45, 165]], g: [[0.1, 0], [0.4, 0.07], [1, 0.08], [1.45, 0]] }),
+    N(c, v, t, { k: 'pink', f: 'lowpass', f0: 520 * r, q: 0.7, a: 0.012, p: 0.4, d: 0.15, dt: 1.8 }),
+    T(c, v, t, { f0: 96 * r, f1: 70 * r, g: 0.1, a: 0.01, p: 0.3, d: 0.16, dt: 1.8 })));
+  def('film.moon', 'him', 1, 2.42, (c, v, t, o, r) => M(               // a push, a glide round the Earth, the lander down at 2 s
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0, 260], [0.3, 760], [1, 240]], g: [[0, 0], [0.08, 0.4], [0.32, 0.6], [0.7, 0.12], [1, 0]], am: { hz: 24, d: 0.3 } }),
+    Sw(c, v, t, { r, hz: [[0.15, 294], [1.4, 196]], g: [[0.15, 0], [0.7, 0.13], [1.2, 0.09], [1.7, 0]], pan: [[0.15, -0.4], [1.2, 0.4]] }),
+    Sw(c, v, t, { r, hz: [[0.25, 441], [1.4, 294]], g: [[0.25, 0], [0.8, 0.07], [1.2, 0.05], [1.7, 0]], pan: [[0.25, 0.4], [1.2, -0.3]] }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0.1, 500], [0.65, 1300], [1.2, 420]], g: [[0.1, 0], [0.6, 0.16], [1.2, 0]], pan: [[0.1, -0.5], [1.2, 0.5]] }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[1.25, 300], [1.8, 620], [2, 380]], g: [[1.25, 0], [1.45, 0.35], [1.85, 0.6], [1.98, 0.4], [2.03, 0]], am: { hz: 31, d: 0.4 } }),
+    T(c, v, t, { f0: 122 * r, f1: 82 * r, g: 0.1, a: 0.006, p: 0.4, d: 0.24, dt: 2 }),
+    N(c, v, t, { k: 'pink', f: 'lowpass', f0: 600 * r, q: 0.7, a: 0.005, p: 0.35, d: 0.14, dt: 2.02 }),
+    T(c, v, t, { f0: 150 * r, f1: 104 * r, g: 0.08, a: 0.006, p: 0.2, d: 0.2, dt: 2.13 })));
+  def('film.pull', 'him', 1, 1.92, (c, v, t, o, r) => {                // we fall back, and the worlds come out one after the other
+    let end = M(
+      Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0, 1200], [0.3, 1800], [1.1, 480], [1.9, 230]], g: [[0, 0], [0.1, 0.18], [0.4, 0.5], [1, 0.2], [1.6, 0.05], [1.9, 0]] }),
+      Sw(c, v, t, { r, hz: [[0, 392], [0.25, 420], [1.2, 98]], g: [[0, 0], [0.12, 0.16], [0.7, 0.2], [1.2, 0]] }),
+      Sw(c, v, t, { r, hz: [[0.6, 98], [1.9, 98]], g: [[0.6, 0], [1.1, 0.16], [1.9, 0]] }));
+    [392, 440, 587.3, 659.3, 784, 880, 1174.7, 1318.5].forEach((f, i) => { end = M(end, T(c, v, t, { f0: f * r, a: 0.004, p: 0.12 - i * 0.008, d: 0.3, dt: 0.95 + 0.093 * i })); });
+    return end;
+  });
+  def('film.dive', 'him', 1, 1.72, (c, v, t, o, r) => M(               // down the orbit's rail, round the globe from 1 s, and still
+    T(c, v, t, { f0: 880 * r, a: 0.004, p: 0.08, d: 0.25 }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.9, hz: [[0, 260], [0.95, 2100], [1.25, 760], [1.7, 280]], g: [[0, 0], [0.3, 0.1], [0.92, 0.6], [1.2, 0.22], [1.5, 0.07], [1.7, 0]], pan: [[0, -0.5], [0.8, 0.35], [1.7, 0]] }),
+    Sw(c, v, t, { r, hz: [[0, 110], [0.95, 392], [1.3, 196], [1.7, 196]], g: [[0, 0], [0.5, 0.12], [0.95, 0.24], [1.3, 0.13], [1.7, 0]] }),
+    Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 55], [0.95, 147], [1.3, 98]], lp: [[0, 260], [0.95, 1100], [1.3, 240]], g: [[0, 0], [0.8, 0.16], [0.98, 0.16], [1.35, 0]] }),
+    Sw(c, v, t, { r, hz: 293.7, g: [[1, 0], [1.3, 0.08], [1.7, 0]] })));
+  def('film.approach', 'him', 1, 2.42, (c, v, t, o, r) => M(           // the crossing to 1 s, the air of the place at 1.35 s, slower and slower
+    Sw(c, v, t, { r, k: 'pink', q: 0.9, hz: [[0, 300], [0.6, 1500], [1, 700]], g: [[0, 0], [0.15, 0.08], [0.65, 0.32], [1.05, 0]], pan: [[0, -0.4], [1, 0.4]] }),
+    Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 73.4], [0.7, 110], [1.4, 98], [2.4, 65]], lp: [[0, 260], [0.7, 760], [1.4, 520], [2.4, 180]], g: [[0, 0], [0.4, 0.14], [1.4, 0.2], [2, 0.08], [2.4, 0]] }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0.9, 260], [1.38, 1500], [1.8, 520], [2.4, 240]], g: [[0.9, 0], [1.36, 1], [1.7, 0.42], [2.1, 0.22], [2.4, 0]], am: { hz: [[0.9, 24], [2.4, 15]], d: 0.35 } }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0.95, 700], [1.36, 1900], [2.3, 360]], g: [[0.95, 0], [1.36, 0.32], [1.75, 0.12], [2.3, 0]] }),
+    Sw(c, v, t, { r, hz: [[0, 220], [0.8, 330], [1.5, 220]], g: [[0, 0], [0.5, 0.09], [1.1, 0.05], [1.5, 0]] })));
+  def('film.ascent', 'him', 1, 2.02, (c, v, t, o, r) => M(             // on from ship.lift: up, the air thins out by 1 s, a spark at 1.5 s
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: [[0, 1300], [0.4, 1700], [1, 520], [2, 200]], g: [[0, 0], [0.06, 0.75], [0.45, 0.9], [1, 0.26], [1.5, 0.07], [2, 0]], am: { hz: [[0, 27], [2, 18]], d: 0.35 } }),
+    Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0, 1500], [0.4, 2300], [1.1, 600]], g: [[0, 0], [0.08, 0.2], [0.4, 0.36], [1.1, 0]] }),
+    Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 104], [0.6, 147], [1.2, 156]], lp: [[0, 620], [0.6, 700], [1.2, 200]], g: [[0, 0], [0.08, 0.18], [0.6, 0.16], [1.2, 0]] }),
+    Sw(c, v, t, { r, hz: [[0.5, 196], [1.3, 294]], g: [[0.5, 0], [1.2, 0.12], [1.6, 0.08], [2, 0]] }),
+    T(c, v, t, { f0: 1174.7 * r, a: 0.006, p: 0.07, d: 0.46, dt: 1.5 }),
+    T(c, v, t, { f0: 1760 * r, a: 0.006, p: 0.035, d: 0.4, dt: 1.54 })));
+  def('film.hyper', 'him', 1, 2.82, (c, v, t, o, r) => {               // gathers, jumps at .54 s, the rush, out of it at 2.22 s
+    let end = M(
+      Sw(c, v, t, { r, w: 'sawtooth', hz: [[0, 73.4], [0.54, 196]], lp: [[0, 220], [0.54, 1900]], g: [[0, 0], [0.3, 0.08], [0.5, 0.24], [0.54, 0]] }),
+      Sw(c, v, t, { r, k: 'pink', q: 1.3, hz: [[0, 320], [0.54, 3000]], g: [[0, 0], [0.3, 0.09], [0.5, 0.4], [0.54, 0]] }),
+      T(c, v, t, { f0: 196 * r, f1: 55 * r, g: 0.5, a: 0.008, p: 0.34, d: 0.9, dt: 0.54 }),
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 4200 * r, f1: 320 * r, q: 0.7, a: 0.008, p: 0.34, d: 0.7, dt: 0.54 }),
+      Sw(c, v, t, { r, k: 'pink', q: 0.7, hz: [[0.54, 620], [0.9, 1500], [2.05, 1250], [2.22, 380]], g: [[0.54, 0], [0.66, 0.42], [1, 0.38], [2.1, 0.42], [2.22, 0]], am: { hz: 12.5, d: 0.35 }, pan: [[0.54, -0.35], [1.3, 0.35], [2.22, 0]] }),
+      Sw(c, v, t, { r, w: 'sawtooth', det: 7, hz: [[0.54, 98], [2.05, 110], [2.22, 55]], lp: [[0.54, 900], [1, 520], [2.22, 460]], g: [[0.54, 0], [0.64, 0.16], [2.1, 0.15], [2.22, 0]] }),
+      Sw(c, v, t, { r, w: 'sawtooth', det: -7, hz: [[0.54, 147], [2.05, 165], [2.22, 82]], lp: [[0.54, 900], [1, 520], [2.22, 460]], g: [[0.54, 0], [0.64, 0.1], [2.1, 0.1], [2.22, 0]] }),
+      T(c, v, t, { f0: 150 * r, f1: 62 * r, g: 0.2, a: 0.006, p: 0.24, d: 0.34, dt: 2.21 }),
+      Sw(c, v, t, { r, hz: 392, g: [[2.22, 0], [2.235, 0.15], [2.36, 0.085], [2.55, 0.035], [2.8, 0]] }),
+      Sw(c, v, t, { r, hz: 587.3, g: [[2.22, 0], [2.235, 0.1], [2.36, 0.06], [2.55, 0.026], [2.8, 0]] }),
+      T(c, v, t, { f0: 1174.7 * r, a: 0.01, p: 0.033, d: 0.4, dt: 2.22 }));
+    for (let i = 0; i < 5; i++) {                                      // stars go by
+      const at = 0.78 + i * 0.28 + rand() * 0.05, k = i & 1 ? 1 : -1;
+      end = M(end, Sw(c, v, t, { r, k: 'white', q: 1.6, hz: [[at, 3200], [at + 0.26, 900]], g: [[at, 0], [at + 0.07, 0.09], [at + 0.26, 0]], pan: [[at, -0.7 * k], [at + 0.26, 0.7 * k]] }));
+    }
+    return end;
+  });
+  def('film.spiral', 'him', 1, 2.22, (c, v, t, o, r) => M(             // round and round, lower and nearer
+    Sw(c, v, t, { r, k: 'pink', q: 1, hz: [[0, 1100], [2.2, 300]], g: [[0, 0], [0.3, 0.3], [1.7, 0.6], [2, 0.36], [2.2, 0]], am: { hz: [[0, 1.6], [2.2, 7]], d: 0.7, pan: 0.6 } }),
+    Sw(c, v, t, { r, w: 'triangle', hz: [[0, 440], [2.2, 82]], g: [[0, 0], [0.3, 0.12], [1.5, 0.2], [2.2, 0]], am: { hz: [[0, 1.6], [2.2, 7]], d: 0.5, pan: -0.5 } }),
+    Sw(c, v, t, { r, w: 'triangle', hz: [[0, 293.7], [2.2, 55]], g: [[0, 0], [0.4, 0.09], [1.6, 0.2], [2.2, 0]] }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[0.5, 200], [2, 480]], g: [[0.5, 0], [1.85, 0.6], [2.2, 0]] })));
+  def('film.fall', 'him', 1, 3.22, (c, v, t, o, r) => {                // faster and faster to 1.7 s, nothing, then thread after thread of light from 2 s
+    let end = M(
+      Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0, 280], [1, 800], [1.66, 2900], [1.7, 1800]], g: [[0, 0], [0.25, 0.16], [1, 0.32], [1.62, 0.62], [1.7, 0]] }),
+      Sw(c, v, t, { r, w: 'sawtooth', det: 6, hz: [[0, 55], [1.7, 220]], lp: [[0, 200], [1, 420], [1.7, 1800]], g: [[0, 0], [0.4, 0.12], [1.6, 0.2], [1.7, 0]] }),
+      Sw(c, v, t, { r, w: 'sawtooth', det: -6, hz: [[0, 82.4], [1.7, 330]], lp: [[0, 200], [1, 420], [1.7, 1800]], g: [[0, 0], [0.4, 0.08], [1.6, 0.14], [1.7, 0]] }));
+    [0.12, 0.46, 0.74, 0.96, 1.13, 1.265, 1.37, 1.455, 1.525, 1.585].forEach((at, i) => {     // the rings go by
+      const k = i & 1 ? 1 : -1;
+      end = M(end, Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 1, hz: [[at, 500 + i * 60], [at + 0.2, 200]], g: [[at, 0], [at + 0.03, 0.55], [at + 0.1, 0.22], [at + 0.2, 0]], pan: [[at, 0.6 * k], [at + 0.2, -0.6 * k]] }));
+    });
+    /* the viola's fifths, high up: D A G C, over and over */
+    [1174.7, 1760, 1568, 2093, 1174.7, 2349.3, 1760, 1568, 2637].forEach((f, i) => {
+      const at = 2 + i * 0.115, k = ((i * 5) % 9) / 4 - 1;
+      end = M(end, Sw(c, v, t, { r, hz: [[at, f * 0.985], [at + 0.06, f]], g: [[at, 0], [at + 0.035, 0.115 - i * 0.005], [at + 0.2, 0.045], [3.2, 0]], pan: [[at, k * 0.7], [3.2, k * 0.2]] }));
+    });
+    return M(end, Sw(c, v, t, { r, hz: 392, g: [[2.1, 0], [2.8, 0.05], [3.2, 0]] }), Sw(c, v, t, { r, hz: 587.3, g: [[2.2, 0], [2.9, 0.04], [3.2, 0]] }));
+  });
+  def('film.light', 'him', 1, 2.42, (c, v, t, o, r) => {               // a warm chord opens over .8 s, then it is as soft as snow
+    let end = M(
+      Sw(c, v, t, { r, k: 'pink', q: 0.6, hz: [[0, 700], [0.8, 1900], [2.4, 1100]], g: [[0, 0], [0.7, 0.07], [1.4, 0.05], [2.1, 0.03], [2.4, 0]] }),
+      Gr(c, v, t, { n: 22, span: 1.3, f0: 3000 * r, q: 1.4, p: 0.045, gd: 0.03, dt: 0.95 }));
+    [[130.8, 0.16], [196, 0.15], [261.6, 0.11], [329.6, 0.12], [392, 0.08], [587.3, 0.07], [784, 0.035]].forEach(([f, p], i) => {
+      const a = i * 0.05, L = { r, w: 'triangle', hz: f, lp: [[a, 320], [0.8, 2400], [1.5, 1200], [2.4, 600]], g: [[a, 0], [0.8, p], [1.15, p * 0.72], [1.8, p * 0.2], [2.4, 0]] };
+      end = M(end, Sw(c, v, t, Object.assign({ det: 5, pan: 0.3 }, L)), Sw(c, v, t, Object.assign({ det: -5, pan: -0.3 }, L)));
+    });
+    return end;
+  });
+  def('film.home', 'him', 1, 1.12, (c, v, t, o, r) => {                // the picture opens like a zip, left to right
+    const along = [[0, -0.45], [0.75, 0.45]];
+    return M(
+      Sw(c, v, t, { r, k: 'white', q: 1.6, hz: [[0, 1700], [0.5, 3300], [0.75, 2600]], g: [[0, 0], [0.05, 0.16], [0.5, 0.26], [0.74, 0]], am: { hz: [[0, 34], [0.45, 96], [0.74, 70]], d: 1 }, pan: along }),
+      Sw(c, v, t, { r, k: 'pink', q: 1, hz: [[0, 700], [0.55, 2600], [1.1, 900]], g: [[0, 0], [0.1, 0.16], [0.5, 0.4], [0.8, 0.12], [1.1, 0]], pan: along }),
+      T(c, v, t, { w: 'triangle', f0: 392 * r, a: 0.008, p: 0.13, d: 0.5, dt: 0.58 }),
+      T(c, v, t, { w: 'triangle', f0: 587.3 * r, a: 0.008, p: 0.12, d: 0.44, dt: 0.66 }));
+  });
+
+  /* the pins wake their animals about .5 s after the click (space-creatures.js) */
+  const block = (c, v, t, f, p, dt) => M(T(c, v, t, { f0: f * 1.06, f1: f, g: 0.02, a: 0.001, p, d: 0.1, dt }), T(c, v, t, { f0: f * 2.7, a: 0.001, p: p * 0.2, d: 0.04, dt }), N(c, v, t, { f0: f * 2, q: 2, a: 0.0008, p: p * 0.4, d: 0.014, dt }));
+  const skin = (c, v, t, f, p, dt) => M(T(c, v, t, { f0: f * 1.5, f1: f, g: 0.06, a: 0.002, p, d: 0.24, dt }), N(c, v, t, { k: 'pink', f: 'lowpass', f0: 900, q: 0.7, a: 0.002, p: p * 0.5, d: 0.06, dt }));
+  def('pin.dragon', 'him', 1, 6.3, (c, v, t, o, r) => {                // a swell, a small gong that bends up, then wood and a small drum while it swims
+    let end = M(
+      Sw(c, v, t, { r, k: 'white', q: 0.7, hz: [[0, 2600], [0.56, 4800], [1.6, 3000]], g: [[0, 0], [0.3, 0.05], [0.55, 0.13], [0.9, 0.06], [2.6, 0]] }),
+      Rg(c, v, t, { f: 392 * r, f1: 421 * r, g: 0.3, a: 0.012, p: 0.13, d: 3.6, dt: 0.55, parts: GONG }),
+      Rg(c, v, t, { f: 294 * r, f1: 311 * r, g: 0.3, a: 0.012, p: 0.12, d: 1.2, dt: 5.05, parts: GONG }));
+    '.....hhL..H.H.L..H.hHL..L.H.'.split('').forEach((k, i) => {
+      const at = 0.55 + i * 0.164 + (i & 1 ? 0.015 : 0), w = 0.8 + 0.2 * rand();
+      if (k === 'H') end = M(end, block(c, v, t, 830 * r, 0.22 * w, at)); else if (k === 'h') end = M(end, block(c, v, t, 700 * r, 0.17 * w, at)); else if (k === 'L') end = M(end, skin(c, v, t, 132 * r, 0.27 * w, at));
+    });
+    return end;
+  });
+  /** one goose, far off: a break upward in the middle of the note, through its nose */
+  function honk(c, v, t, f, p, dt, pan) {
+    const w = { out: v.out, src: v.src }, m = amp(c, 1), b1 = bq(c, 'bandpass', 780, 2.2), b2 = bq(c, 'bandpass', 1500, 3), a2 = amp(c, 0.5);
+    let to = v.out;
+    if (c.createStereoPanner) { to = c.createStereoPanner(); to.pan.value = pan; to.connect(v.out); }
+    m.connect(b1); m.connect(b2); b1.connect(to); b2.connect(a2); a2.connect(to);
+    w.out = m;
+    const say = (d, k) => Sw(c, w, t, { w: 'sawtooth', hz: [[d, f * 0.72], [d + 0.07, f * 0.76], [d + 0.1, f * 1.22], [d + 0.2, f * 1.16], [d + 0.27, f * 0.95]], g: [[d, 0], [d + 0.02, 0.5 * p * k], [d + 0.09, 0.45 * p * k], [d + 0.12, p * k], [d + 0.2, 0.75 * p * k], [d + 0.28, 0]] });
+    return M(say(dt, 1), say(dt + 0.17, 0.22), say(dt + 0.31, 0.08));   // and the sky gives it back
+  }
+  def('pin.geese', 'him', 1, 5.4, (c, v, t, o, r) => {                 // a skein goes over, talking
+    let end = Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0.2, 500], [2.4, 900], [5, 450]], g: [[0.2, 0], [2.2, 0.04], [5, 0]], am: { hz: 6.2, d: 0.7 }, pan: [[0.2, -0.5], [5, 0.5]] });
+    [[0.45, 392, 0.4], [1.02, 440, 0.55], [1.3, 370, 0.45], [2.2, 415, 0.8], [2.52, 494, 0.6], [3.3, 392, 0.5], [4.25, 440, 0.28]].forEach(([at, f, p], i) => {
+      end = M(end, honk(c, v, t, f * r * (0.98 + 0.04 * rand()), p, at + rand() * 0.04, -0.55 + i * 0.18));
+    });
+    return end;
+  });
+  const drop = (c, v, t, f, p, dt) => T(c, v, t, { f0: f, f1: f * 2.1, g: 0.06, a: 0.004, p, d: 0.08, dt });
+  def('pin.gator', 'him', 1, 5.3, (c, v, t, o, r) => {                 // two eyes come up, then all of it; a growl; the jaws at 3.07 s; down again
+    let end = M(
+      Sw(c, v, t, { r, k: 'pink', f: 'lowpass', q: 0.7, hz: [[1.75, 500], [1.98, 2200], [2.6, 500]], g: [[1.75, 0], [1.95, 0.6], [2.15, 0.22], [2.7, 0]] }),
+      Gr(c, v, t, { n: 9, span: 0.5, f0: 2300 * r, q: 1.4, p: 0.16, gd: 0.02, dt: 2.0 }),
+      Sw(c, v, t, { r, w: 'sawtooth', hz: [[1.95, 62], [2.4, 74], [3.02, 58]], lp: [[1.95, 420], [2.4, 760], [3.02, 380]], g: [[1.95, 0], [2.25, 0.32], [2.8, 0.38], [3.04, 0]], am: { hz: [[1.95, 21], [3.02, 28]], d: 0.75 } }),
+      block(c, v, t, 330 * r, 0.42, 3.06), N(c, v, t, { f0: 1250 * r, q: 1.2, a: 0.0015, p: 0.45, d: 0.06, dt: 3.06 }),
+      Sw(c, v, t, { r, k: 'pink', f: 'lowpass', q: 0.7, hz: [[4.35, 900], [5.2, 260]], g: [[4.35, 0], [4.55, 0.24], [5.2, 0]] }));
+    for (const [f, p, at] of [[240, 0.12, 0.5], [320, 0.12, 0.66], [270, 0.1, 0.92], [380, 0.09, 1.1], [420, 0.1, 3.3], [300, 0.1, 4.6], [250, 0.12, 4.78], [340, 0.08, 4.95]]) end = M(end, drop(c, v, t, f * r * (0.95 + 0.1 * rand()), p, at));
+    return end;
+  });
+
+  /* the Voyagers */
+  def('voyager.ping', 'him', 1, 3.2, (c, v, t, o, r) => {              // sent, .5 s long; the answer comes 1.2 s after its end
+    const tone = (at, d, f, p, pan) => Sw(c, v, t, { r, hz: f, g: [[at, 0], [at + 0.012, p], [at + d - 0.06, p * 0.8], [at + d, 0]], pan });
+    return M(
+      tone(0, 0.5, 1318.5, 0.3, -0.3), tone(0.2, 0.5, 1318.5, 0.05, 0.1), tone(0.42, 0.5, 1318.5, 0.018, 0.3),
+      tone(1.7, 0.42, 1312, 0.085, 0.5), tone(1.9, 0.42, 1312, 0.02, 0.3),
+      Sw(c, v, t, { k: 'pink', q: 2.5, hz: 1500, g: [[1.45, 0], [1.68, 0.06], [2.2, 0.05], [2.7, 0]], pan: 0.5 }));   // through the hiss of a day's distance
+  });
+  def('voyager.record', 'him', 1, 6.95, (c, v, t, o, r) => {           // the cover comes off, the needle finds the groove at 2.4 s, an open fifth
+    const body = violaBody(c, v.out);
+    body.out.gain.value = 0.42;
+    for (const [m, p] of [[55, 0], [62, 0.16]]) violaNote(c, body.input, m, t + 2.85 + p, 3.35 - p, null, true).srcs.forEach(s => v.srcs.push(s));
+    return M(
+      Sw(c, v, t, { r, k: 'pink', q: 1.6, hz: [[0, 900], [1.4, 1500], [2.3, 1000]], g: [[0, 0], [0.25, 0.05], [1.5, 0.11], [2.3, 0]], pan: [[0, -0.1], [2.3, 0.25]] }),
+      Rg(c, v, t, { f: 1046.5 * r, p: 0.05, dt: 1.1, parts: GLASS }),
+      T(c, v, t, { f0: 130 * r, f1: 84 * r, g: 0.06, a: 0.004, p: 0.22, d: 0.12, dt: 2.38 }),
+      Gr(c, v, t, { n: 58, span: 4.3, f0: 2300 * r, q: 0.8, p: 0.17, gd: 0.004, dt: 2.4 }),
+      Sw(c, v, t, { r, k: 'pink', q: 0.6, hz: 2100, g: [[2.36, 0], [2.5, 0.05], [6.2, 0.045], [6.9, 0]], am: { hz: 0.56, d: 0.4 } }));
+  });
+
+  /* the Moon: no air, so what one hears came up through his boots and gloves */
+  def('flag.plant', 'him', 1, 2.7, (c, v, t, o, r) => {                // two pushes, .8 s apart; let go, the rod shakes the cloth and stops
+    const push = (dt, k) => M(
+      T(c, v, t, { f0: 150 * r * k, f1: 92 * r * k, g: 0.07, a: 0.006, p: 0.16, d: 0.2, dt }),
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 760 * r * k, q: 0.8, a: 0.006, p: 0.2, d: 0.13, dt }),
+      Gr(c, v, t, { n: 5, span: 0.07, f0: 1500 * r, q: 1.2, p: 0.09, gd: 0.014, dt }));
+    return M(push(0.06, 1), push(0.86, 0.86),
+      Sw(c, v, t, { r, k: 'pink', q: 1.1, hz: [[0.95, 900], [2.6, 520]], g: [[0.95, 0], [1.02, 0.72], [1.5, 0.52], [2.1, 0.24], [2.6, 0]], am: { hz: [[0.95, 13], [2.6, 6]], d: 0.8 } }),
+      T(c, v, t, { f0: 420 * r, f1: 400 * r, g: 0.4, a: 0.004, p: 0.05, d: 0.7, dt: 0.95 }));
+  });
+  def('puck.space', 'him', 2, 1.3, (c, v, t, o, r) => M(               // a slap felt in the stick, and it goes, and goes
+    N(c, v, t, { f0: 1300 * r, q: 1.6, a: 0.002, p: 0.5, d: 0.05 }),
+    T(c, v, t, { f0: 215 * r, f1: 140 * r, g: 0.05, a: 0.003, p: 0.3, d: 0.14 }),
+    T(c, v, t, { f0: 720 * r, a: 0.002, p: 0.12, d: 0.09 }),
+    Sw(c, v, t, { r, hz: [[0.05, 392], [1.25, 1174.7]], g: [[0.05, 0], [0.18, 0.085], [0.7, 0.05], [1.25, 0]], pan: [[0.05, 0], [1.25, 0.6]] })));
+
+  /* Mercury */
+  def('mercury.sizzle', 'him', 1, 1.5, (c, v, t, o, r) => M(
+    Sw(c, v, t, { r, k: 'white', q: 0.8, hz: [[0, 2000], [0.3, 3200], [1.45, 2300]], g: [[0, 0], [0.12, 0.13], [0.4, 0.17], [0.9, 0.09], [1.45, 0]], am: { hz: 19, d: 0.4 } }),
+    Gr(c, v, t, { n: 34, span: 1.15, f0: 2700 * r, q: 1.2, p: 0.34, gd: 0.012, dt: 0.03 }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: 320, g: [[0, 0], [0.25, 0.12], [1.2, 0]] })));
+  def('mercury.frost', 'him', 1, 1.6, (c, v, t, o, r) => {             // it creeps over the glass, crystal by crystal
+    let end = M(
+      Sw(c, v, t, { r, k: 'pink', q: 1, hz: [[0, 1500], [1.3, 600]], g: [[0, 0], [0.2, 0.1], [0.8, 0.07], [1.4, 0]] }),
+      Gr(c, v, t, { n: 16, span: 1.1, f0: 3400 * r, q: 2, p: 0.22, gd: 0.008, dt: 0.05 }));
+    for (let i = 0; i < 11; i++) { const u = i / 10; end = M(end, T(c, v, t, { f0: any([1760, 2093, 2349, 2637, 3136, 3520]) * r * (1 + 0.012 * rand()), a: 0.002, p: 0.11 * (1 - 0.5 * u), d: 0.1 + 0.16 * rand(), dt: 0.04 + 1.05 * Math.pow(u, 0.75) + rand() * 0.04 })); }
+    return end;
+  });
+
+  /* Venus: a sound in air as thick as that is close, low and slow */
+  def('venus.hiss', 'him', 1, 4.5, (c, v, t, o, r) => M(               // a shower, 4.6 s of it, that never lands
+    Sw(c, v, t, { r, k: 'pink', q: 0.7, hz: [[0, 1900], [0.8, 2700], [4.4, 2100]], g: [[0, 0], [0.7, 0.24], [2.2, 0.21], [3.4, 0.18], [4.4, 0]], am: { hz: 2.3, d: 0.25 } }),
+    Gr(c, v, t, { n: 64, span: 3.9, f0: 1500 * r, q: 1.6, p: 0.2, gd: 0.014, dt: 0.15 }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: 420, g: [[0, 0], [0.7, 0.14], [3.4, 0.12], [4.4, 0]] })));
+  def('venus.thunder', 'him', 2, 2.9, (c, v, t, o, r) => M(            // under all those clouds: no crack, a weight that rolls
+    T(c, v, t, { f0: 120 * r, f1: 62 * r, g: 0.4, a: 0.015, p: 0.6, d: 0.8 }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[0, 620], [0.3, 380], [1.2, 260], [2.8, 170]], g: [[0, 0], [0.03, 0.9], [0.22, 0.5], [0.42, 0.85], [0.8, 0.36], [1.12, 0.6], [1.7, 0.22], [2.1, 0.26], [2.8, 0]] }),
+    Sw(c, v, t, { r, k: 'pink', q: 1, hz: [[0, 420], [1.5, 230]], g: [[0, 0], [0.05, 0.3], [0.4, 0.16], [0.5, 0.24], [1.5, 0]] })));
+  def('venus.erupt', 'him', 1, 5.6, (c, v, t, o, r) => {               // it grumbles, goes at .9 s, and what it threw comes down from 3.3 s
+    let end = M(
+      Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[0, 220], [0.88, 420], [1, 1300], [2.2, 620], [5.5, 220]], g: [[0, 0], [0.12, 0.3], [0.85, 0.55], [1.05, 0.8], [1.6, 0.66], [3.2, 0.4], [5.5, 0]], am: { hz: [[0, 11], [5.5, 7]], d: 0.45 } }),
+      T(c, v, t, { f0: 140 * r, f1: 62 * r, g: 0.5, a: 0.02, p: 0.22, d: 1.1, dt: 0.9 }),
+      N(c, v, t, { k: 'pink', f: 'lowpass', f0: 2600 * r, f1: 380 * r, q: 0.7, a: 0.04, p: 0.26, d: 1.8, dt: 0.9 }),
+      Gr(c, v, t, { n: 26, span: 3, f0: 1500 * r, q: 1, p: 0.24, gd: 0.02, dt: 1.1 }));
+    for (const [at, k] of [[3.3, 1], [3.8, 0.8], [4.4, 1.1], [4.8, 0.7], [5.1, 0.9]]) end = M(end, T(c, v, t, { f0: 130 * r * k, f1: 84 * r * k, g: 0.08, a: 0.006, p: 0.3 * k, d: 0.2, dt: at }));
+    return end;
+  });
+  def('umbrella', 'him', 1, 0.62, (c, v, t, o, r) => M(                // the catch, the cloth filling, tight at .34 s
+    latch(c, v, t + 0.01, r * 0.8, 0.4),
+    Sw(c, v, t, { r, k: 'pink', f: 'lowpass', q: 0.9, hz: [[0.06, 380], [0.32, 1500], [0.42, 700]], g: [[0.06, 0], [0.28, 0.42], [0.35, 0.5], [0.44, 0]] }),
+    N(c, v, t, { k: 'pink', f0: 640 * r, q: 1, a: 0.003, p: 0.7, d: 0.12, dt: 0.33 }),
+    T(c, v, t, { f0: 185 * r, f1: 120 * r, g: 0.06, a: 0.004, p: 0.42, d: 0.16, dt: 0.33 }),
+    Gr(c, v, t, { n: 4, span: 0.1, f0: 2600 * r, q: 3, p: 0.16, gd: 0.012, dt: 0.38 })));
+
+  /* Mars. The rover plays every 1.5 s while it rolls, the helicopter every 2.2 s
+     while it flies: each comes in as the one before goes, and the helicopter's
+     beat is kept on the audio clock, so together they are one machine. */
+  def('mars.rover', 'him', 2, 2.05, (c, v, t, o, r) => {
+    const g = k => [[0, 0], [0.5, k], [1.5, k], [2, 0]];
+    let end = M(
+      Sw(c, v, t, { r, w: 'triangle', hz: 147, g: g(0.2), am: { hz: 7.3, d: 0.3 } }),
+      Sw(c, v, t, { r, w: 'sawtooth', hz: 294.5, lp: 900, g: g(0.06), am: { hz: 14.6, d: 0.5 } }),
+      Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: 900, g: g(0.22), am: { hz: 5.1, d: 0.5 } }));
+    return M(end, Gr(c, v, t, { n: 20, span: 1.75, f0: 1900 * r, q: 1.2, p: 0.14, gd: 0.016, dt: 0.1 }));      // sand under six wheels
+  });
+  def('mars.heli', 'him', 2, 3.56, (c, v, t, o, r) => {
+    const up = c === ctx && (voices['mars.heli'] || []).some(x => !x.stolen && x.end > t + 0.5) ? 1 : 0.55;   // it only spins up from a standstill
+    const g = k => [[0, 0], [0.12, k * 0.3], [1.3, k], [2.2, k], [3.5, 0]], f = 19 * r, late = Math.ceil(t * f) / f - t;
+    const beat = amp(c, 0.5), o1 = osc(c, 'sine', f), d1 = amp(c, 0.5), w = { out: beat, src: v.src };
+    if (up < 1) { o1.frequency.setValueAtTime(f * up, t); o1.frequency.linearRampToValueAtTime(f, t + 0.8); }
+    o1.connect(d1); d1.connect(beat.gain); beat.connect(v.out);
+    v.src(o1, t + (up < 1 ? 0 : late), t + 3.5);
+    return M(
+      Sw(c, w, t, { r, k: 'pink', q: 0.9, hz: [[0, 620 * up], [0.8, 820]], g: g(0.7) }),
+      Sw(c, w, t, { r, w: 'triangle', hz: [[0, 152 * up], [0.8, 152]], g: g(0.26) }),
+      Sw(c, v, t, { r, w: 'triangle', hz: [[0, 456 * up], [0.8, 456]], g: g(0.05) }));
+  });
+  def('mars.devil', 'him', 1, 3.62, (c, v, t, o, r) => {               // round him three times, up and down again in 3.5 s
+    const spin = [[0, 1.6], [1.7, 3.4], [3.5, 1.4]];
+    return M(
+      Sw(c, v, t, { r, k: 'pink', q: 1.2, hz: [[0, 460], [1.7, 1350], [3.5, 420]], g: [[0, 0], [0.18, 0.4], [1.7, 0.6], [2.9, 0.3], [3.5, 0]], am: { hz: spin, d: 0.6, pan: 0.65 } }),
+      Sw(c, v, t, { r, k: 'pink', q: 5, hz: [[0, 700], [1.7, 1900], [3.5, 620]], g: [[0, 0], [0.4, 0.14], [1.7, 0.26], [3.4, 0]], am: { hz: spin, d: 0.7, pan: -0.5 } }),
+      Gr(c, v, t, { n: 60, span: 3.2, f0: 2900 * r, q: 1, p: 0.14, gd: 0.01, dt: 0.12 }));
+  });
+  def('mars.dusk', 'him', 1, 5.6, (c, v, t, o, r) => {                 // the Sun goes down in 5 s: the warm third sinks to a cool open fifth
+    let end = Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0, 900], [5.5, 380]], g: [[0, 0], [1.2, 0.06], [4, 0.05], [5.5, 0]] });
+    for (const [a, b, p, d] of [[196, 196, 0.17, 4], [196, 196, 0.12, -5], [247, 220, 0.12, 3], [294, 294, 0.11, -3], [494, 440, 0.05, 4], [740, 587, 0.022, 0]]) {
+      end = M(end, Sw(c, v, t, { r, w: 'triangle', det: d, hz: [[0, a], [2, a], [3.6, b], [5.5, b]], lp: [[0, 700], [1.5, 1800], [5.5, 380]], g: [[0, 0], [1.3, p], [3, p * 0.85], [5.5, 0]], pan: d / 12 }));
+    }
+    return end;
+  });
+
+  /* Jupiter */
+  def('jupiter.burner', 'him', 1, 1.75, (c, v, t, o, r) => M(          // the balloon's burner; at a low rate, its vent
+    Sw(c, v, t, { r, k: 'pink', f: 'lowpass', q: 0.8, hz: [[0, 700], [0.12, 1700], [1.2, 1300], [1.7, 420]], g: [[0, 0], [0.03, 0.35], [0.14, 0.8], [1.1, 0.62], [1.35, 0.25], [1.7, 0]], am: { hz: 31, d: 0.25 } }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: 300, g: [[0, 0], [0.1, 0.5], [1.1, 0.42], [1.7, 0]] }),
+    T(c, v, t, { f0: 150 * r, f1: 96 * r, g: 0.1, a: 0.004, p: 0.26, d: 0.18 })));
+  def('jupiter.thunder', 'him', 2, 3.7, (c, v, t, o, r) => {           // a crack, and then a planet eleven Earths wide to roll in
+    const roll = (p, seat, a, k) => Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[a, 900 * k], [a + 0.7, 420 * k], [3.6, 180]], g: [[a, 0], [a + 0.05, p], [a + 0.4, p * 0.5], [a + 0.75, p * 0.8], [a + 1.4, p * 0.34], [3.6, 0]], pan: seat });
+    return M(
+      N(c, v, t, { k: 'pink', f0: 1500 * r, f1: 500 * r, q: 0.7, a: 0.003, p: 0.7, d: 0.22 }),
+      T(c, v, t, { f0: 130 * r, f1: 55 * r, g: 0.4, a: 0.01, p: 0.5, d: 0.9 }),
+      roll(0.9, [[0, -0.2], [3.6, -0.7]], 0.02, 1), roll(0.7, [[0, 0.2], [3.6, 0.75]], 0.45, 0.8), roll(0.4, 0, 1.3, 0.6));
+  });
+  def('jupiter.swirl', 'him', 2, 2.5, (c, v, t, o, r) => M(            // round the edge of the storm
+    Sw(c, v, t, { r, k: 'pink', q: 1.4, hz: [[0, 300], [1, 780], [2.4, 280]], g: [[0, 0], [0.15, 0.3], [1, 0.6], [2.4, 0]], am: { hz: [[0, 1.1], [1, 2.2], [2.4, 0.9]], d: 0.45, pan: 0.7 } }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.8, hz: [[0, 240], [1, 460], [2.4, 200]], g: [[0, 0], [0.2, 0.4], [1.1, 0.6], [2.4, 0]] })));
+
+  /* Saturn */
+  def('saturn.ice', 'him', 2, 0.75, (c, v, t, o, r) => {               // two pieces of ring meet
+    const f = any([1760, 1568, 2093]) * r * (0.98 + 0.04 * rand());
+    return M(
+      Rg(c, v, t, { f, a: 0.0015, p: 0.2, d: 0.6, parts: GLASS }), Rg(c, v, t, { f: f * 1.335, a: 0.0015, p: 0.1, d: 0.42, dt: 0.055, parts: GLASS }),
+      T(c, v, t, { f0: 330 * r, f1: 250 * r, g: 0.04, a: 0.002, p: 0.34, d: 0.08 }),
+      Gr(c, v, t, { n: 9, span: 0.3, f0: 3300 * r, q: 1.6, p: 0.24, gd: 0.01, dt: 0.01 }));
+  });
+  def('saturn.skate', 'him', 1, 0.82, (c, v, t, o, r) => M(            // one long edge, and the slab hums with it
+    Sw(c, v, t, { r, k: 'white', q: 1.5, hz: [[0, 1900], [0.3, 3000], [0.8, 2200]], g: [[0, 0], [0.12, 0.2], [0.34, 0.24], [0.8, 0]] }),
+    Sw(c, v, t, { r, hz: [[0, 587], [0.35, 660], [0.8, 622]], g: [[0, 0], [0.2, 0.03], [0.45, 0.024], [0.8, 0]] }),
+    N(c, v, t, { f: 'lowpass', f0: 340 * r, q: 0.7, a: 0.004, p: 0.25, d: 0.06 })));
+  def('saturn.chime', 'him', 2, 4.3, (c, v, t, o, r) => {              // the rings, plucked from the outside in
+    let end = t;
+    [294, 440, 587.3, 880, 1174.7, 1318.5, 1760].forEach((f, i) => { end = M(end, Rg(c, v, t, { f: f * r, a: 0.006, p: 0.17 - i * 0.017, d: 4 - i * 0.36, dt: i * 0.072, parts: GLASS })); });
+    return end;
+  });
+
+  /* Uranus */
+  def('uranus.visor', 'him', 2, 0.5, (c, v, t, o, r) => M(             // the seal lets go, the glass slides
+    N(c, v, t, { k: 'pink', f0: 1900 * r, f1: 900 * r, q: 1, a: 0.004, p: 0.5, d: 0.2 }),
+    T(c, v, t, { f0: 240 * r, f1: 190 * r, g: 0.03, a: 0.002, p: 0.4, d: 0.06 }),
+    Sw(c, v, t, { r, w: 'triangle', hz: [[0.05, 294], [0.34, 392]], g: [[0.05, 0], [0.1, 0.07], [0.3, 0.07], [0.36, 0]] }),
+    N(c, v, t, { f0: 2000 * r, q: 2.5, a: 0.001, p: 0.3, d: 0.025, dt: 0.36 }), T(c, v, t, { f0: 300 * r, a: 0.002, p: 0.18, d: 0.05, dt: 0.36 })));
+  def('uranus.whiff', 'him', 1, 1.25, (c, v, t, o, r) => M(            // one sniff, and then he knows
+    N(c, v, t, { k: 'pink', f0: 900 * r, f1: 1500 * r, q: 1.6, lin: true, a: 0.12, h: 0.02, p: 0.3, d: 0.05 }),
+    Sw(c, v, t, { r, w: 'triangle', hz: [[0.32, 233], [0.5, 247], [1.2, 139]], lp: [[0.32, 500], [0.5, 1500], [1.2, 320]], g: [[0.32, 0], [0.4, 0.34], [0.8, 0.24], [1.2, 0]], am: { hz: [[0.32, 6], [1.2, 11]], d: 0.6 } }),
+    Sw(c, v, t, { r, k: 'pink', q: 1.4, hz: [[0.32, 520], [1.2, 260]], g: [[0.32, 0], [0.45, 0.24], [1.2, 0]] })));
+  def('uranus.winter', 'him', 1, 6.7, (c, v, t, o, r) => {             // the Sun goes; twenty-one ticks from 1.5 s, a year each; the cold comes up
+    let end = M(
+      Sw(c, v, t, { r, w: 'triangle', hz: [[0, 294], [1.8, 147], [6.6, 147]], g: [[0, 0], [0.4, 0.2], [1.8, 0.12], [5.6, 0.1], [6.6, 0]] }),
+      Sw(c, v, t, { r, hz: [[0, 440], [1.8, 220.6], [6.6, 220.6]], g: [[0, 0], [0.5, 0.12], [2, 0.08], [5.6, 0.07], [6.6, 0]] }),
+      Sw(c, v, t, { r, k: 'pink', q: 3, hz: [[0.4, 700], [3.5, 440], [6.6, 520]], g: [[0.4, 0], [3, 0.32], [5.4, 0.36], [6.6, 0]], am: { hz: 0.45, d: 0.5, pan: 0.5 } }),
+      Gr(c, v, t, { n: 30, span: 3.6, f0: 3200 * r, q: 2, p: 0.07, gd: 0.008, dt: 2 }));
+    const one = osc(c, 'sine', 1174.7 * r), g = amp(c, 0);             // the years, on one voice
+    one.connect(g); g.connect(v.out); g.gain.setValueAtTime(0, t);
+    for (let i = 0; i < 21; i++) { const at = t + 1.5 + 4.7 * Math.pow(i / 21, 0.72); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.075, at + 0.003); g.gain.exponentialRampToValueAtTime(0.0008, at + 0.075); g.gain.linearRampToValueAtTime(0, at + 0.08); }
+    v.src(one, t + 1.49, t + 6.4);
+    return end;
+  });
+
+  /* Neptune */
+  def('neptune.gust', 'him', 1, 2.75, (c, v, t, o, r) => M(
+    Sw(c, v, t, { r, k: 'pink', q: 0.8, hz: [[0, 380], [1, 1250], [2.7, 420]], g: [[0, 0], [0.35, 0.25], [1, 0.75], [1.7, 0.42], [2.7, 0]], am: { hz: [[0, 3], [1, 6.5], [2.7, 3]], d: 0.3 }, pan: [[0, -0.55], [2.7, 0.55]] }),
+    Sw(c, v, t, { r, k: 'pink', q: 9, hz: [[0, 520], [1.05, 1180], [2.6, 560]], g: [[0, 0], [1.05, 0.55], [2.6, 0]], pan: [[0, -0.3], [2.6, 0.6]] }),
+    Sw(c, v, t, { r, k: 'brown', f: 'lowpass', q: 0.7, hz: 380, g: [[0, 0], [0.9, 0.6], [2.7, 0]] })));
+  def('neptune.catch', 'him', 3, 0.7, (c, v, t, o, r) => M(            // a diamond in the glove; at a low rate, off the helmet
+    N(c, v, t, { f0: 1000 * r, q: 1.4, a: 0.001, p: 0.6, d: 0.05 }),
+    T(c, v, t, { f0: 175 * r, f1: 125 * r, g: 0.04, a: 0.002, p: 0.45, d: 0.08 }),
+    Rg(c, v, t, { f: 1318.5 * r, a: 0.002, p: 0.15, d: 0.65, dt: 0.012, parts: [[1, 1, 1], [1.5, 0.5, 0.8], [2.76, 0.25, 0.4]] })));
+  def('neptune.line', 'him', 2, 1.05, (c, v, t, o, r) => {             // the reel runs
+    let end = M(
+      Sw(c, v, t, { r, hz: [[0, 330], [0.3, 494], [1, 392]], g: [[0, 0], [0.12, 0.07], [0.5, 0.05], [1, 0]] }),
+      Sw(c, v, t, { r, k: 'pink', q: 2, hz: [[0, 1300], [0.3, 2400], [1, 1700]], g: [[0, 0], [0.12, 0.14], [0.5, 0.1], [1, 0]] }));
+    for (let i = 0, at = 0.01; i < 19; i++) { end = M(end, N(c, v, t, { f0: 2300 * r, q: 4, a: 0.001, p: 0.42 * (1 - i / 30), d: 0.018, dt: at })); at += (0.032 + 0.0026 * i) / r; }
+    return end;
+  });
+
+  /* the Tesseract: the viola's four strings, wood and glass, a light */
+  def('tess.strand', 'him', 8, 4.4, (c, v, t, o, r) => {               // C3 at rate 1: ten partials of a string plucked a fifth of the way along, the high ones gone first
+    const f = 130.81 * r, long = 4 * Math.pow(r, -0.3), top = Math.min(10, Math.floor(6500 / f));
+    let end = M(
+      N(c, v, t, { k: 'pink', f0: 420 * Math.sqrt(r), q: 1, a: 0.002, p: 0.3, d: 0.05 }),
+      Sw(c, v, t, { hz: f * 2, g: [[0.05, 0], [0.7, 0.07], [long * 0.6, 0.02], [long, 0]], pan: any([-0.4, 0.4]) }));     // and the air of the place answers
+    for (let n = 1; n <= top; n++) {
+      const k = n * Math.sqrt(1 + 0.00012 * n * n);
+      end = M(end, T(c, v, t, { f0: f * k * 1.004, f1: f * k, g: 0.09, a: 0.003, p: 0.62 * Math.sin(n * Math.PI * 0.21) / Math.pow(n, 1.25), d: long / (1 + 0.42 * (n - 1)) }));
+    }
+    return end;
+  });
+  def('tess.knock', 'him', 2, 0.75, (c, v, t, o, r) => {
+    const rap = (dt, k) => M(
+      T(c, v, t, { f0: 262 * r, f1: 220 * r, g: 0.03, a: 0.002, p: 0.5 * k, d: 0.11, dt }),
+      N(c, v, t, { k: 'pink', f0: 700 * r, q: 1.4, a: 0.001, p: 0.6 * k, d: 0.045, dt }),
+      Rg(c, v, t, { f: 1174.7 * r, a: 0.002, p: 0.085 * k, d: 0.45, dt, parts: GLASS }));
+    return M(rap(0, 1), rap(0.2, 0.8));
+  });
+  def('tess.light', 'him', 1, 5.2, (c, v, t, o, r) =>
+    Rg(c, v, t, { f: 261.6 * r, a: 0.035, p: 0.3, d: 5, parts: [[0.5, 0.5, 1], [1, 1, 0.8], [1.5, 0.42, 0.62], [2, 0.4, 0.5], [2.52, 0.14, 0.34], [3, 0.12, 0.28], [4.05, 0.06, 0.18]] }));
+
+  /* the laptop wakes and sleeps */
   def('term.on', 'ui', 1, 0.8, (c, v, t, o, r) => M(
     T(c, v, t, { f0: 90 * r, f1: 60 * r, g: 0.08, a: 0.002, p: 0.55, d: 0.12 }),
     N(c, v, t, { f: 'lowpass', f0: 400 * r, q: 0.7, a: 0.002, p: 0.3, d: 0.06 }),
@@ -1013,7 +1596,8 @@
   const BEDS = {};
   /* the lab's hum is sines (its crest is 7 dB): kept low so the clipper leaves it
      alone; the fire's pops keep a little more room (an RMS of about 0.15) */
-  const NORM = { 'amb.wind': 1.416, 'amb.lantern': 3.117, 'amb.stage': 1.241, 'amb.lab': 0.35, 'amb.fire': 1.1, 'amb.term': 1.809, 'amb.space': 0.903 };
+  const NORM = { 'amb.wind': 1.416, 'amb.lantern': 3.117, 'amb.stage': 1.241, 'amb.lab': 0.35, 'amb.fire': 1.1, 'amb.term': 1.809, 'amb.space': 0.903,
+    'amb.hole': 0.631, 'amb.moon': 2.7, 'amb.mercury': 1.288, 'amb.venus': 1.004, 'amb.mars': 3.466, 'amb.jupiter': 1.317, 'amb.saturn': 4.342, 'amb.uranus': 2.024, 'amb.neptune': 1.54, 'amb.tesseract': 4.475 };
   function bed(name, fn) { BEDS[name] = fn; }
   const CLIP = (function () {
     const n = 2049, a = new Float32Array(n);
@@ -1100,6 +1684,170 @@
     lfo(c, 0.043, 260, bp.frequency, L);
   });
 
+  /* space (round seven): each place its own air, or none. A few of them play
+     loops written by hand, kept per context like the noise above. */
+  /** a loop of secs s at sr Hz (a low rate does for what is low or slow); fill(d, sr) writes it */
+  function tape(c, key, secs, sr, fill) {
+    const m = store(c);
+    if (!m[key]) { const b = c.createBuffer(1, Math.floor(secs * sr), sr); fill(b.getChannelData(0), sr); m[key] = b; }
+    return m[key];
+  }
+  /** one ringing partial at `at` s into a loop, on round its end: f Hz, a loud, 60 dB down in s s */
+  function ringInto(d, sr, at, f, a, s) {
+    const n = Math.floor(s * sr), k = Math.pow(0.001, 1 / n), w = 2 * Math.PI * f / sr, c1 = 2 * k * Math.cos(w), c2 = k * k, L = d.length;
+    let y1 = 0, y2 = -a * Math.sin(w) / k, i = Math.floor(at * sr) % L;
+    for (let j = 0; j < n; j++) { const y = c1 * y1 - c2 * y2; y2 = y1; y1 = y; d[i] += y; if (++i === L) i = 0; }
+  }
+  /** a gust: a line 0 .. 1 eased between points a to b s apart, seamless */
+  const gusts = (c, key, secs, a, b) => tape(c, key, secs, 8000, (d, sr) => {
+    let at = 0, v = 0.4; const first = v;
+    while (at < secs) {
+      const len = a + rand() * (b - a), last = at + len > secs - a, to = last ? secs : at + len, w = last ? first : Math.pow(rand(), 1.3);
+      for (let i = Math.floor(at * sr), i0 = i, n = Math.floor(to * sr); i < n; i++) d[i] = v + (w - v) * (0.5 - 0.5 * Math.cos(Math.PI * (i - i0) / (n - i0)));
+      at = to; v = w;
+    }
+  });
+  /** src, k times, added to a param */
+  function drive(c, src, k, param) { const a = amp(c, k); src.connect(a); a.connect(param); }
+  /** noise n through a filter at a level, into out: { f, g } to move them */
+  function band(c, n, type, hz, q, k, out, pan) {
+    const f = bq(c, type, hz, q), g = amp(c, k);
+    n.connect(f); f.connect(g);
+    if (pan !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out);
+    return { f, g };
+  }
+  const hiss = (c, k, L) => { const n = loopSrc(c, noise(c, k)); L.push(n); return n; };
+
+  /* a fall that never ends: an open fifth sinking an octave every 16 s, each
+     voice fading in at the top as another goes under, and what is on its way
+     in, going round */
+  bed('amb.hole', (c, out, L) => {
+    const T0 = 16, s = loopSrc(c, tape(c, 'fall', T0, 8000, (d, sr) => {
+      for (const [base, k] of [[52, 1], [78, 0.7]]) for (let o = 4, th = 0; o >= 0; o--) {
+        const f0 = base * Math.pow(2, o), A = 2 * Math.PI * f0 * T0 / Math.LN2;
+        const turn = u => th + A * (1 - Math.pow(2, -u)), loud = u => k * 0.4 * Math.pow(Math.sin(Math.PI * (o + 1 - u) / 5), 4);
+        for (let i = 0; i < d.length; i += 64) {               // 8 ms at a time, each a steady sine: a sin() a sample would hold up the film
+          const u = i / d.length, u2 = (i + 64) / d.length, p = turn(u), s = (turn(u2) - p) / 64, c1 = 2 * Math.cos(s), da = (loud(u2) - loud(u)) / 64;
+          let y1 = Math.sin(p - s), y2 = Math.sin(p - 2 * s), a = loud(u);
+          for (let j = i; j < i + 64; j++) { const y = c1 * y1 - y2; y2 = y1; y1 = y; d[j] += a * y; a += da; }
+        }
+        th += A * 0.5;                                          // the voice under it goes on from here
+      }
+    })), g = amp(c, 0.8);
+    s.connect(g); g.connect(out); L.push(s); lfo(c, 0.09, 0.2, g.gain, L);
+    const n = hiss(c, 'pink', L), a = band(c, n, 'bandpass', 420, 0.9, 0.34, out, -0.45), b = band(c, n, 'bandpass', 330, 0.9, 0.34, out, 0.45), o = lfo(c, 0.21, 0.24, a.g.gain, L);
+    drive(c, o, -0.24, b.g.gain); drive(c, o, 130, a.f.frequency); drive(c, o, -100, b.f.frequency);
+  });
+  /* the viola's open strings, C G D A, bowed by nothing: noise through the
+     narrowest of filters at each pitch, so every one comes and goes by itself */
+  bed('amb.tesseract', (c, out, L) => {
+    const n = hiss(c, 'white', L), all = amp(c, 1);
+    all.connect(out); lfo(c, 0.085, 0.3, all.gain, L);
+    [[130.8, 1], [196, 1.1], [293.7, 1], [440, 0.9], [587.3, 0.5], [880, 0.4], [1318.5, 0.2]].forEach(([f, k], i) => {
+      const b = band(c, n, 'bandpass', f, f / 1.6, k * 5, all, i ? (i & 1 ? 0.4 : -0.4) : 0);
+      lfo(c, 0.05 + 0.023 * ((i * 3) % 7), k * 3, b.g.gain, L);
+    });
+  });
+  /* no air on the Moon: this is the inside of his helmet */
+  bed('amb.moon', (c, out, L) => {
+    const s = loopSrc(c, tape(c, 'breath', 16.2, 12000, (d, sr) => {
+      let lo = 0, bp = 0, dull = 0;
+      const breathe = (at, len, hz, k, soft) => {
+        const f = 2 * Math.sin(Math.PI * hz / sr), n = Math.floor(len * sr), i0 = Math.floor(at * sr);
+        for (let i = 0, e = 0; i < n; i++) {
+          if (!(i & 15)) e = Math.pow(Math.sin(Math.PI * Math.pow(i / n, soft)), 1.5);
+          lo += f * bp; bp += f * ((rand() * 2 - 1) - lo - 0.9 * bp);
+          dull += 0.35 * (bp * e * k - dull); d[i0 + i] = dull;
+        }
+      };
+      [0, 5.2, 10.9].forEach((at, i) => { breathe(at + 0.2, 1.6 + i * 0.1, 900, 0.34, 1); breathe(at + 2.15 + i * 0.1, 2.2, 520, 0.5, 0.6); });   // in; out, longer and lower
+    })), g = amp(c, 1);
+    s.connect(g); g.connect(out); L.push(s);
+    const n = hiss(c, 'pink', L), a = band(c, n, 'bandpass', 300, 1.1, 0.3, out);       // the suit's fan
+    lfo(c, 0.11, 0.03, a.g.gain, L);
+    [[183, 0.035], [366.5, 0.014]].forEach(([f, k]) => { const o = osc(c, 'sine', f), q = amp(c, k); o.connect(q); q.connect(out); L.push(o); });
+    lfo(c, 0.07, 0.03, band(c, n, 'bandpass', 3300, 0.9, 0.06, out).g.gain, L);          // and a radio far away
+  });
+  /* metal that is hot on one side and frozen on the other */
+  bed('amb.mercury', (c, out, L) => {
+    const lp = bq(c, 'lowpass', 520, 0.5), g = amp(c, 0.7);
+    lp.connect(g); g.connect(out);
+    [[98, 0.2], [98.25, 0.16], [147.2, 0.2], [220.7, 0.12], [294.6, 0.12]].forEach(([f, k]) => { const o = osc(c, 'triangle', f), a = amp(c, k); o.connect(a); a.connect(lp); L.push(o); });
+    lfo(c, 0.05, 0.18, g.gain, L);
+    band(c, hiss(c, 'brown', L), 'bandpass', 210, 0.7, 0.22, out);
+    const s = loopSrc(c, tape(c, 'ticks', 23, 24000, (d, sr) => {
+      for (let at = 0.5; at < 22;) {                            // each run slows as the metal comes to rest
+        const n = 1 + Math.floor(rand() * 6), f = 1500 + rand() * 1900, a = 0.3 + rand() * 0.4; let gap = 0.09 + rand() * 0.22;
+        for (let i = 0; i < n; i++) {
+          const q = f * (0.97 + 0.06 * rand()), k = a * (0.5 + 0.5 * rand());
+          ringInto(d, sr, at, q, k, 0.05); ringInto(d, sr, at, q * 1.53, k * 0.5, 0.03); ringInto(d, sr, at, q * 0.41, k * 0.4, 0.04);
+          at += gap; gap *= 1.25 + rand() * 0.3;
+        }
+        at += 0.5 + rand() * 1.5;
+      }
+    })), a = amp(c, 0.9);
+    s.connect(a); a.connect(out); L.push(s);
+  });
+  /* ninety-three times the air of home, on the hull */
+  bed('amb.venus', (c, out, L) => {
+    const n = hiss(c, 'brown', L), a = band(c, n, 'lowpass', 230, 0.6, 0.6, out), b = band(c, hiss(c, 'pink', L), 'bandpass', 210, 0.9, 0.75, out);
+    lfo(c, 0.047, 0.25, a.g.gain, L); lfo(c, 0.071, 0.22, b.g.gain, L); lfo(c, 0.031, 45, b.f.frequency, L);
+    const s = loopSrc(c, tape(c, 'creaks', 27, 12000, (d, sr) => {
+      for (const at of [1.4, 6.8, 13.1, 17.2, 23]) {            // steel that sticks and slips
+        const len = 0.6 + rand() * 0.9, f = 250 + rand() * 170, up = rand() < 0.5 ? 1.6 : 0.6;
+        for (let t = 0; t < len;) {
+          const u = t / len, a = 0.2 * Math.sin(Math.PI * u) * (0.6 + 0.4 * rand());
+          for (const [k, q] of [[1, 1], [1.72, 0.6], [2.9, 0.35]]) ringInto(d, sr, at + t, f * k * (1 + (up - 1) * 0.12 * u), a * q, 0.08);
+          t += 1 / (26 * Math.pow(up, u) * (0.85 + 0.3 * rand()));
+        }
+      }
+    })), g = amp(c, 1.6);
+    s.connect(g); g.connect(out); L.push(s);
+  });
+  /* a hundredth of the air of home: thin, high, and full of dust */
+  bed('amb.mars', (c, out, L) => {
+    const w = loopSrc(c, gusts(c, 'marsgust', 23, 1.4, 4)), n = hiss(c, 'pink', L), a = band(c, n, 'bandpass', 900, 1.3, 0.3, out), b = band(c, n, 'bandpass', 1500, 7, 0.1, out);
+    L.push(w);
+    drive(c, w, 700, a.f.frequency); drive(c, w, 0.5, a.g.gain); drive(c, w, 1000, b.f.frequency); drive(c, w, 0.7, b.g.gain);
+    const s = loopSrc(c, crackle(c, 9.7, 30)), g = band(c, s, 'bandpass', 3800, 0.8, 0.12, out);
+    L.push(s); drive(c, w, 0.6, g.g.gain);
+  });
+  /* two winds that blow against each other, one up as the other is down, over a floor that is not there */
+  bed('amb.jupiter', (c, out, L) => {
+    band(c, hiss(c, 'brown', L), 'lowpass', 260, 0.6, 0.55, out);
+    const a = band(c, hiss(c, 'pink', L), 'bandpass', 260, 1.3, 0.62, out, -0.65), b = band(c, hiss(c, 'pink', L), 'bandpass', 430, 1.3, 0.55, out, 0.65), o = lfo(c, 0.068, 0.4, a.g.gain, L);
+    drive(c, o, -0.36, b.g.gain); drive(c, o, 90, a.f.frequency); drive(c, o, -140, b.f.frequency);
+    const p = loopSrc(c, gusts(c, 'jovian', 19, 2, 5)); L.push(p); drive(c, p, 0.25, a.g.gain); drive(c, p, 0.2, b.g.gain);
+  });
+  /* ice, and a long way between one sound and the next */
+  bed('amb.saturn', (c, out, L) => {
+    const n = hiss(c, 'white', L);
+    [[293.7, 1.5], [440, 1.1], [659.3, 0.7], [880, 0.5], [1318.5, 0.24]].forEach(([f, k], i) => { const b = band(c, n, 'bandpass', f, f / 3, k * 2.4, out, i & 1 ? 0.5 : -0.5); lfo(c, 0.04 + 0.017 * i, k * 1.5, b.g.gain, L); });
+    const s = loopSrc(c, tape(c, 'rings', 29, 24000, (d, sr) => {
+      const F = [587.3, 880, 1174.7, 1318.5, 1760, 2349.3];
+      for (let at = 0.4, i = 0; at < 28; at += 1.6 + rand() * 2.6, i++) {
+        const f = F[Math.floor(rand() * F.length)] * (1 + 0.004 * rand()), a = 0.06 + 0.08 * rand();
+        for (const [k, q, x] of GLASS) ringInto(d, sr, at, f * k, a * q, 4.4 * x);
+        if (rand() < 0.4) ringInto(d, sr, at + 0.16 + 0.2 * rand(), f * 1.4983, a * 0.6, 3.6);
+      }
+      for (let i = 0; i < 40; i++) ringInto(d, sr, rand() * 28.9, 2600 + rand() * 1600, 0.02 + 0.05 * rand() * rand(), 0.03);   // grains on grains
+    })), g = amp(c, 1);
+    s.connect(g); g.connect(out); L.push(s);
+  });
+  /* breath over the neck of something very large */
+  bed('amb.uranus', (c, out, L) => {
+    const n = hiss(c, 'pink', L);
+    [[147, 1.4, 12], [441, 1.3, 16], [735, 0.5, 18]].forEach(([f, k, q], i) => { const b = band(c, n, 'bandpass', f, q, k, out, i ? (i & 1 ? 0.3 : -0.3) : 0); lfo(c, 0.029 + 0.011 * i, k * 0.6, b.g.gain, L); lfo(c, 0.023, f * 0.03, b.f.frequency, L); });
+    lfo(c, 0.05, 0.12, band(c, hiss(c, 'brown', L), 'lowpass', 300, 0.5, 0.3, out).g.gain, L);
+  });
+  /* the fastest wind there is, a long way down the line */
+  bed('amb.neptune', (c, out, L) => {
+    const w = loopSrc(c, gusts(c, 'gust', 21, 0.8, 3)), n = hiss(c, 'pink', L), a = band(c, n, 'bandpass', 360, 0.7, 0.18, out), b = band(c, n, 'bandpass', 700, 8, 0.05, out, 0.3);
+    L.push(w);
+    drive(c, w, 560, a.f.frequency); drive(c, w, 1, a.g.gain); drive(c, w, 460, b.f.frequency); drive(c, w, 0.7, b.g.gain);
+    lfo(c, 0.06, 0.2, band(c, hiss(c, 'brown', L), 'lowpass', 340, 0.6, 0.35, out).g.gain, L);
+  });
+
   /* ---------------------------------------------------------- the viola
      body(c, dest): the shared resonances a phrase plays through; note() one
      bowed note into it, sliding in from prev (midi) when it is a step away. */
@@ -1112,7 +1860,7 @@
     out.connect(top); top.connect(dest);
     return { c, input, out };
   }
-  function violaNote(c, dest, midi, t, dur, prev) {
+  function violaNote(c, dest, midi, t, dur, prev, open) {
     const f = hz(midi), A = 0.09, REL = 0.16, end = t + dur, stop = end + REL * 3;
     const env = amp(c, 0); env.connect(dest);
     const o1 = osc(c, 'sawtooth', f), o2 = osc(c, 'sawtooth', f), g2 = amp(c, 0.35);
@@ -1127,7 +1875,7 @@
     const lfoN = osc(c, 'sine', 5.2 + rand() * 0.6), depth = amp(c, 0);
     lfoN.connect(depth); depth.connect(o1.detune); depth.connect(o2.detune);
     const vd = Math.min(0.2, dur * 0.4);
-    depth.gain.setValueAtTime(0, t); depth.gain.setValueAtTime(0, t + vd); depth.gain.linearRampToValueAtTime(15, t + vd + 0.3);
+    depth.gain.setValueAtTime(0, t); depth.gain.setValueAtTime(0, t + vd); depth.gain.linearRampToValueAtTime(open ? 0 : 15, t + vd + 0.3);
     // the bow: a little noise, more as the stroke starts
     const n = c.createBufferSource(); n.buffer = noise(c, 'white'); n.loop = true;
     const nb = bq(c, 'bandpass', 2600, 0.9), ng = amp(c, 0);
@@ -1453,6 +2201,7 @@
       eggAt = wall;
       (voices.emote || []).forEach(x => { if (wall - x.wall < 120) steal(x, t); });
     }
+    if (name.indexOf('pin.') === 0) fadeOut(n => n !== name && n.indexOf('pin.') === 0, 0.25, 0.1);   // one animal at a time
     const g = clamp(o.gain === undefined || o.gain === null ? 1 : +o.gain, 0, 2);
     const v = voice(ctx, G.bus[busOf(name)], (rec ? dB(e.gain) : lvl(name)) * g, panOf(o));
     v.wall = wall;
@@ -2019,7 +2768,7 @@
         }
       } else if (R[name]) {
         const v = voice(oc, g.bus[R[name].g], lvl(name), 0, true);
-        R[name].fn(oc, v, 0.02, {}, 1);
+        R[name].fn(oc, v, 0.02, {}, clamp(+opt.rate || 1, 0.25, 4));
       } else ok = false;
     } finally { rand = keep; }
     if (!ok) return Promise.resolve(new Float32Array(2 * n));
@@ -2032,6 +2781,7 @@
 
   /* ---------------------------------------------------------- export */
   S.play = play;
+  S.hush = (name, fade) => fadeOut(n => n === name, clamp(fade === undefined ? 0.4 : +fade || 0, 0.02, 2), 0);
   S.loop = loop;
   S.music = (name, o) => music(name, o);
   S.pieces = pieces;

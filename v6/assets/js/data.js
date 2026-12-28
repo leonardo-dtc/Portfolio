@@ -1,6 +1,6 @@
 'use strict';
 /* v6 · data.js: the person, the five topics, the record of 25 entries, and the
-   places and teams the trail walks through. Every visitor-facing string is
+   places on the globe, and his teams. Every visitor-facing string is
    copied from the v5 pages (sources in comments: v5/index.html = home,
    v5/about, v5/resume, v5/hockey, v5/work/*). Nothing here is invented: if a
    page does not say it, it is not here. */
@@ -86,8 +86,8 @@
   ];
   entries.forEach((e, i) => { e.i = i; });
 
-  /* the trail: regions in the order he lived in them, with his own sentences.
-     "from" only orders the trail; the 2016 and 2019 boundaries are read off the
+  /* the pins on the globe: regions in the order he lived in them, with his own
+     sentences. "from" only orders them; the 2016 and 2019 boundaries are read off the
      team years, not stated as move dates, so they are never printed. */
   const regions = [
     { key: 'beijing', name: 'Beijing', line: 'I was born in Beijing.', from: 2009 }, // about: "I was born in Beijing", "2009, Beijing"
@@ -95,12 +95,12 @@
     { key: 'florida', name: 'South Florida', line: 'I grew up in Ontario and then South Florida.', from: 2019 }, // about (shortened from the story sentence)
     { key: 'groton', name: 'Groton', line: 'Since 2025 I have boarded at Groton School in Massachusetts.', from: 2025 } // about
   ];
-  /* his teams, from the résumé, for signposts along the trail */
+  /* his teams, from the résumé, for signposts along the Trail (dev/retired); nothing on the site reads them now */
   const teams = [
     { name: 'Heartland Dragons, Mississauga', when: '2016', y: 2016, region: 'ontario' },
     { name: 'Brampton 45s AAA', when: '2017 to 2018', y: 2017, region: 'ontario' },
     { name: 'Florida Alliance AAA', when: '2019 to 2021', y: 2019, region: 'florida' },
-    { name: 'NJ Rockets AAA', when: '2022 to 2023', y: 2022, region: null }, // a New Jersey team: no region on the trail claims it
+    { name: 'NJ Rockets AAA', when: '2022 to 2023', y: 2022, region: null }, // a New Jersey team: no region claims it
     { name: 'Palm Beach Breakers U16 AA', when: '2024', y: 2024, region: 'florida' }
   ];
 

@@ -5,7 +5,7 @@
    engine.js emits every stage pointer event as V6.emit('pointer', e) before
    the scene sees it ({ type, x, y, ui, ev }, art px of the scene's frame), and
    V6.leo.hit(x, y, pad) names the character drawn there in the last two
-   frames, in any scene: the pond, the rooms, the hut, the trail, the kit, the
+   frames, in any scene: the pond, the rooms, the hut, the landings in space, the
    archives. Five presses on him, each within 1.2 s of the one before, open his
    page (V6.go({ me: true }), the hash #me, drawn by me.js); a longer gap, or a
    press on someone else, starts again at one. The first four get small
@@ -30,7 +30,7 @@
    It has no plate and takes no pointer events (a click on him reaches the
    scene as before); only its focus ring shows, and only while it has focus.
    Enter or Space five times does what five clicks do. A scene with its own
-   button on him (the kit's "Leonardo" hotspot) keeps it: presses on that
+   button on him (his card in space) keeps it: presses on that
    button count, the hit test stands down, and this button hides.
 
    Where it comes from: the strategy games of the late 1990s answer a unit
@@ -97,17 +97,25 @@
     if (L) press(L, { x: e.x, y: e.y });
   });
 
-  /* A scene may have its own button on him (the kit's "Leonardo" hotspot,
-     which makes him hop): a press on it counts too (it is an HTML control, so
-     the pointer path above never sees it), and while it is there this file's
-     own button stands down, so Tab finds one "Leonardo", not two. */
-  function sceneButton() {
-    return document.querySelector('#ui > .layer:not([hidden]) .hot[aria-label="Leonardo"]:not([hidden])');
+  /* A scene may have its own button on him (his card in space, which makes him
+     jump or spin: space.js, the spot 'me'): a press on it counts too (it is an
+     HTML control, so the pointer path above never sees it), and while it is
+     there this file's own button stands down, so Tab finds him once, not twice. */
+  const OWN = '#ui > .layer:not([hidden]) .space-box:not([hidden]) .hot[data-spot="me"]:not([hidden])';
+  function sceneButton() { return document.querySelector(OWN); }
+  /* by the Earth he turns freely, so he is a picture there and not the leo.js
+     character: this stands in for him, where his button is */
+  const PICTURE = { drawn: null, x: 0, y: 0, lookAt() {}, emote() {}, head: () => ({ x: PICTURE.x, y: PICTURE.y }) };
+  function picture(b) {
+    const r = b.getBoundingClientRect(), px = (V6.stage && V6.stage.px) || 1;
+    PICTURE.x = Math.round((r.left + r.width / 2) / px); PICTURE.y = Math.round((r.top + r.height * 0.3) / px);
+    PICTURE.drawn = { ax: PICTURE.x, ay: PICTURE.y };
+    return PICTURE;
   }
   document.addEventListener('click', e => {
-    const b = e.target && e.target.closest && e.target.closest('#ui > .layer .hot[aria-label="Leonardo"]');
+    const b = e.target && e.target.closest && e.target.closest(OWN);
     if (!b || resting()) return;
-    press(current(), null);
+    press(current() || picture(b), null);
   });
 
   /* ------------------------------------------------- the keyboard button */

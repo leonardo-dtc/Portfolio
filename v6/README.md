@@ -1,9 +1,8 @@
 # v6 · the pixel edition
 
 A prototype of the portfolio as a small pixel world, with every variation
-behind a toggle so they can be compared side by side: three worlds (the pond,
-the trail, the kit), three archives of the full record (the logbook, the
-strata, the chest), the sky (Groton right now, night, dusk, day) and motion
+behind a toggle so they can be compared side by side: three archives of the full
+record (the logbook, the strata, the chest), the sky (Groton right now, night, dusk, day) and motion
 (on, off). One page, static HTML, CSS and vanilla JavaScript; no framework, no
 build step, no requests beyond its own files.
 
@@ -33,6 +32,13 @@ chocolate in his hands; Pond Run is harder; and a click on the moon leads up
 into space ("Space", below). `TEXT.md` holds every word on the site, page by
 page, for him to edit ("Editing the words", below).
 
+Round seven (2026-12-27): space was rebuilt. Moving around is pointing and
+clicking, with Home always at hand; the Moon and all seven other planets can be
+landed on or flown into, each with things to do; three of the pins wake a
+creature; the solar system and the galaxy are a hyperdrive apart; and the black
+hole leads into a tesseract whose light leads home. The Trail and the Kit came
+off the site (kept in `dev/retired/`).
+
 This is a first draft written with the shell. `BUILD.md` is the contract
 between the parts; `REFERENCES.md` records the online pixel art each choice
 comes from; `AUDIO-PLAN.md` is round four's plan, with every download.
@@ -54,7 +60,6 @@ a first visit; folding it is remembered.
 
 | Group | Options | Notes |
 | --- | --- | --- |
-| World | Pond, Trail, Kit | Switching worlds runs the Zamboni wipe. From the archive, it returns to the world. |
 | Archive | Logbook, Strata, Chest | Choosing one shows the archive view. |
 | Sky | Groton now, Night, Dusk, Day | Groton now follows the clock in Groton, rechecked every minute. |
 | Motion | On, Off | Starts from the system's reduced-motion setting. Off means no transitions and still frames. |
@@ -268,9 +273,6 @@ is made in the page.
   clunks off.
 - **An entry's page** (`#log/genuvalens`). A page turns, then four bell-tree
   notes as the photos sharpen (R).
-- **World, Trail.** A small tractor's motor from left to right, then steps as
-  he walks: snow, stone in Beijing, wood on the boardwalk (R). To a far sign he
-  runs.
 - **A change of view.** A short hush (R).
 - **Five clicks on him.** Five music-box notes climbing (R), then his page.
 - **A game.** Chip sounds (S); Butterfly's pads play a file.
@@ -301,26 +303,38 @@ is made in the page.
 
 ## Space (the second easter egg)
 
-A click on the moon over the pond (or Tab to it, then Enter) zooms out to the
-Earth. Everything here is `space.js`; every word is in `V6.space.words`.
+A click on the moon over the pond (or Tab to it, then Enter) launches his ship.
+There are no buttons at the bottom: point at something and a card says what it
+is and what a click does. On a phone the first tap shows the card and the second
+one goes. Home (top right), his name and Esc always lead back. A film plays
+between every two places; a click skips it.
 
 | Place | What is there | Link |
 | --- | --- | --- |
-| Earth | A globe that turns; drag it, or use ← →. Pins for Beijing, Ontario, South Florida and Groton. The Moon goes round it, and he floats beside it in a bubble helmet (click him). | `#space/earth` |
-| Solar system | The Sun and eight planets on their orbits, the asteroid belt. Each one opens up close, with one fact from NASA. | `#space/solar` |
-| Milky Way | Only two things can be clicked: the black hole and the star cluster. | `#space/galaxy` |
-| Black hole | "Fall in" lands back on the pond. | `#space/hole` |
-| Star cluster | 25 stars, one for each entry, in five constellations by topic. A star opens its page. | `#space/cluster` |
+| Earth | A globe to drag or turn with ← →. Beijing wakes a small red dragon, Ontario sends up Canada geese, South Florida an alligator, Groton leads home. The Moon is a landing, the Sun leads on. | `#space/earth` |
+| Moon | He plants a Groton Red flag, bounds about and leaves footprints. There is a puck to shoot. The lander is the way back. | `#space/moon` |
+| Solar system | Every planet can be visited. The two Voyagers drift past Neptune. The band of light in the corner is the way out to the galaxy, by hyperdrive. | `#space/solar` |
+| Mercury | The line between day and night: walk into the heat or the cold. | `#space/mercury` |
+| Venus | Acid rain that dries up in the air, an umbrella that does not last, a volcano. | `#space/venus` |
+| Mars | A rover to ride, a small helicopter, a dust devil, a blue sunset. | `#space/mars` |
+| Jupiter | A balloon between bands of cloud, the Great Red Spot, lightning. | `#space/jupiter` |
+| Saturn | On skates, from one piece of ring ice to the next. | `#space/saturn` |
+| Uranus | Everything lies on its side. A cloud that smells, a winter of 21 years. | `#space/uranus` |
+| Neptune | He flies on a line in the wind and catches diamonds with his glove. | `#space/neptune` |
+| Milky Way | The black hole leads on; the star cluster leads back to the solar system. | `#space/galaxy` |
+| Black hole | A click falls in. | `#space/hole` |
+| Tesseract | The pond at night, at dusk and by day, side by side; four strands tuned like a viola; the light at the end leads home. | `#space/tesseract` |
 
-Esc goes back one step, and so does the browser's Back. The wheel does nothing.
-With motion off nothing turns by itself, and the globe can still be dragged.
+Every word is in `V6.space.words` (`space.js`), but the pins' names and lines,
+which are in `data.js` (`regions`). `BUILD.md`, "Round seven", says
+how a place, a film and a creature are made.
 
 ## Leonardo's page (the easter egg)
 
 Click or tap the character five times in a row (each within about a second of
 the last): each click gets a reaction and a note a step higher, and the fifth
 opens "About me". Keyboard: Tab to "Leonardo" and press Enter five times. It
-works anywhere he stands (the pond, the places, the hut, the trail, the kit),
+works anywhere he stands (the pond, the places, the hut, the landings in space),
 not inside a game or the laptop's screen. The page opens on a small pixel room
 of the things in his interests list, then his portrait and his own words from
 the v5 about page, word for word (the birth year left out). `#me` links to it,
@@ -392,7 +406,9 @@ writes over an edited `TEXT.md`.
 | `assets/js/font.js`, `assets/fonts/crease.woff2` | the Crease pixel font, canvas and HTML |
 | `assets/js/leo.js` | the character |
 | `assets/js/fx.js`, `hot.js`, `icons.js` | ambient life; points of interaction and cursors; the entry icons |
-| `assets/js/world-*.js`, `archive-*.js` | the six scenes (the warming hut is in `world-pond.js`) |
+| `assets/js/world-pond.js`, `archive-*.js` | the pond (with the warming hut) and the three archives |
+| `assets/js/space*.js`, `assets/css/space.css` | space, one file per place; `BUILD.md`, "Round seven", lists them |
+| `dev/retired/` | the Trail and the Kit, taken off on 2026-12-27, and round six's space; nothing loads them |
 | `assets/js/games.js`, `assets/css/games.css` | the games' shared frame: windows, bar, scores, input, touch buttons |
 | `assets/js/game-run.js`, `game-resurface.js`, `game-icehouse.js`, `game-thinice.js`, `game-butterfly.js` | the five games |
 | `assets/js/arcade.js`, `assets/css/arcade.css` | the games room inside the hut |
@@ -417,18 +433,16 @@ page description match it.
 
 ## Variations
 
-Every world carries the same character, Leonardo at about 34 art pixels in six
+The pond carries the same character everywhere, Leonardo at about 34 art pixels in six
 outfits (`assets/js/leo.js`), the same name, drawn as a title, and the same five
 topics: Rink, Music, Research, Build, Shared. The default is the pond with the
 strata, Groton's sky and motion following the system.
 
-**Worlds** (Home and Topics):
+**The world** (Home and Topics):
 
 | World | Home | Topics |
 | --- | --- | --- |
 | **The pond** | A frozen pond at night. He laces his skates on a bench; the mask and stick, the viola case, a notebook, the lantern and a laptop are the menu. The mask sends him on a lap round the net into the butterfly; the other four lead into their places (above). | The same shore with all five labelled; the rink plays its scene and opens the panel, the other four open their places. |
-| **The trail** | A side-scrolling walk through Beijing, Ontario, South Florida and Groton, in the order he lived in them. He starts at Groton, now, with the viola case on his back. One signpost per entry, placed by year, plus his teams. | Five topic chips light that topic's posts and walk him to the nearest. |
-| **The kit** | A stage like a character-select screen: big pixels, a spotlight, the five topics as equipment slots around him. | A slot changes his outfit with a poof, changes the set behind him, plays his move for it and opens the panel. |
 
 **Archives** (the full record, all 25 entries, filterable by topic):
 

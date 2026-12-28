@@ -36,8 +36,8 @@
      seat     V6.leo.seat = { y, x0, x1 }: seated ('sit', 'lace'), his
               thighs' lowest row is y - 7; put the bench top on row y + seat.y
               from x + seat.x0 to x + seat.x1 (facing right; mirror for left).
-     options  make({ case: true }) the viola case on his back (the trail);
-              make({ look: 'eyes' }) eyes-only looking (the kit);
+     options  make({ case: true }) the viola case on his back;
+              make({ look: 'eyes' }) eyes-only looking;
               make({ skates: true }) or pose(.., { skates: true }): any outfit
               on skates for any action (L.opts.skates switches it later);
               set(action, { hold: k }) play up to frame k and hold ('raise'
@@ -97,8 +97,8 @@
    Rules for the outfits: every outfit takes the body (skin, eyes, brows,
    outline), the hair (style, colour) and the glasses. Only the everyday
    clothes ('base') take the top, its colour, the trousers, the shoes, the
-   headwear, the scarf and the viola case ('Always'; 'Trail only' leaves it
-   to the trail, which asks for it). The goalie mask covers the hair, eyes,
+   headwear, the scarf and the viola case ('Always'; 'At the pond' leaves it
+   to the scene, which asks for it). The goalie mask covers the hair, eyes,
    brows and glasses (no headwear under it, no glasses over it); the skin
    shows through its cage, and a flow shows below the helmet at the back.
    The build hoodie keeps its own headphones, the lab coat its goggles (worn
@@ -306,7 +306,7 @@
       C('salmon', 'Salmon', LR.acc.salmon[3]), C('red', 'Groton red', LR.acc.red[2]), C('blue', 'Blue', LR.acc.blue[2]),
       C('green', 'Green', LR.acc.green[3]), C('grey', 'Gray', LR.acc.grey[3]), C('none', 'None')] },
     { key: 'case', code: 'v', group: 'accessories', label: 'Viola case', choices: [
-      C('trail', 'Trail only'), C('always', 'Always')] },
+      C('trail', 'At the pond'), C('always', 'Always')] },
     { key: 'gear', code: 'm', group: 'goalie', label: 'Gear', choices: [
       C('groton', 'Groton Red', RED[2]), C('zebra', 'Zebra', SL[2]), C('whiteout', 'White', SL[9]), C('blackout', 'Black', SL[3]),
       C('road', 'Road white', RED[3]), C('viola', 'Viola', TP.music[2]), C('vintage', 'Vintage', PAL.wood[3])] }

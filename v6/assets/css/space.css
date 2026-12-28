@@ -1,47 +1,56 @@
-/* v6 · space.css: the way up from the moon (space.js). One window at the foot of
-   the picture says where you are and holds the way on and the way back; like in
-   a game, the variations step aside, and on a phone the tabs do too. */
+/* v6 · space.css: the way up from the moon (space.js and the files of its
+   places). Nothing sits over the picture but a card beside what the pointer or
+   the focus is on, and the name of the place for a few seconds on arrival. The
+   variations step aside; on a phone the views fold to Home and the sound key,
+   so there is always a way home. */
 html[data-view="space"] #vars { display: none; }
-@media (max-width: 759px) { html[data-view="space"] .tabs { display: none; } }
-html[data-view="space"] #stage { touch-action: none; }
+@media (max-width: 759px) {
+  html[data-view="space"] .tabs { left: auto; right: var(--gut); top: calc(var(--gut) - var(--t)); bottom: auto; gap: calc(var(--t) * 2); }
+  html[data-view="space"] .tab { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  html[data-view="space"] .tabs .tab[data-view]:not([data-view="home"]) { display: none; }
+}
+.space-box { position: absolute; inset: 0; }
+.layer--space > .space-box { pointer-events: none; }
+.space-box > * { pointer-events: auto; }
+html[data-view="space"] #stage { touch-action: pinch-zoom; }          /* one finger is ours, two are the visitor's */
 html[data-view="space"] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-.space-bar {
-  position: fixed;
-  left: var(--gut);
-  right: calc(var(--gut) + var(--t));
-  bottom: calc(var(--gut) + var(--t));
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: calc(var(--t) * 6) calc(var(--t) * 12);
-  padding: calc(var(--t) * 5) calc(var(--t) * 7) calc(var(--t) * 6);
+/* where he is: light type with an outline, like his name */
+.space-cap {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--y, 0) * var(--px) * 1px);
+  padding: calc(var(--t) * 4) calc(var(--gut) + var(--t) * 2);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
   line-height: var(--lh);
   color: var(--text);
+  text-shadow: var(--t) 0 #070712, calc(var(--t) * -1) 0 #070712, 0 var(--t) #070712, 0 calc(var(--t) * -1) #070712,
+    var(--t) var(--t) #070712, calc(var(--t) * -1) var(--t) #070712, var(--t) calc(var(--t) * -1) #070712, calc(var(--t) * -1) calc(var(--t) * -1) #070712;
 }
-.space-text { min-width: 0; flex: 1 1 0; }
-.space-title { color: var(--em); font-size: inherit; line-height: var(--lh); }
+.space-cap.on { opacity: 1; }
+.space-cap:has(.space-title:focus-visible) { opacity: 1; }              /* a rule of its own: a browser without :has drops only this */
+.motion-on .space-cap { transition: opacity 0.4s steps(4, end); }
+.space-title { color: var(--em); font-size: var(--head); line-height: var(--lh-head); }
 .space-title:focus, .space-title:focus-visible { outline: none; box-shadow: none; }
-.space-line { color: var(--text); min-height: calc(var(--lh) * 1); text-wrap: pretty; }
-.space-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--t) * 4); flex: 0 1 auto; }
-.space-keys .btn[aria-pressed="true"] { color: var(--cream); --hi-edge: var(--cream); }
-/* the topics' names beside their constellations */
-.space-topic { position: absolute; line-height: var(--lh); white-space: nowrap; pointer-events: none; transform: translateY(-100%); text-shadow: var(--t) 0 #070712, calc(var(--t) * -1) 0 #070712, 0 var(--t) #070712, 0 calc(var(--t) * -1) #070712; }
-.layer--space .plate { max-width: calc(100vw - 16px); }
-@media (max-width: 1099px) {
-  .space-bar { flex-direction: column; align-items: stretch; }
-  .space-keys { justify-content: flex-start; }
-  .space-text { flex: none; }
-}
-@media (max-width: 759px) {
-  .space-line { min-height: calc(var(--lh) * 3); }
-  .layer--space .plate { white-space: normal; width: max-content; max-width: min(calc(100vw - 32px), 280px); }
-}
-/* a phone on its side */
-@media (max-height: 430px) {
-  .space-bar { flex-direction: row; align-items: center; padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 4); }
-  .space-line { min-height: 0; }
-  .space-text { flex: 1 1 0; }
-  .space-keys { justify-content: flex-end; max-width: 55%; }
+.space-line { max-width: calc(var(--t) * 250); margin: 0 auto; text-wrap: balance; }
+
+/* a card: what it is, a line about it, and what a click does */
+.layer--space .plate { white-space: normal; width: max-content; max-width: min(calc(var(--t) * 150), calc(100vw - 24px)); text-align: left; }
+.card-t, .card-l, .card-a { display: block; }
+.card-t[hidden], .card-l[hidden], .card-a[hidden] { display: none; }
+.layer--space .hot.on .plate { color: var(--text); }
+.layer--space .hot.on .card-t { color: var(--cream); }
+.layer--space .hot.on .card-a { color: var(--em); }
+.motion-on .layer--space .hot.on .plate { animation: none; }
+.layer--space .hot.under .plate { visibility: hidden; }
+/* a finger needs 44 px */
+@media (pointer: coarse) {
+  html[data-view="space"] .tabs .tab::after { content: ''; position: absolute; inset: -4px -2px; }
+  @media (min-width: 760px) { html[data-view="space"] .tabs .tab--sound::after { inset: -4px -5px; } }
+  .layer--space .hot::after {
+    left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+    top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  }
 }

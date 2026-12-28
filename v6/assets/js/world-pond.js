@@ -2931,13 +2931,9 @@
       aim(); st.cam.x = st.cam.tx; st.cam.y = st.cam.ty;
       placeThings();
     }
-    let safeKey = '';
     V6.on('safe', s => {
       if (layer.hidden || !Lo) return;
-      const k = s.top + ',' + s.bottom;
       if (V6.ui.panel.isOpen() || st.mode !== 'bench') { placeThings(); return; }
-      if (k === safeKey) { placeThings(); return; }
-      safeKey = k;
       if (Math.abs(s.top - Lo.top) >= 3 || Math.abs(s.bottom - Lo.bottom) >= 3) resize();
       else placeThings();
     });

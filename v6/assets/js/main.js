@@ -15,7 +15,8 @@
 
    STATE AND URL
      V6.state = { world, archive, sky, motion, view, topic, entry, game, look, me, place }
-       world    'pond' | 'trail' | 'kit'
+       world    'pond' (the Trail and the Kit are retired: dev/retired; an old
+                link to them opens the pond)
        archive  'logbook' | 'strata' | 'chest'
        sky      'now' | 'night' | 'dusk' | 'day'      ('now' = Groton's clock, rechecked every minute)
        motion   'on' | 'off'                          (V6.motion is the boolean)
@@ -23,9 +24,10 @@
        topic    a topic key or null (topics and archive views only)
        entry    an entry index or null (the entry page is open while it is set)
        game     a game id or null (games view only; null = the games to choose from)
-       place    space only (round six, the way up from the pond's moon, space.js):
-                'earth' | 'solar' | 'galaxy' | 'hole' | 'cluster'; view 'space' has
-                no tab. #space/galaxy; #space/cluster:<slug> opens an entry there
+       place    space only (the way up from the pond's moon, space.js), one of
+                V6.space.places: 'earth' | 'moon' | 'solar' | the planets |
+                'galaxy' | 'hole' | 'tesseract'; view 'space' has no tab.
+                #space/galaxy; round six's #space/cluster opens the solar system
        look     the character's look code (V6.DEFAULT_LOOK unless chosen; '' is
                 round one's look), see V6.setLook
        me       true while his own page is open (#me)
@@ -75,6 +77,10 @@
        steps of 55 ms into the pond's instance.zoomRect(topic), the rect in its
        frame's pixels, until it covers the window; out, the same steps back
        over the pond's live frame); V6.go(p, { transition }) can force one.
+     between the places of space, and up to them and home: a film, one per way
+       (V6.space.film, space-travel.js and space-warp.js): fx draws it over the
+       new scene, which waits (V6.ui.filming()) until the film starts to open.
+       A click or a key ends it, and does nothing else.
      V6.emit('transition', { kind, phase: 'start' | 'end', dir }) around each;
      V6.ui.transitioning() says whether one is on screen.
      Motion off: none. A transition that starts while another runs begins from
@@ -128,12 +134,10 @@
   const $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
 
   /* ----------------------------------------------------------- constants */
-  const WORLDS = ['pond', 'trail', 'kit'];
+  const WORLDS = ['pond'];
   const ARCHIVES = ['logbook', 'strata', 'chest'];
   const SKIES = ['now', 'night', 'dusk', 'day'];
   const VIEWS = ['home', 'topics', 'archive', 'games', 'space'];
-  /* space (space.js): how far out each place is; one step is a zoom */
-  const PLACES = { earth: 1, solar: 2, galaxy: 3, hole: 4, cluster: 4 };
   const DEFAULTS = { world: 'pond', archive: 'strata', sky: 'now' };
   /* round three: on the pond, four topics open places of their own (BUILD.md,
      "The rooms"); the rink stays on the pond. The scene ids are the rooms'. */
@@ -145,7 +149,7 @@
   V6.ROOMS = ROOMS;
   V6.DEFAULT_LOOK = DEFAULT_LOOK;
   const LABEL = {
-    pond: 'Pond', trail: 'Trail', kit: 'Kit', logbook: 'Logbook', strata: 'Strata', chest: 'Chest',
+    pond: 'Pond', logbook: 'Logbook', strata: 'Strata', chest: 'Chest',
     now: 'Groton now', night: 'Night', dusk: 'Dusk', day: 'Day', on: 'On', off: 'Off',
     home: 'Home', topics: 'Topics', archive: 'Archive', games: 'Games',
     stage: 'Stage', lab: 'Lab', camp: 'Campfire', terminal: 'Terminal', space: 'Space'
@@ -197,11 +201,12 @@
       if (o.game) o.me = false;
       return o;
     }
-    if (o.view === 'space') { // no topic; the star cluster's stars open entry pages
-      o.place = Object.prototype.hasOwnProperty.call(PLACES, s.place) ? s.place : 'earth';
-      o.me = false;
-      if (o.place !== 'cluster') return o;
-    } else if (o.view !== 'home' && s.topic && D.topic(s.topic)) o.topic = s.topic;
+    if (o.view === 'space') { // a place, no topic and no entry page (round six's star cluster is the solar system now)
+      const pl = s.place === 'cluster' ? 'solar' : s.place;
+      o.place = V6.space && V6.space.places && V6.space.places.indexOf(pl) >= 0 ? pl : 'earth';
+      return o;
+    }
+    if (o.view !== 'home' && s.topic && D.topic(s.topic)) o.topic = s.topic;
     if (s.entry !== null && s.entry !== undefined && s.entry !== '' && !o.me) {
       const n = Number(s.entry);
       if (Number.isInteger(n) && n >= 0 && n < D.entries.length) o.entry = n;
@@ -358,41 +363,36 @@
     const inst = V6.instance ? V6.instance(sceneId) : null;
     try { return inst && inst.zoomRect ? inst.zoomRect(topic) : null; } catch (e) { console.error(e); return null; }
   }
-  /** up from the pond's moon and back down (space.js): one step along the way is
-      a whole-pixel zoom into, or out of, what was clicked; any other is a dissolve */
-  function spaceFx(prev, before, id) {
+  /** the film between two places in space, or between space and the pond: the
+      way's own (V6.space.filmFor), with the rect of what was clicked in the old
+      frame; false: a way without one (a dissolve); null: not a trip */
+  function spaceFilm(prev, before, id) {
     const from = before === 'space' ? prev.place : before, to = id === 'space' ? state.place : id;
     if (from === to || (before !== 'space' && id !== 'space')) return null;
-    if (from === 'pond' && to === 'earth') return { dir: 'in', rect: zoomRect('pond', 'moon') };
-    if (to === 'pond' && (from === 'earth' || from === 'hole')) return { dir: 'in', rect: zoomRect('space', 'pond') };
-    const a = PLACES[from], b = PLACES[to];
-    if (a && b && Math.abs(a - b) === 1) {
-      const out = b === 4 ? false : a === 4 ? true : b > a;      // the hole and the cluster are inside the galaxy
-      return out ? { dir: 'out', at: from } : { dir: 'in', rect: zoomRect('space', to) };
-    }
-    return { dir: null };
+    const def = V6.space && V6.space.filmFor ? V6.space.filmFor(from, to) : null;
+    if (!def) return false;
+    return { def, from, to, rect: before === 'space' ? zoomRect('space', to) : zoomRect(before, 'moon') };
   }
   function route(prev, opts) {
     const id = sceneOf(state), before = V6.active ? V6.active() : null;
     const skyMoved = skyOf(prev.sky) !== skyOf(state.sky);
-    let after = null; // a zoom out of a room starts once the world it lands in has drawn
+    let after = null; // a zoom out of a room starts (and a film learns where it lands) once the new scene has drawn
     // the transition snapshots what is on screen before anything changes
     if (!opts.initial && before && state.motion === 'on' && prev.motion === 'on') {
       // a world that moves between its own views (its camera, the character
       // walking over) sets instance.seamlessViews = true: no dissolve then
       const inst = V6.instance ? V6.instance(id) : null;
       const seamless = id === before && !skyMoved && !!(inst && inst.seamlessViews);
-      const up = opts.transition ? null : spaceFx(prev, before, id);
-      const tr = opts.transition || (up ? 'space' : roomFx(before, id));
-      if (tr === 'space') {
-        if (up.dir === 'in') fx.start('zoom', { dir: 'in', rect: up.rect, sound: 'space.in' });
-        else if (up.dir === 'out') after = () => fx.start('zoom', { dir: 'out', rect: zoomRect('space', up.at), sound: 'space.out' });
-        else fx.start('dissolve');
+      const trip = opts.transition ? null : spaceFilm(prev, before, id);
+      const tr = opts.transition || (trip ? 'film' : trip === false ? 'dissolve' : roomFx(before, id));
+      if (tr === 'film') {
+        fx.start('film', trip);
+        after = () => fx.land(zoomRect(id, id === 'space' ? trip.from : 'moon'));   // where the place he left is in the new frame
       } else if (tr === 'cut' || tr === 'none') { /* the room draws its own way in (the stage opens dark) */ }
       else if (tr === 'zoom-in') { const topic = state.topic || prev.topic; fx.start('zoom', { dir: 'in', rect: zoomRect(before, topic) }); }
       else if (tr === 'zoom-out') { const topic = prev.topic; after = () => fx.start('zoom', { dir: 'out', rect: zoomRect(id, topic) }); }
       else if (tr === 'dissolve') fx.start('dissolve');
-      else if (WORLDS.indexOf(id) >= 0 && prev.world !== state.world) fx.start('zamboni');
+      else if (tr === 'zamboni' || (WORLDS.indexOf(id) >= 0 && prev.world !== state.world)) fx.start('zamboni');
       else if (!seamless && (id !== before || prev.view !== state.view || skyMoved)) fx.start('dissolve');
     }
     if (opts.initial || prev.motion !== state.motion) {
@@ -465,6 +465,7 @@
     html.dataset.archive = state.archive;
     html.dataset.game = state.game || '';
     html.dataset.room = roomOf(state) || '';
+    html.dataset.place = state.place || '';
     $$('a[data-view]').forEach(a => {
       if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -601,13 +602,14 @@
     if (!pw) return;
     const px = V6.stage.px || 2, T = V6.stage.T || 2, gap = 3 * px, m = 4 * px;
     const vw = html.clientWidth || innerWidth, vh = innerHeight;
+    const mt = b.closest('.layer--space') ? (safe().top + 1) * px : m;     // in space a card stays clear of his name and the keys
     const at = s => {
       let x = (bw - pw) / 2, y = -ph - gap;
       if (s === 'bottom') y = bh + gap;
       else if (s === 'left') { x = -pw - gap; y = (bh - ph) / 2; }
       else if (s === 'right') { x = bw + gap; y = (bh - ph) / 2; }
       x = snap(Math.max(m - br.left, Math.min(x, vw - m - pw - br.left)));
-      y = snap(Math.max(m - br.top, Math.min(y, vh - m - ph - br.top)));
+      y = snap(Math.max(mt - br.top, Math.min(y, vh - m - ph - br.top)));
       return { s, x, y, covers: x < bw && x + pw > 0 && y < bh && y + ph > 0 };
     };
     // the wanted side, unless keeping the plate on screen would push it over its
@@ -1024,27 +1026,43 @@
     // every key counts as input, even one a room's own menu stops (V6.ui.recentInput)
     doc.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
     // runs before the engine's own keydown listener (added later, in V6.boot)
+    const sent = new Set();                      // the keys the scene has seen go down
     doc.addEventListener('keydown', e => {
       lastInput = performance.now();
-      if (fx.running() && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) fx.stop(); // a key skips a transition
       const t = e.target;
       const inShell = t && t.closest && t.closest(SHELL);
+      // a held Enter is one click on a thing in space, not one after another
+      if (e.repeat && e.key === 'Enter' && !fx.running() && t && t.closest && t.closest('.layer--space .hot')) { e.preventDefault(); return; }
+      if (fx.running() && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) { // a key skips a transition
+        const f = fx.filming();
+        if (f && e.repeat && !inShell && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); return; } // the key that started it, still down
+        fx.stop();
+        if (f && !inShell && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); return; } // a film: and nothing else
+      }
       if (e.key === 'Escape' && !card.isOpen() && !(V6.me && V6.me.isOpen && V6.me.isOpen())) {
         // the variations over the scene, or over the panel, are the topmost: they fold first
         if (varsOpen && (isNarrow() || (panel.isOpen() && panel.clash()))) { e.preventDefault(); e.stopImmediatePropagation(); setVarsOpen(false); const tg = $('#vars-toggle'); if (tg) tg.focus(); return; }
         if (panel.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); panel.close(); return; }
       }
-      if (inShell) e.stopImmediatePropagation(); // keys typed in the HUD never move the world
+      if (inShell) e.stopImmediatePropagation(); else sent.add(e.key); // keys typed in the HUD never move the world
     });
     // the matching keyups too: a scene that tracks held keys must never see the
-    // release of a key it did not receive (the card's arrows used to stop a walk)
+    // release of a key it did not receive (the card's arrows used to stop a walk),
+    // and always that of one it did, wherever the focus has gone since
     doc.addEventListener('keyup', e => {
-      const t = e.target;
-      if (t && t.closest && t.closest(SHELL)) e.stopImmediatePropagation();
+      const t = e.target, had = sent.delete(e.key);
+      if (!had && t && t.closest && t.closest(SHELL)) e.stopImmediatePropagation();
     });
-    doc.addEventListener('pointerdown', () => {
+    let eaten = -1e9;   // a click that ended a film goes no further (the HUD's do)
+    doc.addEventListener('pointerdown', e => {
       lastInput = performance.now();
-      if (fx.running()) fx.stop(); // a click skips a transition (02 notes, T19)
+      if (!fx.running()) return;
+      const f = fx.filming();
+      fx.stop(); // a click skips a transition (02 notes, T19)
+      if (f && !(e.target.closest && e.target.closest(SHELL))) { eaten = performance.now(); e.stopImmediatePropagation(); }
+    }, true);
+    doc.addEventListener('click', e => {
+      if (performance.now() - eaten < 900) { eaten = -1e9; e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
   }
 
@@ -1117,7 +1135,7 @@
   const fx = (function () {
     let cv = null, c2 = null, img = null, g = null, W = 0, H = 0, S = 1;
     let old = null, kind = null, t0 = 0, raf = 0, lastKey = '', lastNow = 0, spray = [], frozen = null;
-    let passT = null, lastRear = 0, lastPass = -1, zoom = null;
+    let passT = null, lastRear = 0, lastPass = -1, zoom = null, film = null;
     const DISSOLVE_MS = 320, ZAMBONI_MS = 1400, DRY_MS = 400; // the wet trail dries in 3 steps of DRY_MS
     /* the zoom into a screen (round three, the Build room): whole-number
        scales, each held ZOOM_MS, nearest neighbour, so every pixel of the
@@ -1197,12 +1215,32 @@
       kind = k; t0 = performance.now(); lastKey = ''; lastNow = t0; spray = [];
       passT = new Float32Array(W).fill(-1); lastRear = 0; lastPass = -1;
       zoom = k === 'zoom' ? zoomPlan(o || {}) : null;
+      film = k === 'film' ? filmPlan(o) : null;
       cv.hidden = false;
       V6.emit('transition', { kind: k, phase: 'start', dir: zoom ? zoom.dir : null });
-      V6.sound.play(o && o.sound ? o.sound : k === 'zamboni' ? 'ui.wipe' : k === 'zoom' ? (zoom.dir === 'out' ? 'term.zoomout' : 'term.zoom') : 'ui.dissolve');
+      const snd = film ? film.def.sound : o && o.sound ? o.sound : null;
+      if (film) { if (snd) V6.sound.play(snd); }
+      else V6.sound.play(snd ? snd : k === 'zamboni' ? 'ui.wipe' : k === 'zoom' ? (zoom.dir === 'out' ? 'term.zoomout' : 'term.zoom') : 'ui.dissolve');
       paint(t0);
       if (!raf) raf = requestAnimationFrame(loop);
     }
+    /** a film (V6.space.film's def): its own drawing, once a frame, over the new
+        scene. F: old (the frame it leaves, packed), live() (the new scene's frame
+        now), W, H, from, to, rect (what was clicked, in the old frame, fx pixels),
+        dest (where the place he left is in the new frame, known from the second
+        draw on; null if nowhere), u 0..1, t and dt in seconds, S (the film's own
+        notes). What it leaves at 0 in g shows the new scene. */
+    function filmPlan(o) {
+      return { def: o.def, live: null, F: { old, W, H, from: o.from, to: o.to, rect: toFx(o.rect), dest: null, u: 0, t: 0, dt: 0, S: {}, live: () => (film.live = frameNow(film.live)) } };
+    }
+    function toFx(r) {
+      if (!r || !(r.w > 0)) return null;
+      const z = Math.max(1, Math.round((V6.stage.px || S) / S));
+      return { x: r.x * z, y: r.y * z, w: r.w * z, h: r.h * z };
+    }
+    function land(rect) { if (film) film.F.dest = toFx(rect); }
+    /** the film on screen: { u, open } (open: how far in the new scene starts to show), or null */
+    function filming() { return kind === 'film' && film ? { u: film.F.u, open: film.def.open === undefined ? 0.8 : film.def.open } : null; }
     function loop(now) {
       raf = 0;
       if (!kind) return;
@@ -1217,7 +1255,7 @@
     }
     function stop() {
       const was = kind, dir = zoom ? zoom.dir : null;
-      kind = null; old = null; spray = []; frozen = null; zoom = null;
+      kind = null; old = null; spray = []; frozen = null; zoom = null; film = null;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       if (cv) cv.hidden = true;
@@ -1225,6 +1263,16 @@
     }
     function paint(now) {
       const e = now - t0;
+      if (kind === 'film') {
+        const F = film.F, sec = e / 1000;
+        if (e >= film.def.ms) return false;
+        if (e > 0 && now - lastNow < 1000 / V6.fps - 3 && frozen === null) return true;   // at the scenes' own rate
+        F.u = e / film.def.ms; F.dt = Math.max(0, Math.min(0.1, sec - F.t)); F.t = sec; lastNow = now;
+        g.buf.fill(0);
+        try { film.def.draw(g, F.u, F); } catch (err) { console.error(err); return false; }
+        c2.putImageData(img, 0, 0);
+        return true;
+      }
       if (kind === 'zoom') {
         const Z = zoom, i = Math.floor(e / ZOOM_MS);
         // in: hold the covering step one beat before the room shows; out: done at 1
@@ -1330,7 +1378,7 @@
       const bottomBase = Math.ceil((s.bottom * px) / S);
       return Math.max(Math.round(H * 0.45), H - bottomBase - 5);
     }
-    return { init, start, stop, freeze, running: () => !!kind };
+    return { init, start, stop, freeze, land, filming, running: () => !!kind };
   })();
 
   /* ---------------------------------------------------------- the Zamboni
@@ -1427,6 +1475,7 @@
   V6.ui = { hotspot, move, relabel, release, panel, card, say, safe, marker: null, placeholder, _fx: fx,
     /** is a screen transition on screen now (a room waits for its own way in) */
     transitioning: () => fx.running(),
+    filming: () => fx.filming(),
     /** did a person click or press a key in the last 1.2 s (move focus only then, never on a link's load) */
     recentInput: () => userRecent() };
   /** go back up, stepping Back when the history entry before is where we go
