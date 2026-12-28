@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Leonardo Carvalho</title>
+<meta name="description" content="Goaltender at Groton School, Class of 2028. Outside the rink I do research on drug safety and rehabilitation, run a student music nonprofit and build software with friends.">
+<meta name="theme-color" content="#2c1d25">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/crease.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/v6.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/css/pond.css">
+<link rel="stylesheet" href="assets/css/trail.css">
+<link rel="stylesheet" href="assets/css/kit.css">
+<link rel="stylesheet" href="assets/css/logbook.css">
+<link rel="stylesheet" href="assets/css/strata.css">
+<link rel="stylesheet" href="assets/css/chest.css">
+<link rel="stylesheet" href="assets/css/games.css">
+<link rel="stylesheet" href="assets/css/arcade.css">
+<link rel="stylesheet" href="assets/css/page.css">
+<link rel="stylesheet" href="assets/css/look.css">
+<link rel="stylesheet" href="assets/css/stage.css">
+<link rel="stylesheet" href="assets/css/lab.css">
+<link rel="stylesheet" href="assets/css/camp.css">
+<link rel="stylesheet" href="assets/css/terminal.css">
+<link rel="stylesheet" href="assets/css/me.css">
+<link rel="stylesheet" href="assets/css/space.css">
+<script defer src="assets/js/engine.js"></script>
+<script defer src="assets/js/palette.js"></script>
+<script defer src="assets/js/data.js"></script>
+<script defer src="assets/js/font.js"></script>
+<script defer src="assets/js/icons.js"></script>
+<script defer src="assets/js/fx.js"></script>
+<script defer src="assets/js/hot.js"></script>
+<script defer src="assets/js/leo.js"></script>
+<script defer src="assets/js/sound.js"></script>
+<script defer src="assets/js/world-pond.js"></script>
+<script defer src="assets/js/world-trail.js"></script>
+<script defer src="assets/js/world-kit.js"></script>
+<script defer src="assets/js/archive-logbook.js"></script>
+<script defer src="assets/js/archive-strata.js"></script>
+<script defer src="assets/js/archive-chest.js"></script>
+<script defer src="assets/js/games.js"></script>
+<script defer src="assets/js/game-run.js"></script>
+<script defer src="assets/js/game-resurface.js"></script>
+<script defer src="assets/js/game-icehouse.js"></script>
+<script defer src="assets/js/game-thinice.js"></script>
+<script defer src="assets/js/game-butterfly.js"></script>
+<script defer src="assets/js/arcade.js"></script>
+<script defer src="assets/js/room-stage.js"></script>
+<script defer src="assets/js/room-lab.js"></script>
+<script defer src="assets/js/room-camp.js"></script>
+<script defer src="assets/js/room-terminal.js"></script>
+<script defer src="assets/js/space.js"></script>
+<script defer src="assets/js/content.js"></script>
+<script defer src="assets/js/page.js"></script>
+<script defer src="assets/js/look.js"></script>
+<script defer src="assets/js/egg.js"></script>
+<script defer src="assets/js/me.js"></script>
+<script defer src="assets/js/main.js"></script>
+</head>
+<body>
+<h1 class="sr-only title" id="name">Leonardo Carvalho</h1>
+
+<header class="hud hud-top" id="hud">
+  <a class="hud-name mk" href="#home" data-view="home">Leonardo Carvalho</a>
+  <nav class="tabs frame" id="tabs" aria-label="Views">
+    <a class="tab mk" href="#home" data-view="home">Home</a>
+    <a class="tab mk" href="#topics" data-view="topics">Topics</a>
+    <a class="tab mk" href="#archive" data-view="archive">Archive</a>
+    <a class="tab mk" href="#games" data-view="games">Games</a>
+    <button class="tab tab--sound mk" type="button" id="sound-key" aria-pressed="false" aria-label="Sound"><span class="sound-ico" aria-hidden="true"></span></button>
+  </nav>
+</header>
+
+<main id="stage" aria-label="Scene">
+  <canvas id="screen" aria-hidden="true"></canvas>
+  <div id="ui"></div>
+</main>
+<canvas id="fx" aria-hidden="true" hidden></canvas>
+
+<aside class="panel" id="panel" aria-labelledby="panel-title" hidden>
+  <div class="panel-head" id="panel-head">
+    <span class="panel-icon" id="panel-icon"></span>
+    <h2 class="panel-title" id="panel-title" tabindex="-1"></h2>
+    <button class="btn panel-close" id="panel-close" type="button">Close</button>
+  </div>
+  <p class="panel-line" id="panel-line"></p>
+  <ul class="rows" id="panel-rows" role="list"></ul>
+</aside>
+
+<section class="hud vars" id="vars" aria-label="Variations">
+  <button class="btn vars-toggle" id="vars-toggle" type="button" aria-expanded="true" aria-controls="vars-body">Variations</button>
+  <div class="vars-body frame" id="vars-body">
+    <div class="vgroup" role="group" aria-labelledby="vg-world">
+      <span class="vlabel" id="vg-world">World</span>
+      <button class="opt mk" type="button" data-set="world" data-value="pond" aria-pressed="false">Pond</button>
+      <button class="opt mk" type="button" data-set="world" data-value="trail" aria-pressed="false">Trail</button>
+      <button class="opt mk" type="button" data-set="world" data-value="kit" aria-pressed="false">Kit</button>
+    </div>
+    <div class="vgroup" role="group" aria-labelledby="vg-archive">
+      <span class="vlabel" id="vg-archive">Archive</span>
+      <button class="opt mk" type="button" data-set="archive" data-value="logbook" aria-pressed="false">Logbook</button>
+      <button class="opt mk" type="button" data-set="archive" data-value="strata" aria-pressed="false">Strata</button>
+      <button class="opt mk" type="button" data-set="archive" data-value="chest" aria-pressed="false">Chest</button>
+    </div>
+    <div class="vgroup" role="group" aria-labelledby="vg-sky">
+      <span class="vlabel" id="vg-sky">Sky</span>
+      <button class="opt mk" type="button" data-set="sky" data-value="now" aria-pressed="false">Groton now</button>
+      <button class="opt mk" type="button" data-set="sky" data-value="night" aria-pressed="false">Night</button>
+      <button class="opt mk" type="button" data-set="sky" data-value="dusk" aria-pressed="false">Dusk</button>
+      <button class="opt mk" type="button" data-set="sky" data-value="day" aria-pressed="false">Day</button>
+    </div>
+    <div class="vgroup" role="group" aria-labelledby="vg-motion">
+      <span class="vlabel" id="vg-motion">Motion</span>
+      <button class="opt mk" type="button" data-set="motion" data-value="on" aria-pressed="false">On</button>
+      <button class="opt mk" type="button" data-set="motion" data-value="off" aria-pressed="false">Off</button>
+    </div>
+    <div class="vgroup" role="group" aria-labelledby="vg-look">
+      <span class="vlabel" id="vg-look">Look</span>
+      <button class="opt mk" type="button" id="look-open" aria-haspopup="dialog">Edit look</button>
+    </div>
+  </div>
+</section>
+
+<dialog class="card pg" id="card" aria-labelledby="card-title" aria-describedby="card-when card-note">
+  <div class="card-in">
+    <div class="pg-bar">
+      <button class="btn" id="card-prev" type="button">Previous</button>
+      <button class="btn" id="card-next" type="button">Next</button>
+      <span class="card-count" id="card-count"></span>
+      <button class="btn card-close" id="card-close" type="button">Close</button>
+    </div>
+    <div class="pg-scroll" id="card-scroll">
+      <header class="pg-head">
+        <span class="card-icon" id="card-icon"></span>
+        <span class="chip" id="card-chip"></span>
+        <h2 class="card-title" id="card-title" tabindex="-1"></h2>
+        <p class="card-when" id="card-when"></p>
+      </header>
+      <p class="card-note pg-lede" id="card-note"></p>
+      <div class="pg-body" id="card-body"></div>
+      <nav class="pg-foot" aria-label="Previous and next entries">
+        <button class="btn pg-step" id="card-prev2" type="button"><span class="pg-step-k">Previous</span><span class="pg-step-t"></span></button>
+        <button class="btn pg-step pg-step--next" id="card-next2" type="button"><span class="pg-step-k">Next</span><span class="pg-step-t"></span></button>
+      </nav>
+    </div>
+  </div>
+</dialog>
+
+<div class="sr-only" id="live" aria-live="polite"></div>
+
+<!-- noscript:start -->
+<section class="record" id="record" aria-labelledby="name">
+  <div class="record-intro">
+    <p>Goaltender at Groton School, Class of 2028.</p>
+    <p>Outside the rink I do research on drug safety and rehabilitation, run a student music nonprofit and build software with friends.</p>
+  </div>
+  <section class="record-topic" data-topic="rink" aria-labelledby="record-rink">
+    <h2 id="record-rink">Rink</h2>
+    <p class="record-line">In goal I rely on reading the play early, and on positioning, reflexes and skating rather than size.</p>
+    <ul class="record-list">
+      <li>
+        <p class="record-title">Groton School Boys’ Varsity, goaltender</p>
+        <p class="record-when">2025 to now</p>
+        <p class="record-note">Goaltender for the 2026-27 varsity season, wearing #1.</p>
+      </li>
+      <li>
+        <p class="record-title">Groton Varsity Crew and JV Soccer</p>
+        <p class="record-when">2026</p>
+      </li>
+      <li>
+        <p class="record-title">Prep teams, showcases and camps</p>
+        <p class="record-when">2025 to 2026</p>
+      </li>
+      <li>
+        <p class="record-title">Team history, Ontario to Florida</p>
+        <p class="record-when">2016 to 2024</p>
+        <p class="record-note">Heartland Dragons, Mississauga (2016); Brampton 45s AAA (2017 to 2018); Florida Alliance AAA (2019 to 2021); NJ Rockets AAA (2022 to 2023); Palm Beach Breakers U16 AA (2024).</p>
+      </li>
+    </ul>
+  </section>
+  <section class="record-topic" data-topic="music" aria-labelledby="record-music">
+    <h2 id="record-music">Music</h2>
+    <p class="record-line">On the viola, the part I like is being inside a story and telling it from my own perspective.</p>
+    <ul class="record-list">
+      <li>
+        <p class="record-title">Groton School Chamber Orchestra, principal violist</p>
+        <p class="record-when">2025 to now</p>
+      </li>
+      <li>
+        <p class="record-title">Amora string quartet, viola</p>
+        <p class="record-when">2026 to now</p>
+        <p class="record-note">Arranging Summer from The Four Seasons for the Amora quartet.</p>
+      </li>
+      <li>
+        <p class="record-title">Vivaldi’s Summer, arranged for Amora</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">One season per player; mine is Summer.</p>
+      </li>
+      <li>
+        <p class="record-title">The Phantom of the Opera, for string quartet</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">An arrangement for four classmates.</p>
+      </li>
+      <li>
+        <p class="record-title">A cover with its own music video</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">A Calculus BC final.</p>
+      </li>
+      <li>
+        <p class="record-title">Carnegie Hall, Weill Recital Hall, violin</p>
+        <p class="record-when">November 2025</p>
+      </li>
+      <li>
+        <p class="record-title">Florida Youth Orchestra</p>
+        <p class="record-when">2020 to 2024</p>
+      </li>
+      <li>
+        <p class="record-title">Competitions and festivals</p>
+        <p class="record-when">2019 to 2025</p>
+      </li>
+    </ul>
+  </section>
+  <section class="record-topic" data-topic="research" aria-labelledby="record-research">
+    <h2 id="record-research">Research</h2>
+    <p class="record-line">In research, the question I keep coming back to is how the body fails and how it recovers.</p>
+    <ul class="record-list">
+      <li>
+        <p class="record-title">Aducanumab’s post-marketing record</p>
+        <p class="record-when">2026, submitted</p>
+        <p class="record-note">I analyzed the 486 FDA adverse-event cases filed for aducanumab from 2016 to 2024. Submitted; publication pending.</p>
+      </li>
+      <li>
+        <p class="record-title">Genuvalens, a simulated knee exoskeleton</p>
+        <p class="record-when">Summer 2026</p>
+        <p class="record-note">An assist-as-needed knee exoskeleton for ACL-reconstruction rehabilitation, designed and simulated with guidance from Georgia Tech’s EPIC Lab.</p>
+      </li>
+    </ul>
+  </section>
+  <section class="record-topic" data-topic="build" aria-labelledby="record-build">
+    <h2 id="record-build">Build</h2>
+    <p class="record-line">Loquar and Daedalus are the projects with friends, a language app and a game, and both are still being built. This site I build alone.</p>
+    <ul class="record-list">
+      <li>
+        <p class="record-title">Loquar, a language-learning web app</p>
+        <p class="record-when">In development</p>
+        <p class="record-note">Co-founder and CTO. Built with friends.</p>
+      </li>
+      <li>
+        <p class="record-title">Daedalus, a cooperative survival-horror game</p>
+        <p class="record-when">In development</p>
+        <p class="record-note">A labyrinth that changes while you are in it. A design document with two endings, in development.</p>
+      </li>
+      <li>
+        <p class="record-title">Snake, minesweeper and a dinosaur runner</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">Rebuilt from scratch in Python and Java, AP Computer Science.</p>
+      </li>
+      <li>
+        <p class="record-title">Ten sports, one composite index</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">Five categories, AP Statistics.</p>
+      </li>
+      <li>
+        <p class="record-title">This site</p>
+        <p class="record-when">2026</p>
+        <p class="record-note">This site I build alone.</p>
+      </li>
+      <li>
+        <p class="record-title">An American Rocketry Challenge entry</p>
+        <p class="record-when">2025</p>
+        <p class="record-note">The team did not qualify for nationals.</p>
+      </li>
+      <li>
+        <p class="record-title">FRC and FTC robots, in Java</p>
+        <p class="record-when">2021 to 2025</p>
+        <p class="record-note">Programmer on both teams; the FRC team reached the state championship.</p>
+      </li>
+    </ul>
+  </section>
+  <section class="record-topic" data-topic="shared" aria-labelledby="record-shared">
+    <h2 id="record-shared">Shared</h2>
+    <p class="record-line">Most of what I make outside class is shared.</p>
+    <ul class="record-list">
+      <li>
+        <p class="record-title">FreeCode Juniors, free coding classes</p>
+        <p class="record-when">Since June 2026</p>
+        <p class="record-note">Free coding classes for children who do not have access to them.</p>
+      </li>
+      <li>
+        <p class="record-title">Congressional Award</p>
+        <p class="record-when">In progress</p>
+        <p class="record-note">Bronze submitted. Silver in progress.</p>
+      </li>
+      <li>
+        <p class="record-title">Imagina Children’s Foundation, volunteer</p>
+        <p class="record-when">2025 to now</p>
+      </li>
+      <li>
+        <p class="record-title">OCAPEX, a student-led music nonprofit</p>
+        <p class="record-when">2022 to now</p>
+        <p class="record-note">Founder, since 2022. A student-led 501(c)(3) music nonprofit in South Florida.</p>
+      </li>
+    </ul>
+  </section>
+  <section class="record-me" id="record-me" aria-labelledby="record-me-h">
+    <h2 id="record-me-h">About me</h2>
+    <p>I was born in Beijing and grew up in Ontario and then South Florida, in a house with a Chinese mother and a Brazilian father where three languages were spoken. I came away with English, Mandarin and Spanish; Portuguese never took. Since 2025 I have boarded at Groton School in Massachusetts, where my week moves between the rink, the classroom and rehearsal.</p>
+    <h3>What I like</h3>
+    <p>The best part of the net is the save, and then the quiet after it, when the only job was to stop the puck.</p>
+    <p>On the viola, the part I like is being inside a story and telling it from my own perspective.</p>
+    <h3>Free time</h3>
+    <p>Free time is my game with friends, online or in person, and a movie or a show while I eat. Mandarin lives at home, in Loquar, and now and then with friends as a secret language.</p>
+    <h3>Interests</h3>
+    <ul class="record-likes">
+      <li><b>Mandarin</b> at home, in Loquar, and with friends as a secret language</li>
+      <li><b>Games</b> with friends, online or in person</li>
+      <li><b>A movie</b> or a show, while I eat</li>
+      <li><b>Arranging</b> Vivaldi’s Summer for the quartet; Phantom before it</li>
+      <li><b>Open mics</b> at Groton, with voice lessons on the side</li>
+      <li><b>Three sports</b> hockey, crew and soccer; all of them load the legs</li>
+    </ul>
+    <h3>On a team</h3>
+    <p>What I try to bring to a team is reliability and a short memory. I fight until the play is over. I forget a bad goal or a bad shift by the next whistle and own it after the game, and I would rather lift a teammate than make an excuse. In class I would rather put an idea on the table and have it argued with than keep it safe. I am willing to put in the work in the morning, during the day and at night, and since leaving home I have learned to manage my time and my stress, to be more independent, and to keep better habits.</p>
+    <dl class="record-facts">
+      <dt>Raised</dt><dd>Ontario, then South Florida</dd>
+      <dt>Hometown</dt><dd>South Florida</dd>
+      <dt>School</dt><dd>Groton School, Class of 2028, boarding</dd>
+      <dt>Languages</dt><dd>English, Mandarin, Spanish</dd>
+      <dt>Track</dt><dd>Biomedical engineering</dd>
+    </dl>
+  </section>
+</section>
+<!-- noscript:end -->
+</body>
+</html>

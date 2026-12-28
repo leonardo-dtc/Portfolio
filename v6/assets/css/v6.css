@@ -1,0 +1,682 @@
+/* v6 · the pixel edition · v6.css: the shell.
+   Font face, root variables, the stage and its overlay, the frame every plate,
+   window, panel and card is made of, keycap toggles, buttons, hotspots and
+   label plates, the selection marker, the HUD and the variation bar, the topic
+   panel, the entry card, the no-script record, reduced motion and print.
+
+   Units: --t is one font pixel (T CSS px, about 2; whole device pixels). Every
+   edge, padding and gap here is a whole number of --t, so lines stay crisp.
+   Positions over the canvas are in art pixels: .at uses --x --y --w --h times --px.
+   Colours: main.js copies them from V6.PAL into these variables at boot; the
+   values below are the same, for the first paint and for the no-script page.
+   The look follows BUILD.md, "Shared look". */
+
+@font-face {
+  font-family: Crease;
+  src: url(../fonts/crease.woff2) format("woff2");
+  font-display: block;
+}
+
+:root {
+  --T: 2;
+  --px: 2;
+  --t: calc(var(--T) * 1px);
+  /* V6.PAL */
+  --ink: #2c1d25;
+  --deep: #170f15;
+  --cream: #ffe3dc;          /* the spark: the one interaction colour */
+  --text: #f3e1e3;
+  --sub: #d6b8c0;
+  --em: #f9807a;
+  --muted: #8a6b7c;
+  /* V6.PAL.ui: frames */
+  --panel: #493441;
+  --outline: #170f15;
+  --hi-edge: #634b5c;
+  --lo-edge: #2c1d25;
+  /* V6.PAL.ui.key: keycap toggles */
+  --key-face: #f9807a;
+  --key-rim: #fee4e4;
+  --key-depth: #b73b60;
+  --key-hover: #fdb5b2;
+  --key-down: #dd516d;
+  /* the open topic (set by main.js) */
+  --tc: #d6b8c0;
+  --tc-pale: #f3e1e3;
+  --gut: calc(var(--t) * 8);
+  --body: calc(var(--t) * 10);
+  --head: calc(var(--t) * 20);
+  --lh: calc(var(--t) * 12);
+  --lh-head: calc(var(--t) * 24);
+  --font: Crease, ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--ink); }
+body {
+  font-family: var(--font);
+  font-size: var(--body);
+  line-height: var(--lh);
+  color: var(--text);
+  background: var(--ink);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-smooth: never;
+  font-synthesis: none;
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+  cursor: var(--cur-arrow, default);
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-weight: normal; }
+ul, ol { list-style: none; }
+button, a, dialog { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: var(--cur-hand, pointer); text-align: inherit; }
+a { text-decoration: none; cursor: var(--cur-hand, pointer); }
+/* the bent-finger press cursor from hot.js while a control is held down */
+button:active, a:active { cursor: var(--cur-press, var(--cur-hand, pointer)); }
+img.icon { display: block; image-rendering: pixelated; image-rendering: crisp-edges; flex: none; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------------------------------ the page
+   With JavaScript the page is the stage: fixed to the window, nothing scrolls
+   but the panel. Without it, the record below is the page. */
+html.js, html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.js .record { display: none; }
+html:not(.js) #hud, html:not(.js) #stage, html:not(.js) #fx, html:not(.js) #panel,
+html:not(.js) #vars, html:not(.js) #card { display: none !important; }
+
+#stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: var(--ink); touch-action: manipulation; }
+#screen { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+#ui { position: absolute; left: 0; top: 0; pointer-events: none; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.layer > *, #ui > :not(.layer) { pointer-events: auto; }
+.at {
+  position: absolute;
+  left: calc(var(--x) * var(--px) * 1px);
+  top: calc(var(--y) * var(--px) * 1px);
+  width: calc(var(--w) * var(--px) * 1px);
+  height: calc(var(--h) * var(--px) * 1px);
+}
+#fx {
+  position: fixed; left: 0; top: 0; z-index: 2; display: block;
+  pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges;
+}
+
+/* ------------------------------------------------------------------------ the frame
+   Plates, windows, panels and the card (BUILD.md): fill #493441, an outline in
+   #170f15 with its corner pixel removed, a highlight on the top and left
+   edges, a shadow on the bottom and right, and a 1 px drop shadow at (+1, +1)
+   (monogram's notch and offset shadow, NES.css's one-pixel notch, saint11's
+   9-slice). Drawn with backgrounds, not clip-path, so focus rings and the
+   opening steps still show. */
+.frame, .btn, .plate::before, .card::before, .panel::before {
+  --f: var(--panel);
+  background:
+    linear-gradient(var(--hi-edge) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 3) var(--t) no-repeat,
+    linear-gradient(var(--hi-edge) 0 0) var(--t) var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--lo-edge) 0 0) calc(var(--t) * 2) calc(100% - var(--t)) / calc(100% - var(--t) * 3) var(--t) no-repeat,
+    linear-gradient(var(--lo-edge) 0 0) calc(100% - var(--t)) calc(var(--t) * 2) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--f) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--outline) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--outline) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--outline) 0 0) 0 var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--outline) 0 0) 100% var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat;
+  filter: drop-shadow(var(--t) var(--t) 0 var(--outline));
+}
+/* a solid chip with notched corners: the topic chip on the card */
+.chip {
+  --c: var(--tc);
+  background:
+    linear-gradient(var(--c) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) 100% no-repeat,
+    linear-gradient(var(--c) 0 0) 0 var(--t) / 100% calc(100% - var(--t) * 2) no-repeat;
+  color: var(--deep);
+}
+
+/* ------------------------------------------------------------------------ marker
+   The selection marker: a 4 x 7 pixel ▶ in the spark colour beside the hovered
+   or focused item (RPG menus). It breathes one pixel toward the item on a
+   two-state cycle, 500 ms a state: RPG Maker's 667 ms cursor pulse done as
+   position, not alpha (02 notes, T2). */
+.mk { position: relative; }
+.mk::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--t) * -6);
+  top: var(--mk-top, calc(var(--t) * 4));
+  width: calc(var(--t) * 4);
+  height: calc(var(--t) * 7);
+  background: var(--cream);
+  clip-path: polygon(0 0, var(--t) 0, var(--t) var(--t), calc(var(--t) * 2) var(--t), calc(var(--t) * 2) calc(var(--t) * 2),
+    calc(var(--t) * 3) calc(var(--t) * 2), calc(var(--t) * 3) calc(var(--t) * 3), calc(var(--t) * 4) calc(var(--t) * 3),
+    calc(var(--t) * 4) calc(var(--t) * 4), calc(var(--t) * 3) calc(var(--t) * 4), calc(var(--t) * 3) calc(var(--t) * 5),
+    calc(var(--t) * 2) calc(var(--t) * 5), calc(var(--t) * 2) calc(var(--t) * 6), var(--t) calc(var(--t) * 6), var(--t) calc(var(--t) * 7),
+    0 calc(var(--t) * 7));
+  visibility: hidden;
+  pointer-events: none;
+}
+.mk:hover::before, .mk:focus-visible::before { visibility: visible; }
+.motion-on .mk:hover::before, .motion-on .mk:focus-visible::before { animation: mk-nudge 1s steps(1, end) infinite; }
+@keyframes mk-nudge { 0% { transform: translateX(0); } 50% { transform: translateX(var(--t)); } }
+
+/* ------------------------------------------------------------------------ focus
+   A spark ring in whole font pixels, with a dark halo outside it so it reads
+   over the night sky and the day sky alike (02 notes, T2: 2 px, offset 2 px). */
+:focus { outline: none; }
+:focus-visible { outline: var(--t) solid var(--cream); outline-offset: var(--t); box-shadow: 0 0 0 calc(var(--t) * 3) var(--outline); }
+h2:focus-visible, [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
+
+/* ------------------------------------------------------------------------ keycaps
+   The toggles (view tabs, variation options) are keycaps (BUILD.md; saint11's
+   keycap, NES.css): a salmon face with a light rim on top, standing on a 2 px
+   depth band, outlined with the corner pixels removed. Hover lightens the face.
+   Chosen, the key stays pressed: a darker face, one pixel lower, on a 1 px
+   depth. A click presses it for at least 50 ms. Text is the darkest plum
+   (4.9:1 or better on every face). --d is the depth under the face. */
+/* Only the chosen key is lit: the others are quiet plum keys with paper text
+   (6.1:1; hover 4.8:1), so the current variation reads at a glance. */
+.tab, .opt {
+  --d: calc(var(--t) * 2);
+  --kf: #634b5c;
+  --kr: #8a6b7c;
+  --kd: var(--ink);
+  --mk-top: calc(var(--t) * 7 - var(--d));
+  position: relative;
+  display: inline-block;
+  padding: calc(var(--t) * 5 - var(--d)) calc(var(--t) * 4) calc(var(--t) + var(--d));
+  line-height: var(--lh);
+  white-space: nowrap;
+  color: var(--text);
+  background:
+    linear-gradient(var(--kr) 0 0) var(--t) calc(var(--t) * 3 - var(--d)) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--kf) 0 0) var(--t) calc(var(--t) * 3 - var(--d)) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 4) no-repeat,
+    linear-gradient(var(--kd) 0 0) var(--t) calc(100% - var(--t)) / calc(100% - var(--t) * 2) var(--d) no-repeat,
+    linear-gradient(var(--outline) 0 0) var(--t) calc(var(--t) * 2 - var(--d)) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--outline) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--outline) 0 0) 0 calc(var(--t) * 3 - var(--d)) / var(--t) calc(100% - var(--t) * 4 + var(--d)) no-repeat,
+    linear-gradient(var(--outline) 0 0) 100% calc(var(--t) * 3 - var(--d)) / var(--t) calc(100% - var(--t) * 4 + var(--d)) no-repeat;
+}
+.tab:hover, .opt:hover { --kf: #7a5a6a; }
+/* chosen: the lit salmon keycap, pressed one pixel onto its depth */
+.tab[aria-current="page"], .opt[aria-pressed="true"] { --d: var(--t); --kf: var(--key-face); --kr: var(--key-rim); --kd: var(--key-depth); color: var(--deep); }
+.tab[aria-current="page"]:hover, .opt[aria-pressed="true"]:hover { --kf: var(--key-hover); }
+/* a click presses any key for at least 50 ms */
+.tab.is-pressed, .opt.is-pressed { --d: var(--t); }
+.tab::before, .opt::before { left: calc(var(--t) * -7); }
+.tab:focus-visible, .opt:focus-visible { outline-offset: 0; box-shadow: none; }
+
+/* ------------------------------------------------------------------------ buttons
+   Actions (Close, Previous, Next, Variations) are small frames standing on
+   their drop shadow. Hover lights the top and left edges with the spark; a
+   press moves the button onto its shadow, one pixel right and down, for at
+   least 50 ms (Enter flashes it for 80 ms). */
+.btn {
+  position: relative;
+  display: inline-block;
+  padding: calc(var(--t) * 3) calc(var(--t) * 5);
+  line-height: var(--lh);
+  white-space: nowrap;
+  color: var(--text);
+}
+.btn:hover:not(:disabled) { --hi-edge: var(--cream); color: var(--cream); }
+.btn:focus-visible { color: var(--cream); }
+.btn.is-pressed:not(:disabled) { transform: translate(var(--t), var(--t)); filter: none; }
+.btn:disabled { color: var(--muted); filter: none; cursor: var(--cur-arrow, default); }
+
+/* ------------------------------------------------------------------------ hotspots
+   Real buttons over the art, transparent; the canvas draws the highlight
+   (onEnter / onLeave). Focus is the spark ring with its dark halo. */
+.hot {
+  position: absolute;
+  background: transparent;
+  color: var(--text);
+  line-height: var(--lh);
+  cursor: var(--cur-hand, pointer);
+  touch-action: manipulation;
+}
+.hot.on, .hot:focus-visible { z-index: 3; }
+.hot--always { z-index: 1; }
+/* never a target under 24 x 24 CSS px (WCAG 2.5.8): small hotspots grow an
+   invisible margin, centred */
+.hot::after {
+  content: "";
+  position: absolute;
+  left: min(0px, calc((100% - 24px) / 2));
+  right: min(0px, calc((100% - 24px) / 2));
+  top: min(0px, calc((100% - 24px) / 2));
+  bottom: min(0px, calc((100% - 24px) / 2));
+}
+
+/* label plates: 3 art px from what they name with a 3 x 2 tail, placed and
+   kept 4 art px inside the screen by main.js (whole device pixels, no
+   centring transforms). They open in two frames of 50 ms, about 80% wide at
+   half height and then whole (02 notes, T7). Hovered or focused, the text and
+   the tail take the spark. */
+.plate {
+  --pe: var(--outline);
+  position: absolute;
+  left: 0; top: 0;
+  display: none;
+  isolation: isolate;
+  padding: calc(var(--t) * 3) calc(var(--t) * 5);
+  white-space: nowrap;
+  color: var(--text);
+  pointer-events: none;
+}
+.plate::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.plate::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--t) * 3);
+  height: calc(var(--t) * 2);
+  left: var(--tx, calc(50% - var(--t)));
+  background: var(--pe);
+}
+.plate--top::after {
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% var(--t), calc(var(--t) * 2) var(--t), calc(var(--t) * 2) 100%, var(--t) 100%, var(--t) var(--t), 0 var(--t));
+}
+.plate--bottom::after {
+  bottom: 100%;
+  clip-path: polygon(var(--t) 0, calc(var(--t) * 2) 0, calc(var(--t) * 2) var(--t), 100% var(--t), 100% 100%, 0 100%, 0 var(--t), var(--t) var(--t));
+}
+.plate--left::after, .plate--right::after { width: calc(var(--t) * 2); height: calc(var(--t) * 3); top: var(--ty, calc(50% - var(--t))); }
+.plate--left::after {
+  left: 100%;
+  clip-path: polygon(0 0, var(--t) 0, var(--t) var(--t), 100% var(--t), 100% calc(var(--t) * 2), var(--t) calc(var(--t) * 2), var(--t) 100%, 0 100%);
+}
+.plate--right::after {
+  left: auto; right: 100%;
+  clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--t) 100%, var(--t) calc(var(--t) * 2), 0 calc(var(--t) * 2), 0 var(--t), var(--t) var(--t));
+}
+.hot.on .plate, .hot--always .plate { display: block; }
+.hot--always .plate { pointer-events: auto; }
+.hot.on .plate { --pe: var(--cream); color: var(--cream); }
+.motion-on .hot.on .plate { animation: pop-text 0.1s steps(1, end) both; }
+.motion-on .hot.on .plate::before { animation: pop-box 0.1s steps(1, end) both; }
+.motion-on .hot.on .plate::after { animation: pop-tail 0.1s steps(1, end) both; }
+@keyframes pop-box { 0% { inset: calc(var(--t) * 4) calc(var(--t) * 3); } 50%, 100% { inset: 0; } }
+@keyframes pop-text { 0% { color: transparent; } 50%, 100% { color: var(--cream); } }
+@keyframes pop-tail { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+/* ------------------------------------------------------------------------ HUD, top
+   The name, small, as the home link: light type with a one-pixel outline
+   around every letter (cxong's legible pixel text; the same outline the canvas
+   labels use), so it reads over any sky without a box. Hidden on Home, where
+   the scene says the name itself. The views sit at the right as keycaps. */
+.hud-top { position: fixed; left: 0; top: 0; right: 0; z-index: 4; pointer-events: none; }
+.hud-top > * { pointer-events: auto; }
+.hud-name {
+  --mk-top: calc(var(--t) * 5);
+  position: absolute;
+  left: calc(var(--gut) + var(--t) * 2);
+  top: calc(var(--gut) + var(--t) * 2);
+  padding: calc(var(--t) * 3) calc(var(--t) * 2);
+  line-height: var(--lh);
+  color: var(--text);
+  white-space: nowrap;
+  text-shadow: var(--t) 0 var(--outline), calc(var(--t) * -1) 0 var(--outline), 0 var(--t) var(--outline), 0 calc(var(--t) * -1) var(--outline);
+}
+html[data-view="home"] .hud-name { visibility: hidden; }
+.hud-name:hover { color: var(--cream); }
+.tabs {
+  position: absolute;
+  right: var(--gut);
+  top: var(--gut);
+  display: flex;
+  gap: calc(var(--t) * 9);
+  padding: calc(var(--t) * 4) calc(var(--t) * 4) calc(var(--t) * 4) calc(var(--t) * 11);
+}
+/* round three: the sound key, a quiet keycap after the views (never lit:
+   on is the usual state, so only the speaker's waves or cross change) */
+.tab--sound { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+.tab--sound::before { display: none; }
+.sound-ico {
+  display: inline-block;
+  width: calc(var(--t) * 11);
+  height: calc(var(--t) * 9);
+  vertical-align: calc(var(--t) * -1);
+  background: no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+/* ------------------------------------------------------------------------ variations
+   A window at the bottom left: four rows of keycaps under their labels, the
+   chosen one pressed, the marker beside the hovered or focused one. The button
+   under it folds the window away; it starts open on a first visit. */
+.vars {
+  position: fixed;
+  left: var(--gut);
+  bottom: calc(var(--gut) + var(--t));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--t) * 3);
+  pointer-events: none;
+}
+.vars > * { pointer-events: auto; }
+/* opened while a topic panel is up (a phone, a narrow window): over the panel, not behind it */
+html.vars-open .vars { z-index: 6; }
+.vars-body {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--t) * 3);
+  padding: calc(var(--t) * 5) calc(var(--t) * 6) calc(var(--t) * 5) calc(var(--t) * 6);
+}
+.vgroup { display: flex; align-items: flex-start; }
+.vlabel {
+  flex: none;
+  width: var(--vlabel, calc(var(--t) * 46));
+  padding: calc(var(--t) * 3) 0;
+  line-height: var(--lh);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.vgroup .opt + .opt { margin-left: calc(var(--t) * 9); }
+.vgroup .opt:first-of-type { margin-left: calc(var(--t) * 7); }
+.vars-toggle {
+  order: 2;
+  padding-right: calc(var(--t) * 13);
+}
+.vars-toggle::after {
+  /* a 5 x 3 caret: down when open (fold), up when folded */
+  content: "";
+  position: absolute;
+  right: calc(var(--t) * 5);
+  top: calc(var(--t) * 7);
+  width: calc(var(--t) * 5);
+  height: calc(var(--t) * 3);
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% var(--t), calc(var(--t) * 4) var(--t), calc(var(--t) * 4) calc(var(--t) * 2),
+    calc(var(--t) * 3) calc(var(--t) * 2), calc(var(--t) * 3) 100%, calc(var(--t) * 2) 100%, calc(var(--t) * 2) calc(var(--t) * 2),
+    var(--t) calc(var(--t) * 2), var(--t) var(--t), 0 var(--t));
+}
+.vars-toggle[aria-expanded="false"]::after { transform: scaleY(-1); }
+
+/* ------------------------------------------------------------------------ the topic panel */
+.panel {
+  position: fixed;
+  z-index: 5;
+  right: var(--gut);
+  top: calc(var(--gut) * 2 + var(--t) * 28);
+  width: min(calc(var(--t) * 216), calc(100vw - var(--gut) * 2));
+  max-height: calc(100vh - var(--gut) * 3 - var(--t) * 30);
+  max-height: calc(100dvh - var(--gut) * 3 - var(--t) * 30);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--t) * 5) calc(var(--t) * 5) calc(var(--t) * 4) calc(var(--t) * 6);
+  isolation: isolate;
+}
+.panel::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.panel-head { display: flex; align-items: flex-start; gap: calc(var(--t) * 4); }
+.panel-icon { flex: none; }
+.panel-icon .icon { width: calc(var(--t) * 36); height: calc(var(--t) * 36); }
+.panel-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--head);
+  line-height: var(--lh-head);
+  padding-top: calc(var(--t) * 6);
+  color: var(--tc-pale);
+}
+.panel-close { flex: none; }
+/* a title that does not fit between the icon and Close (Research on a phone; main.js
+   measures it): Close keeps the corner, and the title has the whole width under it */
+.panel--long .panel-head { position: relative; min-height: calc(var(--t) * 40); }
+.panel--long .panel-close { position: absolute; right: 0; top: 0; }
+.panel--long .panel-title { padding-top: calc(var(--t) * 16); white-space: nowrap; }
+.panel-line {
+  margin: calc(var(--t) * 4) calc(var(--t) * 2) 0 0;
+  color: var(--sub);
+}
+.rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: calc(var(--t) * 4) calc(var(--t) * -2) 0 calc(var(--t) * -4);
+  padding: 0 calc(var(--t) * 2) calc(var(--t) * 2) calc(var(--t) * 4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+/* rows are divided by a groove: a dark line over a light one */
+.rows li + li { margin-top: calc(var(--t) * 2); box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
+.row {
+  --mk-top: calc(var(--t) * 8);
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--t) * 4);
+  width: 100%;
+  padding: calc(var(--t) * 3) calc(var(--t) * 2) calc(var(--t) * 3) calc(var(--t) * 6);
+  line-height: var(--lh);
+  text-align: left;
+}
+.row::before { left: 0; }
+.row .icon { width: calc(var(--t) * 18); height: calc(var(--t) * 18); margin-top: var(--t); }
+.row-text { display: flex; flex-direction: column; min-width: 0; }
+.row-title { color: var(--text); }
+.row-when { color: var(--sub); }
+.row:hover .row-title, .row:focus-visible .row-title { color: var(--cream); }
+.row:focus-visible { outline-offset: calc(var(--t) * -1); box-shadow: none; }
+.row--all { --mk-top: calc(var(--t) * 5); color: var(--sub); padding-top: calc(var(--t) * 4); }
+.row--all::after { content: " \2192"; }
+.row--all:hover, .row--all:focus-visible { color: var(--cream); }
+/* windows open from their middle in four steps of about 33 ms, a smaller
+   whole frame each time, contents on the last (RPG Maker's 8-tick open; 02 notes, T16) */
+.motion-on .panel.pop::before, .motion-on .card.pop::before { animation: open-frame 0.133s steps(1, end) both; }
+.motion-on .panel.pop > *, .motion-on .card.pop .card-in { animation: open-content 0.133s steps(1, end) both; }
+@keyframes open-frame {
+  0% { inset: 37.5% 0; }
+  25% { inset: 25% 0; }
+  50% { inset: 12.5% 0; }
+  75%, 100% { inset: 0; }
+}
+@keyframes open-content { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+
+/* ------------------------------------------------------------------------ the entry card */
+.card {
+  position: fixed;
+  inset: auto;
+  left: 0; top: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  width: min(calc(var(--t) * 240), calc(100vw - var(--gut) * 2));
+  max-width: none;
+  max-height: calc(100vh - var(--gut) * 2);
+  max-height: calc(100dvh - var(--gut) * 2);
+  overflow: visible;
+  isolation: isolate;
+}
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+.card::backdrop {
+  /* the page behind is dimmed by a checker of the darkest plum, not by alpha */
+  background-color: transparent;
+  background-image: conic-gradient(#170f15 25%, transparent 0 50%, #170f15 0 75%, transparent 0);
+  background-size: 4px 4px;
+}
+.card-in {
+  max-height: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--t) * 6) calc(var(--t) * 7) calc(var(--t) * 7) calc(var(--t) * 8);
+}
+.card-head { display: flex; align-items: flex-start; gap: calc(var(--t) * 5); }
+.card-icon .icon { width: calc(var(--t) * 36); height: calc(var(--t) * 36); }
+.chip {
+  display: inline-block;
+  margin-top: calc(var(--t) * 2);
+  padding: calc(var(--t) * 2) calc(var(--t) * 4);
+  line-height: var(--lh);
+  white-space: nowrap;
+}
+.card-close { margin-left: auto; }
+.card-title {
+  margin-top: calc(var(--t) * 5);
+  font-size: var(--head);
+  line-height: var(--lh-head);
+  color: var(--text);
+}
+.card-when { margin-top: calc(var(--t) * 2); color: var(--sub); }
+.card-note { margin-top: calc(var(--t) * 5); color: var(--text); }
+.card-nav {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 4);
+  margin-top: calc(var(--t) * 7);
+}
+.card-count { flex: 1; text-align: center; color: var(--sub); }
+
+/* ------------------------------------------------------------------------ phones
+   Under 760 px: the name and a Variations button on top, the views as a tab
+   bar at the bottom, the options and the topic panel as bottom sheets. */
+@media (max-width: 759px) {
+  :root { --gut: 16px; }
+  .hud-name { left: calc(var(--gut) - var(--t) * 2); }
+  .tabs {
+    position: fixed;
+    left: var(--gut); right: var(--gut); top: auto; bottom: calc(var(--gut) + var(--t));
+    justify-content: space-between;
+    padding: calc(var(--t) * 4) calc(var(--t) * 3);
+    gap: var(--t);
+  }
+  /* five keys in the bar since round three (the sound key): narrower keys so
+     they fit a 360 px phone */
+  .tab { padding-left: calc(var(--t) * 2); padding-right: calc(var(--t) * 2); }
+  .tab::before, .vars-body .opt::before { display: none; } /* no lane for the marker here; the ring and the key carry it */
+}
+@media (max-width: 374px) {
+  /* a 360 px phone: a little air between the name and the Variations button */
+  .vars-toggle { padding-left: calc(var(--t) * 4); padding-right: calc(var(--t) * 11); }
+  .vars-toggle::after { right: calc(var(--t) * 4); }
+}
+@media (max-width: 349px) {
+  /* a 320 px phone: the five keys touch the bar's edges, the name takes two lines */
+  .tabs { left: 8px; right: 8px; padding-left: var(--t); padding-right: var(--t); gap: 0; }
+  .tab { padding-left: var(--t); padding-right: var(--t); }
+  .hud-name { top: calc(var(--gut) - var(--t) * 4); padding-top: calc(var(--t) * 2); padding-bottom: calc(var(--t) * 2); width: min-content; white-space: normal; line-height: calc(var(--t) * 10); }
+  .panel-icon .icon { width: calc(var(--t) * 18); height: calc(var(--t) * 18); }
+}
+@media (max-width: 759px) {
+  .vars { left: auto; right: calc(var(--gut) + var(--t)); top: var(--gut); bottom: auto; }
+  .vars-toggle { order: 0; }
+  .vars-body {
+    position: fixed;
+    left: var(--gut); right: calc(var(--gut) + var(--t));
+    bottom: calc(var(--gut) * 2 + var(--t) * 28);
+    max-height: calc(100vh - var(--gut) * 4 - var(--t) * 52);
+    max-height: calc(100dvh - var(--gut) * 4 - var(--t) * 52);
+    overflow-y: auto;
+    gap: calc(var(--t) * 4);
+  }
+  .vgroup { flex-wrap: wrap; gap: calc(var(--t) * 2) calc(var(--t) * 3); }
+  .vlabel { width: 100%; padding-bottom: 0; }
+  .vgroup .opt:first-of-type, .vgroup .opt + .opt { margin-left: 0; } /* the gap parts them, so a key that wraps starts at the edge */
+  .panel {
+    left: var(--gut); right: calc(var(--gut) + var(--t)); width: auto;
+    top: auto;
+    bottom: calc(var(--gut) * 2 + var(--t) * 28);
+    max-height: 58vh;
+    max-height: 58dvh;
+  }
+  /* one sheet at a time: the topic waits, unseen, while the variations are open over it */
+  html.vars-open .panel { visibility: hidden; }
+}
+/* narrow but short (a phone on its side, a laptop at 200 % zoom; SIDE in main.js):
+   a bottom sheet would cover the whole scene, so the panel stands at the right,
+   between the Variations button and the tabs, with a small icon and closer rows */
+@media (min-width: 560px) and (max-width: 759px) and (max-height: 520px) {
+  .panel {
+    left: auto;
+    width: min(calc(var(--t) * 216), 54vw);
+    top: calc(var(--gut) + var(--t) * 22);
+    bottom: auto;
+    max-height: calc(100vh - var(--gut) * 3 - var(--t) * 50);
+    max-height: calc(100dvh - var(--gut) * 3 - var(--t) * 50);
+    padding-top: calc(var(--t) * 4);
+  }
+  .panel-icon .icon { width: calc(var(--t) * 18); height: calc(var(--t) * 18); }
+  .panel-title { padding-top: 0; }
+  .panel-line { margin-top: calc(var(--t) * 2); }
+  .rows { margin-top: calc(var(--t) * 2); }
+}
+@media (min-width: 560px) and (max-width: 759px) and (max-height: 419px) {
+  .panel-line { display: none; } /* room for the rows */
+}
+
+/* ------------------------------------------------------------------------ no script
+   The record: the name, the intro and the five topics as plain lists, paper
+   on ink, each topic's name in its own accent (V6.PAL.topic[k][2]). */
+html:not(.js) .title {
+  position: static !important; width: auto; height: auto; overflow: visible;
+  clip: auto; clip-path: none; white-space: normal;
+  display: block;
+  max-width: calc(var(--t) * 360);
+  margin: calc(var(--t) * 16) auto 0;
+  padding: 0 var(--gut);
+  font-size: var(--head);
+  line-height: var(--lh-head);
+  color: var(--text);
+}
+.record {
+  max-width: calc(var(--t) * 360);
+  margin: 0 auto;
+  padding: calc(var(--t) * 6) var(--gut) calc(var(--t) * 30);
+}
+.record-intro p { color: var(--text); }
+.record-intro p + p { margin-top: calc(var(--t) * 2); color: var(--sub); }
+.record-topic { margin-top: calc(var(--t) * 16); }
+.record-topic h2 { font-size: var(--head); line-height: var(--lh-head); color: var(--text); }
+.record-topic[data-topic="rink"] h2 { color: #56abca; }
+.record-topic[data-topic="music"] h2 { color: #a678c7; }
+.record-topic[data-topic="research"] h2 { color: #50b39b; }
+.record-topic[data-topic="build"] h2 { color: #77b868; }
+.record-topic[data-topic="shared"] h2 { color: #dc718f; }
+.record-line { margin-top: calc(var(--t) * 2); color: var(--sub); }
+.record-list { margin-top: calc(var(--t) * 6); }
+.record-list li { padding: calc(var(--t) * 4) 0; box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge); }
+.record-title { color: var(--text); }
+.record-when { color: var(--sub); }
+.record-note { margin-top: calc(var(--t) * 2); color: var(--text); }
+
+/* ------------------------------------------------------------------------ reduced motion
+   The Motion toggle drives .motion-on (it follows the system setting until the
+   visitor chooses); this is the floor for anything that slips through. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-on) *, html:not(.motion-on) *::before, html:not(.motion-on) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------------ print
+   Prints the record as text, with or without JavaScript. */
+@media print {
+  @page { margin: 16mm 18mm; }
+  html, body, html.js, html.js body { height: auto; overflow: visible; background: #fff; color: #000; }
+  #hud, #stage, #fx, #panel, #vars, #card, #live { display: none !important; }
+  html.js .record, .record { display: block !important; max-width: none; padding: 0; }
+  .title {
+    position: static !important; width: auto; height: auto; margin: 0 0 12pt; overflow: visible;
+    clip: auto; clip-path: none; white-space: normal; font-size: 24pt; line-height: 1.2; color: #000;
+  }
+  body { font-size: 11pt; line-height: 1.35; }
+  .record-intro p, .record-intro p + p, .record-line, .record-title, .record-when, .record-note,
+  .record-topic h2, .record-topic[data-topic] h2 { color: #000; }
+  .record-topic { margin-top: 18pt; break-inside: auto; }
+  .record-topic h2 { font-size: 16pt; line-height: 1.2; break-after: avoid; }
+  .record-list { margin-top: 6pt; }
+  .record-list li { padding: 5pt 0; box-shadow: none; border-top: 0.5pt solid #999; break-inside: avoid; }
+  .record-when { color: #444; }
+}

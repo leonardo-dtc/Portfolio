@@ -1,0 +1,7 @@
+/* v6 · camp.css: the campfire's overlay (.layer--camp), the Shared room.
+   The scene is all canvas (room-camp.js); its one HTML part is the fire's
+   button ("Add a log", V6.ui.hotspot), a real button over the art with its
+   plate. The canvas draws its focus (hot.js: the spark ring round the logs
+   and four corner brackets breathing a pixel, 02 T2), so the shell's HTML
+   ring, the fallback, would only double it here, as on the pond. */
+.layer--camp .hot:focus-visible { outline: none; box-shadow: none; }

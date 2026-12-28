@@ -1,0 +1,201 @@
+/* v6 · the pixel edition · terminal.css: Build, the screen inside the laptop
+   (room-terminal.js). The canvas draws the glass (scanlines, the vignette,
+   the icon, the power on and off); this is the menu over it: Crease in the
+   build greens, the topic's name and line, one row per entry (title, a dotted
+   leader, the date), then the archive and the way back, and one chosen row
+   with the spark marker on a notched bar (the HUD's own ▶, BUILD.md "Shared
+   look").
+
+   --u is the menu's font pixel: the page's --t, or larger (up to one and a
+   half times) when the whole menu fits at that size, always a whole number of
+   device pixels (room-terminal.js picks it). Every edge, gap and padding is a
+   whole number of --u; the body is 10 --u and the heading twice that, as
+   everywhere in v6. The column sits on the page's --u grid, so the type stays
+   crisp and the leaders' dots line up from row to row.
+
+   Colours: --g0 to --g6 (dark to light) and --spark are set by
+   room-terminal.js from V6.PAL; the same values stand here for the first
+   paint. Contrast on the brightest ground (#144322): titles #c2e3b1 8.0:1,
+   dates and the line #77b868 4.8:1; on the chosen bar (#235a33) the title
+   #ffe3dc 6.7:1 and the date #c2e3b1 5.8:1. Not the first edition: no prompt,
+   no monospace face. */
+
+.term-ui {
+  --g0: #0d0d19; --g1: #0d2a24; --g2: #144322; --g3: #235a33; --g4: #357e3b; --g5: #77b868; --g6: #c2e3b1;
+  --spark: #ffe3dc;
+  --u: var(--t);
+  position: absolute;
+  inset: 0;
+  font-family: Crease, sans-serif;   /* the pixel font, never a monospace system face */
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 12);
+  color: var(--g6);
+}
+.layer--terminal > .term-ui { pointer-events: none; }   /* the bare glass belongs to the canvas */
+.term-in {
+  position: absolute;
+  left: 0; top: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+}
+.term-ui--gone .term-in { visibility: hidden; }
+.term-off { visibility: hidden; }
+
+/* ------------------------------------------------------------- the heading */
+.term-head { flex: none; display: flex; align-items: flex-end; gap: calc(var(--u) * 6); }
+/* the icon is drawn on the canvas, in art pixels, over this box */
+.term-icon { flex: none; width: calc(var(--px) * 18px); height: calc(var(--px) * 18px); }
+.term-title {
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 24);
+  color: var(--g6);
+  white-space: nowrap;
+}
+.term-title:focus-visible { outline: none; box-shadow: none; }
+.term-line {
+  flex: none;
+  margin-top: calc(var(--u) * 6);
+  color: var(--g5);
+}
+
+/* ---------------------------------------------------------------- the rows */
+.term-rows {
+  flex: 0 1 auto;
+  min-height: calc(var(--u) * 20);
+  margin-top: calc(var(--u) * 8);
+  padding: var(--u) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--g4) transparent;
+}
+.term-li + .term-li { margin-top: calc(var(--u) * 2); }
+.term-foot { flex: none; margin-top: calc(var(--u) * 7); }
+.term-foot .term-row + .term-row { margin-top: calc(var(--u) * 2); }
+.term-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 2) calc(var(--u) * 10);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 12);
+  text-align: left;
+  color: var(--g6);
+  touch-action: manipulation;
+}
+.term-t { min-width: 0; color: var(--g6); }
+.term-d { flex: none; color: var(--g5); white-space: nowrap; }
+/* the leader: a dot every third font pixel on the baseline row, on one grid
+   for the whole screen (fixed to the window, the column on the --u grid) */
+.term-lead {
+  flex: 1 1 auto;
+  align-self: baseline;
+  min-width: calc(var(--u) * 6);
+  height: var(--u);
+  margin: 0 calc(var(--u) * 3);
+  background: repeating-linear-gradient(to right, var(--g4) 0 var(--u), transparent var(--u) calc(var(--u) * 3)) fixed;
+}
+.term-row--all .term-t, .term-row--back .term-t { color: var(--g5); }
+.term-arrow { flex: none; margin-left: calc(var(--u) * 4); color: var(--g5); }   /* a space is 4 font px */
+
+/* the marker: the HUD's 4 x 7 ▶ in the spark, in its own lane, beside the
+   chosen row only (one cursor, as in a game's menu); it breathes one pixel
+   toward the row, 500 ms a state, while motion is on (mk-nudge, v6.css).
+   display, not visibility: a row still hidden by the reveal keeps it hidden */
+.term-row::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * 3);
+  top: calc(var(--u) * 4);
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 7);
+  background: var(--spark);
+  clip-path: polygon(0 0, var(--u) 0, var(--u) var(--u), calc(var(--u) * 2) var(--u), calc(var(--u) * 2) calc(var(--u) * 2),
+    calc(var(--u) * 3) calc(var(--u) * 2), calc(var(--u) * 3) calc(var(--u) * 3), calc(var(--u) * 4) calc(var(--u) * 3),
+    calc(var(--u) * 4) calc(var(--u) * 4), calc(var(--u) * 3) calc(var(--u) * 4), calc(var(--u) * 3) calc(var(--u) * 5),
+    calc(var(--u) * 2) calc(var(--u) * 5), calc(var(--u) * 2) calc(var(--u) * 6), var(--u) calc(var(--u) * 6), var(--u) calc(var(--u) * 7),
+    0 calc(var(--u) * 7));
+  display: none;
+  pointer-events: none;
+}
+.term-row.is-on::before { display: block; }
+.motion-on .term-row.is-on::before { animation: term-nudge 1s steps(1, end) infinite; }
+@keyframes term-nudge { 0% { transform: translateX(0); } 50% { transform: translateX(var(--u)); } }
+
+/* the chosen row: a bar with its corner pixels cut, the title in the spark;
+   the row it left glows one dimmer step for 80 ms (the phosphor fading) */
+.term-row.is-on, .term-row.was-on {
+  --bar: var(--g3);
+  background:
+    linear-gradient(var(--bar) 0 0) var(--u) 0 / calc(100% - var(--u) * 2) 100% no-repeat,
+    linear-gradient(var(--bar) 0 0) 0 var(--u) / 100% calc(100% - var(--u) * 2) no-repeat;
+}
+.term-row.was-on:not(.is-on) { --bar: var(--g2); }
+.term-row.is-on .term-t { color: var(--spark); }
+.term-row.is-on .term-d, .term-row.is-on .term-arrow { color: var(--g6); }
+.term-row.is-on .term-lead { background-image: repeating-linear-gradient(to right, var(--g5) 0 var(--u), transparent var(--u) calc(var(--u) * 3)); }
+
+/* focus: a 1 px spark ring with notched corners round the bar */
+.term-row:focus-visible { outline: none; box-shadow: none; }
+.term-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--spark) 0 0) var(--u) 0 / calc(100% - var(--u) * 2) var(--u) no-repeat,
+    linear-gradient(var(--spark) 0 0) var(--u) 100% / calc(100% - var(--u) * 2) var(--u) no-repeat,
+    linear-gradient(var(--spark) 0 0) 0 var(--u) / var(--u) calc(100% - var(--u) * 2) no-repeat,
+    linear-gradient(var(--spark) 0 0) 100% var(--u) / var(--u) calc(100% - var(--u) * 2) no-repeat;
+}
+.term-row:focus-visible::after { display: block; }
+
+/* the keys, for a keyboard */
+.term-keys {
+  margin-top: calc(var(--u) * 8);
+  padding-left: calc(var(--u) * 10);
+  color: var(--g5);
+  white-space: nowrap;
+}
+
+/* the way out: the picture overexposed for one step before it collapses */
+.term-ui--flash .term-t, .term-ui--flash .term-d, .term-ui--flash .term-line, .term-ui--flash .term-keys, .term-ui--flash .term-arrow { color: var(--g6); }
+.term-ui--flash .term-row.is-on .term-t { color: var(--spark); }
+
+/* ------------------------------------------------------- stacked and tight
+   Stacked (phones, and any column too narrow for a title and its date side by
+   side): the date under the title. Tight (the menu taller than the room the
+   HUD leaves): smaller gaps and no key line; past that the list scrolls. Short
+   (narrow and lower than wide): no topic line, the last two rows side by side.
+   Set by room-terminal.js. */
+.term-ui--stack .term-rows .term-row { flex-direction: column; align-items: flex-start; }
+.term-ui--stack .term-lead { display: none; }
+.term-ui--narrow .term-row { padding-top: calc(var(--u) * 4); padding-bottom: calc(var(--u) * 4); }
+.term-ui--narrow .term-row::before { top: calc(var(--u) * 6); }
+.term-ui--narrow .term-head { gap: calc(var(--u) * 5); }
+.term-ui--narrow .term-line { margin-top: calc(var(--u) * 5); }
+.term-ui--narrow .term-rows { margin-top: calc(var(--u) * 6); }
+.term-ui--narrow .term-foot { margin-top: calc(var(--u) * 4); }
+.term-ui--narrow .term-keys, .term-ui--tight .term-keys { display: none; }
+.term-ui--tight .term-line { margin-top: calc(var(--u) * 4); }
+.term-ui--tight .term-rows { margin-top: calc(var(--u) * 5); }
+.term-ui--tight .term-foot { margin-top: calc(var(--u) * 4); }
+.term-ui--tight:not(.term-ui--narrow) .term-row { padding-top: var(--u); padding-bottom: var(--u); }
+.term-ui--tight:not(.term-ui--narrow) .term-row::before { top: calc(var(--u) * 3); }
+/* short: a phone on its side, or a laptop at 200 % zoom */
+.term-ui--short .term-line, .term-ui--short .term-keys { display: none; }
+.term-ui--short .term-rows { margin-top: calc(var(--u) * 4); }
+.term-ui--short .term-foot { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); }
+.term-ui--short .term-foot .term-row { width: auto; }
+.term-ui--short .term-foot .term-row + .term-row { margin-top: 0; }
+@media (pointer: coarse) { .term-keys { display: none; } }
+
+/* Windows' high-contrast colours drop backgrounds: keep the choice and the focus */
+@media (forced-colors: active) {
+  .term-row.is-on { outline: 1px solid CanvasText; }
+  .term-row:focus-visible { outline: 2px solid Highlight; outline-offset: 1px; }
+  .term-row::before, .term-row::after { display: none; }
+}

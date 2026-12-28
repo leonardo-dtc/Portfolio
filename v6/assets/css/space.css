@@ -1,0 +1,47 @@
+/* v6 · space.css: the way up from the moon (space.js). One window at the foot of
+   the picture says where you are and holds the way on and the way back; like in
+   a game, the variations step aside, and on a phone the tabs do too. */
+html[data-view="space"] #vars { display: none; }
+@media (max-width: 759px) { html[data-view="space"] .tabs { display: none; } }
+html[data-view="space"] #stage { touch-action: none; }
+html[data-view="space"] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+.space-bar {
+  position: fixed;
+  left: var(--gut);
+  right: calc(var(--gut) + var(--t));
+  bottom: calc(var(--gut) + var(--t));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--t) * 6) calc(var(--t) * 12);
+  padding: calc(var(--t) * 5) calc(var(--t) * 7) calc(var(--t) * 6);
+  line-height: var(--lh);
+  color: var(--text);
+}
+.space-text { min-width: 0; flex: 1 1 0; }
+.space-title { color: var(--em); font-size: inherit; line-height: var(--lh); }
+.space-title:focus, .space-title:focus-visible { outline: none; box-shadow: none; }
+.space-line { color: var(--text); min-height: calc(var(--lh) * 1); text-wrap: pretty; }
+.space-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--t) * 4); flex: 0 1 auto; }
+.space-keys .btn[aria-pressed="true"] { color: var(--cream); --hi-edge: var(--cream); }
+/* the topics' names beside their constellations */
+.space-topic { position: absolute; line-height: var(--lh); white-space: nowrap; pointer-events: none; transform: translateY(-100%); text-shadow: var(--t) 0 #070712, calc(var(--t) * -1) 0 #070712, 0 var(--t) #070712, 0 calc(var(--t) * -1) #070712; }
+.layer--space .plate { max-width: calc(100vw - 16px); }
+@media (max-width: 1099px) {
+  .space-bar { flex-direction: column; align-items: stretch; }
+  .space-keys { justify-content: flex-start; }
+  .space-text { flex: none; }
+}
+@media (max-width: 759px) {
+  .space-line { min-height: calc(var(--lh) * 3); }
+  .layer--space .plate { white-space: normal; width: max-content; max-width: min(calc(100vw - 32px), 280px); }
+}
+/* a phone on its side */
+@media (max-height: 430px) {
+  .space-bar { flex-direction: row; align-items: center; padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 4); }
+  .space-line { min-height: 0; }
+  .space-text { flex: 1 1 0; }
+  .space-keys { justify-content: flex-end; max-width: 55%; }
+}

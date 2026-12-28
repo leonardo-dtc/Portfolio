@@ -1,0 +1,178 @@
+/* v6 · logbook.css: the logbook's overlay (.layer--logbook). Owner: logbook.
+
+   The rows are written on the canvas pages: ink on paper (#2c1d25 on #f3e1e3,
+   12.7:1), when in the cloth plum (#634b5c, 6.2:1; #493441 on a highlighted
+   row, 6.5:1 or better), the period headings in the flame's deepest step
+   (#7b1d4b, 7.9:1), like red ink in a ledger (04 notes, G and H). Every
+   position comes from archive-logbook.js in whole art pixels (.at), every
+   offset inside on whole device pixels, so the Crease pixels stay crisp
+   (04 notes, F4 and I). The canvas draws the hover and focus marks (the
+   pencil, the highlighter band, the spark brackets), so the shell's focus
+   ring is not drawn twice here. */
+
+.layer--logbook {
+  --lb-ink: #2c1d25;
+  --lb-when: #634b5c;
+  --lb-when-on: #493441;
+  --lb-head: #7b1d4b;
+  --lb-off: 0px;
+}
+
+/* the canvas marks focus: spark brackets with an ink backing (02 notes, T2) */
+.layer--logbook .hot:focus-visible { outline: none; box-shadow: none; }
+
+/* ------------------------------------------------------------------- rows */
+.layer--logbook .lb-row {
+  color: var(--lb-ink);
+  text-align: left;
+}
+.layer--logbook .lb-ic {
+  position: absolute;
+  left: 0;
+  width: calc(var(--t) * 18);
+  height: calc(var(--t) * 18);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+.layer--logbook .lb-t,
+.layer--logbook .lb-w {
+  position: absolute;
+  left: calc(var(--t) * 22);
+  white-space: nowrap;
+  line-height: var(--lh);
+  pointer-events: none;
+}
+.layer--logbook .lb-w { color: var(--lb-when); }
+.layer--logbook .lb-row.on .lb-w { color: var(--lb-when-on); }
+
+/* ------------------------------------------------------------ the periods */
+.layer--logbook .lb-head {
+  margin: 0;
+  padding-top: var(--off, 0px);
+  font-size: var(--head);
+  line-height: var(--lh-head);
+  color: var(--lb-head);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------------------ his line on the facing page
+   The facing page a topic's rows leave blank carries the topic's own line
+   (V6.data): the topic's name in its deep accent (9.0 to 10.5:1 on paper),
+   then the sentence in ink (12.7:1), each line on a rule like the rows. */
+.layer--logbook .lb-quote { margin: 0; pointer-events: none; }
+.layer--logbook .lb-q {
+  position: absolute;
+  left: 0;
+  white-space: nowrap;
+  line-height: var(--lh);
+  color: var(--lb-ink);
+}
+.layer--logbook .lb-q-name { color: var(--qc, var(--lb-ink)); }
+
+/* ------------------------------------------------- page numbers, turning */
+.layer--logbook .lb-num {
+  padding-top: var(--off, 0px);
+  line-height: var(--lh);
+  text-align: center;
+  color: var(--lb-when);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.layer--logbook .lb-pn { color: var(--lb-ink); }
+.layer--logbook .lb-pl {
+  position: absolute;
+  left: calc(var(--t) * 2);
+  white-space: nowrap;
+  line-height: var(--lh);
+  pointer-events: none;
+}
+.layer--logbook .lb-next .lb-pl { left: auto; right: calc(var(--t) * 2); }
+.layer--logbook .lb-pn[aria-disabled="true"] { color: #7a5a6a; cursor: var(--cur-arrow, default); }
+
+/* -------------------------------------------------------------- the tabs */
+.layer--logbook .lb-tabs { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.layer--logbook .lb-tl {
+  position: absolute;
+  white-space: nowrap;
+  line-height: var(--lh);
+  color: #170f15;
+  pointer-events: none;
+}
+/* a pointed or focused tab's label lifts one art pixel with its art (02 notes,
+   T1), and drops one while pressed: archive-logbook.js sets its transform from
+   the same state the canvas draws (V6.hot.state) */
+
+/* -------------------------------------------------------------- the slip
+   A slip of paper in the entry's pale topic colour, laid over the facing page
+   beside the row (under or over it on one page): ink outline with its corner
+   pixels cut, a lit top and left edge, a shaded bottom and right, and a 1 px
+   shadow on the page (BUILD, the paper frame; saint11's 9-slice). It pops in
+   over two steps of 50 ms like the plates and lets the pointer through, so the
+   rows it lies on can still be chosen; Esc puts it away. */
+.layer--logbook .lb-slip.at {
+  --sc: #f3e1e3;
+  --sl: #d6b8c0;
+  --sd: #2c1d25;
+  height: auto;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--t) * 4) calc(var(--t) * 6) calc(var(--t) * 5) calc(var(--t) * 6);
+  color: var(--lb-ink);
+  pointer-events: none;
+  background:
+    linear-gradient(#fee4e4 0 0) var(--t) var(--t) / calc(100% - var(--t) * 3) var(--t) no-repeat,
+    linear-gradient(#fee4e4 0 0) var(--t) var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--sl) 0 0) calc(var(--t) * 2) calc(100% - var(--t)) / calc(100% - var(--t) * 3) var(--t) no-repeat,
+    linear-gradient(var(--sl) 0 0) calc(100% - var(--t)) calc(var(--t) * 2) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--sc) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--lb-ink) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--lb-ink) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--lb-ink) 0 0) 0 var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--lb-ink) 0 0) 100% var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat;
+  filter: drop-shadow(var(--t) var(--t) 0 #b18f9d);
+}
+.layer--logbook .lb-slip-t { display: block; color: var(--sd); }
+.layer--logbook .lb-slip-n { display: block; margin-top: calc(var(--t) * 2); text-wrap: pretty; }
+.motion-on .layer--logbook .lb-slip.pop { animation: lb-slip 0.1s steps(1, end) both; }
+@keyframes lb-slip {
+  0% { clip-path: inset(25% 10% 25% 10%); }
+  50%, 100% { clip-path: none; }
+}
+
+/* the slip's tail points back at its row: on the side toward it, or above or
+   below on one page (the shell's plate tails, 3 x 2 font pixels in ink) */
+.layer--logbook .lb-slip::after {
+  content: "";
+  position: absolute;
+  background: var(--lb-ink);
+}
+.layer--logbook .lb-slip--l::after,
+.layer--logbook .lb-slip--r::after { top: var(--tail, 0px); width: calc(var(--t) * 2); height: calc(var(--t) * 3); }
+.layer--logbook .lb-slip--l::after {
+  right: 100%;
+  clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--t) 100%, var(--t) calc(var(--t) * 2), 0 calc(var(--t) * 2), 0 var(--t), var(--t) var(--t));
+}
+.layer--logbook .lb-slip--r::after {
+  left: 100%;
+  clip-path: polygon(0 0, var(--t) 0, var(--t) var(--t), 100% var(--t), 100% calc(var(--t) * 2), var(--t) calc(var(--t) * 2), var(--t) 100%, 0 100%);
+}
+.layer--logbook .lb-slip--u::after,
+.layer--logbook .lb-slip--d::after { left: var(--tail, 0px); width: calc(var(--t) * 3); height: calc(var(--t) * 2); }
+.layer--logbook .lb-slip--u::after {
+  bottom: 100%;
+  clip-path: polygon(var(--t) 0, calc(var(--t) * 2) 0, calc(var(--t) * 2) var(--t), 100% var(--t), 100% 100%, 0 100%, 0 var(--t), var(--t) var(--t));
+}
+.layer--logbook .lb-slip--d::after {
+  top: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% var(--t), calc(var(--t) * 2) var(--t), calc(var(--t) * 2) 100%, var(--t) 100%, var(--t) var(--t), 0 var(--t));
+}
+
+/* while a page turns, the rows are clipped at the leaf's edge (archive-logbook.js);
+   the page numbers and the words at the foot wait for it to land */
+.layer--logbook.lb-turning .lb-num,
+.layer--logbook.lb-turning .lb-pl,
+.layer--logbook.lb-turning .lb-slip { visibility: hidden; }

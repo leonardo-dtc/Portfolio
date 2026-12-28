@@ -1,0 +1,154 @@
+/* v6 · games.css: the shared frame of the five games (games.js).
+   The same frames, keycaps and type as the shell (v6.css): a status bar at
+   the bottom, the title, pause and game over windows over the middle of the
+   play area, and keycap buttons on touch screens. */
+
+/* while a game is on screen the variations step aside; on phones the view
+   tabs too (the bar's Games button leads back) */
+html[data-view="games"]:not([data-game=""]) #vars { display: none; }
+@media (max-width: 759px) {
+  html[data-view="games"]:not([data-game=""]) .tabs { display: none; }
+}
+html[data-view="games"] #stage { touch-action: none; }
+html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+.game-focus { position: absolute; inset: 0; pointer-events: none; }
+.game-focus:focus, .game-focus:focus-visible { outline: none; box-shadow: none; }
+
+/* ------------------------------------------------------------- the bar */
+.game-bar {
+  position: fixed;
+  left: var(--gut);
+  right: calc(var(--gut) + var(--t));
+  bottom: calc(var(--gut) + var(--t));
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 6);
+  padding: calc(var(--t) * 3) calc(var(--t) * 4);
+  line-height: var(--lh);
+}
+.game-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.game-score { margin-left: auto; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.game-best { color: var(--sub); white-space: nowrap; }
+.game-pause { flex: none; }
+/* games.js sets these when the bar's texts do not fit: the best steps aside
+   (the windows show it), then the word on the back button */
+.game-bar.is-tight .game-best { display: none; }
+.game-bar.is-tighter .game-back-word { display: none; }
+.game-back { white-space: pre; flex: none; }
+
+/* ------------------------------------------------------------- windows */
+.game-win {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 3;
+  width: min(calc(var(--t) * 200), calc(100vw - var(--gut) * 2));
+  padding: calc(var(--t) * 7) calc(var(--t) * 8) calc(var(--t) * 8);
+  color: var(--text);
+}
+.game-win { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+.game-win-title { font-size: var(--head); line-height: var(--lh-head); color: var(--text); }
+.game-win-line { margin-top: calc(var(--t) * 4); color: var(--text); }
+.game-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: calc(var(--t) * 6);
+  row-gap: calc(var(--t) * 2);
+  margin: calc(var(--t) * 5) 0 0;
+}
+.game-keys dt { color: var(--em); }
+.game-keys dd { margin: 0; color: var(--sub); }
+.game-win-score { margin-top: calc(var(--t) * 5); color: var(--sub); }
+.game-win[data-mode="title"]:not(.has-best) .game-win-score { display: none; }   /* the bar says it */
+.game-actions { display: flex; flex-wrap: wrap; gap: calc(var(--t) * 5); margin-top: calc(var(--t) * 7); }
+/* a phone on its side: the window fits between the tabs and the bar, which has the best */
+@media (max-height: 430px) {
+  .game-win { padding: calc(var(--t) * 4) calc(var(--t) * 8) calc(var(--t) * 6); }
+  .game-win-line { margin-top: calc(var(--t) * 2); }
+  .game-win-score, .game-actions { margin-top: calc(var(--t) * 4); }
+}
+/* the main action: a lit keycap face on the same frame */
+.btn--go { --f: var(--key-face); --hi-edge: var(--key-rim); --lo-edge: var(--key-depth); color: var(--deep); }
+.btn--go:hover, .btn--go:focus-visible { --f: var(--key-hover); --hi-edge: var(--key-rim); color: var(--deep); }
+.motion-on .game-win.pop { animation: open-content 0.133s steps(1, end) both; }
+
+/* ------------------------------------------------------------- touch buttons */
+.game-pad {
+  position: fixed;
+  left: var(--gut);
+  right: calc(var(--gut) + var(--t));
+  bottom: calc(var(--gut) + var(--t) * 30);
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.game-pad > * { pointer-events: auto; }
+.pad-dirs {
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--t) * 28));
+  grid-template-rows: repeat(3, calc(var(--t) * 28));
+  gap: calc(var(--t) * 2);
+}
+/* a game with no direction keys (Thin Ice) keeps its action keys on the right
+   and takes no height for the missing cross */
+.pad-dirs:empty, .pad-acts:empty { display: none; }
+.pad-acts { margin-left: auto; }
+.pad-up { grid-area: 1 / 2; }
+.pad-left { grid-area: 2 / 1; }
+.pad-right { grid-area: 2 / 3; }
+.pad-down { grid-area: 3 / 2; }
+.pad-acts { display: flex; gap: calc(var(--t) * 5); align-items: flex-end; }
+.pad-btn {
+  --kf: #634b5c; --kr: #8a6b7c; --kd: var(--ink);
+  min-width: calc(var(--t) * 28);
+  height: calc(var(--t) * 28);
+  padding: 0 calc(var(--t) * 5);
+  color: var(--text);
+  text-align: center;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    linear-gradient(var(--kr) 0 0) calc(var(--t) * 2) var(--t) / calc(100% - var(--t) * 4) var(--t) no-repeat,
+    linear-gradient(var(--kf) 0 0) var(--t) calc(var(--t) * 2) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 6) no-repeat,
+    linear-gradient(var(--kd) 0 0) var(--t) calc(100% - var(--t) * 4) / calc(100% - var(--t) * 2) calc(var(--t) * 3) no-repeat,
+    linear-gradient(var(--outline) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) 100% no-repeat,
+    linear-gradient(var(--outline) 0 0) 0 var(--t) / 100% calc(100% - var(--t) * 2) no-repeat;
+}
+.pad-acts .pad-btn { min-width: calc(var(--t) * 40); height: calc(var(--t) * 40); }
+/* direction keys with words ('Blocker', 'Butterfly', 'Glove') sit in a row of keys that
+   grow to fit their word, in the order left, up, down, right */
+.pad-dirs--row { display: flex; gap: calc(var(--t) * 3); align-items: flex-end; }
+.pad-dirs--row .pad-left { order: 1; }
+.pad-dirs--row .pad-up { order: 2; }
+.pad-dirs--row .pad-down { order: 3; }
+.pad-dirs--row .pad-right { order: 4; }
+.pad-dirs--row .pad-btn { height: calc(var(--t) * 34); }
+/* a game with no action keys (.pad--dirs, games.js). Upright, a row of words
+   takes the whole width and the cross sits in the middle, for either thumb; on
+   a landscape touch screen the right word goes to the right corner, the side
+   of the play it stands for, and the play stays in the middle */
+.pad--dirs:not(.is-side) > .pad-dirs { margin: 0 auto; }
+.pad--dirs:not(.is-side) > .pad-dirs--row { flex: 0 1 calc(var(--t) * 260); }
+.pad--dirs:not(.is-side) > .pad-dirs--row .pad-btn { flex: 1 1 0; min-width: max-content; }
+.pad--dirs.is-side > .pad-dirs--row { display: contents; }
+.pad--dirs.is-side > .pad-dirs--row .pad-btn { pointer-events: auto; }
+.pad--dirs.is-side > .pad-dirs--row .pad-down { margin-left: calc(var(--t) * 3); }
+.pad--dirs.is-side > .pad-dirs--row .pad-right { margin-left: auto; }
+/* a word on a key of the cross may be wider than its cell: let the key grow over the gap */
+.pad-dirs:not(.pad-dirs--row) .pad-btn { padding: 0 var(--t); justify-self: center; }
+.pad-btn.is-down, .pad-btn[aria-pressed="true"] { --kf: var(--key-face); --kr: var(--key-rim); --kd: var(--key-depth); color: var(--deep); transform: translateY(var(--t)); }
+
+@media (max-width: 759px) {
+  .game-bar { gap: calc(var(--t) * 4); }
+  .game-name { display: none; }
+  .game-score { margin-left: 0; }
+  .game-pause { margin-left: auto; }
+}
+/* the narrowest phones: the cross and two action keys side by side */
+@media (max-width: 379px) {
+  .pad-acts { gap: calc(var(--t) * 2); }
+  .pad-acts .pad-btn { min-width: calc(var(--t) * 34); padding: 0 calc(var(--t) * 3); }
+}

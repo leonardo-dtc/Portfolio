@@ -1,0 +1,128 @@
+/* v6 · the pixel edition · me.css: his own page (#me-page, me.js), the egg's
+   keyboard button (egg.js) and his section of the no-script record.
+   Owner: the egg builder. Contract: v6/BUILD.md, "The easter egg and his page".
+
+   The page wears the entry page's own classes (v6.css .card, page.css .pg),
+   so its window, bar, Close, scrolling part, type sizes, wells and facts are
+   the entry page's; this file adds what is its own: the picture's well, the
+   head with the portrait, the interests, the accent, phones and print.
+   Units: --t, one font pixel; every edge, padding and gap a whole number of it.
+   Colours, measured on the window fill #493441: text #f3e1e3 9.0:1, secondary
+   #d6b8c0 6.2:1, headings and the interests' names #fdb5b2 (V6.PAL.flame[4],
+   the light of the name on the pond) 6.7:1; on the ink mat #2c1d25 they are
+   12.7:1, 8.8:1 and 9.6:1. The chip is the name's salmon #f9807a
+   (flame[3]) with #170f15 on it, 7.1:1. */
+
+/* ------------------------------------------------------------------ the egg's button
+   Over him, transparent, no plate, no pointer events (clicks reach the
+   scene); only the shared focus ring shows, and only while it has focus. */
+#ui > .egg-leo { pointer-events: none; background: transparent; }
+.egg-leo:focus-visible { z-index: 3; }
+
+/* ------------------------------------------------------------------ his page */
+#me-page {
+  --tc: #f9807a;
+  --tc-pale: #fdb5b2;
+  --tc-mid: #dd516d;
+  --tc-deep: #b73b60;
+}
+.me-bar-name { color: var(--sub); white-space: nowrap; }
+
+/* the picture: a well with an ink mat, the canvas scaled by whole device
+   pixels (me.js sets its size and its left margin) */
+.me-pic { padding: calc(var(--t) * 5); line-height: 0; }
+.me-pic-cv {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* the head: the portrait in a well, beside it his name and the lede (the
+   bar above names the page, "About me") */
+.me-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "pic title" "pic lede";
+  column-gap: calc(var(--t) * 10);
+  align-items: start;
+  margin-top: calc(var(--t) * 12);
+}
+.me-portrait { grid-area: pic; padding: calc(var(--t) * 5); line-height: 0; }
+.me-shot img { width: calc(var(--t) * 80); height: calc(var(--t) * 80); }
+.me .me-title { grid-area: title; margin-top: calc(var(--t) * 2); max-width: none; }
+.me .me-title:focus-visible { outline: none; box-shadow: none; }
+.me .me-lede { grid-area: lede; margin-top: calc(var(--t) * 7); }
+
+/* the interests: each name beside its line, as on his About page */
+.me-likes { margin-top: calc(var(--t) * 6); }
+.me-like {
+  display: grid;
+  grid-template-columns: calc(var(--t) * 78) minmax(0, 1fr);
+  column-gap: calc(var(--t) * 6);
+  padding: calc(var(--t) * 4) 0;
+}
+.me-like + .me-like { box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
+.me .me-like-name { color: var(--tc-pale); font-weight: normal; }
+.me-like-line { color: var(--text); }
+
+/* ------------------------------------------------------------------ phones
+   The whole screen (page.css); the portrait smaller beside the name, the
+   lede under both, each interest's line under its name. */
+@media (max-width: 759px) {
+  .me-head {
+    grid-template-rows: auto auto;
+    grid-template-areas: "pic title" "lede lede";
+    column-gap: calc(var(--t) * 7);
+    align-items: center;
+    margin-top: calc(var(--t) * 9);
+  }
+  .me-portrait { padding: calc(var(--t) * 4); }
+  .me-shot img { width: calc(var(--t) * 48); height: calc(var(--t) * 48); }
+  .me .me-title { margin-top: 0; }
+  .me-like { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ------------------------------------------------------------------ the record
+   His page in the no-script record (tools/v6-noscript.mjs), after the five
+   topics: the same words, paper on ink. */
+.record-me { margin-top: calc(var(--t) * 16); }
+.record-me h2 { font-size: var(--head); line-height: var(--lh-head); color: #fdb5b2; }
+.record-me h3 { margin-top: calc(var(--t) * 10); color: var(--sub); }
+.record-me p { margin-top: calc(var(--t) * 2); color: var(--text); }
+.record-me h2 + p { margin-top: calc(var(--t) * 4); }
+.record-likes { margin-top: calc(var(--t) * 2); }
+.record-likes li {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  column-gap: calc(var(--t) * 4);
+  padding: calc(var(--t) * 2) 0;
+}
+.record-likes b { font-weight: normal; color: #fdb5b2; }
+@media (max-width: 759px) { .record-likes li { grid-template-columns: minmax(0, 1fr); } }
+.record-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: calc(var(--t) * 8);
+  row-gap: calc(var(--t) * 2);
+  margin: calc(var(--t) * 10) 0 0;
+}
+.record-facts dt { color: var(--sub); }
+.record-facts dd { margin: 0; color: var(--text); }
+
+/* ------------------------------------------------------------------ print
+   The dialog never prints. With his page open the record prints his section
+   alone (under the name); otherwise his section prints after the topics. */
+@media print {
+  #me-page { display: none !important; }
+  body:has(#me-page[open]) .record > :not(.record-me) { display: none !important; }
+  body:has(#me-page[open]) .record-me { margin-top: 0; }
+  .record-me { margin-top: 18pt; }
+  .record-me h2 { font-size: 16pt; line-height: 1.2; color: #000; break-after: avoid; }
+  .record-me h3 { margin-top: 12pt; font-size: 11pt; color: #444; break-after: avoid; }
+  .record-me p, .record-facts dd, .record-likes li { color: #000; }
+  .record-me p { margin-top: 4pt; }
+  .record-likes b { color: #000; }
+  .record-facts { margin-top: 12pt; column-gap: 12pt; row-gap: 3pt; }
+  .record-facts dt { color: #444; }
+}

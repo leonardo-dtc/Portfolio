@@ -1,0 +1,118 @@
+/* v6 · the pixel edition · chest.css: the overlay of archive 3, the chest
+   (.layer--chest). Owner: chest.
+
+   The tab bar (the shell's keycaps; a chosen topic lights in its own accent,
+   with a pip of that accent on every topic key, the colour of the gems in
+   the wells), the slot buttons over the canvas wells (transparent: the canvas
+   draws the spark border and the breathing brackets, 02 T14), and the item
+   box (the BUILD frame, opening from its middle in four steps of 33 ms like
+   the shell's windows, 02 T16). Positions are art px (--x --y --w times
+   --px); every edge, padding and gap inside is a whole number of --t. */
+
+/* ------------------------------------------------------------------ slots */
+.layer--chest > .ch-grid { position: absolute; inset: 0; pointer-events: none; }
+.layer--chest .ch-slot { pointer-events: auto; }
+/* the canvas draws the focus (spark inner border and brackets), so the
+   button's own ring would double it */
+.layer--chest .ch-slot:focus-visible { outline: none; box-shadow: none; }
+
+/* -------------------------------------------------------------- the tab bar */
+.layer--chest > .ch-bar {
+  position: absolute;
+  left: calc(var(--x) * var(--px) * 1px);
+  top: calc(var(--y) * var(--px) * 1px);
+  width: calc(var(--w) * var(--px) * 1px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: calc(var(--t) * 9);
+  row-gap: calc(var(--t) * 3);
+  pointer-events: none;
+}
+.layer--chest .ch-bar > * { pointer-events: auto; }
+.layer--chest .ch-filters,
+.layer--chest .ch-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: calc(var(--t) * 9);
+  row-gap: calc(var(--t) * 3);
+}
+.layer--chest .ch-sort { margin-left: auto; flex-wrap: nowrap; }
+/* "Sort" stands over the sky: paper with a one-pixel outline, like the HUD name */
+.layer--chest .ch-sort-l {
+  padding: calc(var(--t) * 3) 0;
+  line-height: var(--lh);
+  color: var(--text);
+  white-space: nowrap;
+  text-shadow: var(--t) 0 var(--outline), calc(var(--t) * -1) 0 var(--outline), 0 var(--t) var(--outline), 0 calc(var(--t) * -1) var(--outline);
+}
+/* a topic key: a pip of its accent before the name */
+.layer--chest .ch-pip {
+  display: inline-block;
+  vertical-align: top;
+  width: calc(var(--t) * 3);
+  height: calc(var(--t) * 3);
+  margin: calc(var(--t) * 4) calc(var(--t) * 3) 0 0;
+  background: var(--c2);
+  box-shadow: 0 0 0 var(--t) var(--deep);
+}
+/* chosen: the key is pressed and lit in its topic's accent (deep text on the
+   light step, 5.5:1 or better, as the card's topic chip) */
+.layer--chest .ch-f[data-topic][aria-pressed="true"] { --kf: var(--c2); --kr: var(--c3); --kd: var(--c1); color: var(--deep); }
+.layer--chest .ch-f[data-topic][aria-pressed="true"]:hover { --kf: var(--c3); }
+.layer--chest .ch-f[data-topic][aria-pressed="true"] .ch-pip { background: var(--c0); box-shadow: none; }
+
+/* ------------------------------------------------------------- the item box */
+.layer--chest > .ch-box {
+  position: absolute;
+  left: calc(var(--x) * var(--px) * 1px);
+  top: calc(var(--y) * var(--px) * 1px);
+  width: calc(var(--w) * var(--px) * 1px);
+  max-height: calc(var(--mh) * var(--px) * 1px);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  color: var(--text);
+  pointer-events: auto;
+}
+.layer--chest > .ch-box.no-room { display: none; }
+.layer--chest .ch-box-f { position: absolute; inset: 0; z-index: -1; }
+.layer--chest .ch-box-in {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--t) * 5) calc(var(--t) * 6) calc(var(--t) * 6);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+.layer--chest .ch-box-head { display: flex; align-items: flex-start; gap: calc(var(--t) * 4); }
+.layer--chest .ch-box-icon { width: calc(var(--t) * 18); height: calc(var(--t) * 18); }
+/* the name: paper for the chest itself, the topic's pale accent for an item or a topic */
+.layer--chest .ch-box-title { flex: 1; min-width: 0; padding-top: calc(var(--t) * 3); color: var(--text); }
+.layer--chest .ch-box.is-item .ch-box-title,
+.layer--chest .ch-box.is-topic .ch-box-title { color: var(--tc-pale); }
+.layer--chest .ch-box-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--t) * 2) calc(var(--t) * 4);
+  margin-top: calc(var(--t) * 3);
+  color: var(--sub);
+}
+.layer--chest .ch-box-meta .chip { margin-top: 0; }
+.layer--chest .ch-box-note { margin-top: calc(var(--t) * 4); color: var(--text); }
+.layer--chest .ch-box:not(.is-item) .ch-box-note { color: var(--sub); }
+/* too long for the room: whole lines and an ellipsis, or nothing (archive-chest.js, fitNote) */
+.layer--chest .ch-box-note.is-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+.layer--chest .ch-box-note.is-out { display: none; }
+/* the window opens from its middle, contents on the last step (02 T16) */
+.motion-on .layer--chest .ch-box.pop .ch-box-f { animation: open-frame 0.133s steps(1, end) both; }
+.motion-on .layer--chest .ch-box.pop .ch-box-in { animation: open-content 0.133s steps(1, end) both; }
+
+/* ------------------------------------------------------------------ phones */
+@media (max-width: 759px) {
+  /* no lane for the marker beside the keys; the ring and the key carry it */
+  .layer--chest .ch-bar .opt::before { display: none; }
+  .layer--chest > .ch-bar, .layer--chest .ch-filters, .layer--chest .ch-sort { column-gap: calc(var(--t) * 3); }
+}

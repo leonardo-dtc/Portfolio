@@ -1,0 +1,8 @@
+/* v6 · lab.css · round three: the Research room, the lab (room-lab.js, the
+   layer .layer--lab). The monitor with the analysis and the knee on its
+   stand are hotspots (V6.ui.hotspot) whose plates carry the two entries'
+   titles. Like the things on the pond and in the hut, they draw their own
+   focus on the canvas (hot.js: the spark ring and four corner brackets
+   breathing a pixel), so the shell's HTML ring, its fallback, would only
+   double it here. */
+.layer--lab .hot:focus-visible { outline: none; box-shadow: none; }

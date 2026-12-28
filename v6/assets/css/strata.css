@@ -1,0 +1,84 @@
+/* v6 · strata.css: the overlay of the strata (.layer--strata).
+
+   The layer names are chips at the left of each layer: a solid notched chip
+   in the topic's light tone with the darkest plum text (5.2 to 7.3:1), the
+   shell's chip construction. When a topic is chosen its chip keeps its colour
+   inside a spark frame (the selected state, BUILD.md) and the others go quiet:
+   panel plum with the topic's pale tone (6.6 to 7.9:1). Every edge is a whole
+   number of --t. The entry hotspots are the shell's; their plates gain the
+   entry's icon and a second line for the date (02 notes, T7; the panel rows'
+   icon at 18T). Keyboard focus on an entry is drawn on the canvas (the ring
+   and the four breathing brackets, 02 notes, T2), so the HTML ring stays off
+   there; chips keep the shell's focus ring. */
+
+/* each layer is a group (its chip names it); it has no box of its own */
+.layer--strata .st-band { position: static; }
+
+/* ------------------------------------------------------------------ chips */
+.layer--strata .st-chip {
+  --c: var(--st-light, var(--tc));
+  --e: var(--c);
+  position: absolute;
+  z-index: 2;
+  height: calc(var(--t) * 12);
+  padding: 0 calc(var(--t) * 3);
+  line-height: calc(var(--t) * 12);
+  white-space: nowrap;
+  color: var(--deep);
+  background:
+    linear-gradient(var(--e) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--e) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--e) 0 0) 0 var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--e) 0 0) 100% var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--c) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 2) no-repeat;
+  cursor: var(--cur-hand, pointer);
+  touch-action: manipulation;
+}
+.layer--strata .st-chip:hover { --c: var(--st-pale); }
+/* chosen: its colour inside a spark frame */
+.layer--strata .st-chip[aria-pressed="true"] { --e: var(--cream); }
+/* another layer is chosen: quiet plum, the name in the topic's pale tone */
+.layer--strata .is-dim .st-chip { --c: var(--panel); color: var(--st-pale); }
+.layer--strata .is-dim .st-chip:hover { --c: var(--hi-edge); }
+.layer--strata .st-chip:focus-visible { outline-offset: var(--t); }
+/* held down: the pale face */
+.layer--strata .st-chip:active { --c: var(--st-pale); }
+.layer--strata .is-dim .st-chip:active { --c: var(--hi-edge); }
+
+/* ---------------------------------------------------------------- entries */
+.layer--strata .st-hot { touch-action: manipulation; }
+.layer--strata.st-pan .st-hot { touch-action: pan-y; }
+/* a stage too short for every layer pans both ways: every gesture is ours */
+.layer--strata.st-vpan .st-hot, .layer--strata.st-vpan .st-drag { touch-action: none; }
+.layer--strata .st-hot:focus-visible { outline: none; box-shadow: none; }
+
+/* the plate: the entry's icon, its title, its date */
+.layer--strata .hot.on .plate {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--t) * 4);
+  width: max-content;
+  max-width: min(calc(var(--t) * 190), calc(100vw - var(--t) * 16));
+  white-space: normal;
+}
+.layer--strata .st-pi {
+  width: calc(var(--t) * 18);
+  height: calc(var(--t) * 18);
+  flex: none;
+}
+.layer--strata .st-pt { display: flex; flex-direction: column; min-width: 0; }
+.layer--strata .st-pw { color: var(--sub); }
+.motion-on .layer--strata .hot.on .st-pi,
+.motion-on .layer--strata .hot.on .st-pw { animation: pop-tail 0.1s steps(1, end) both; }
+/* while he digs, the plate steps aside so the gem's pop can be seen */
+.layer--strata.is-digging .hot.on .plate { display: none; }
+
+/* ------------------------------------------------------------------ drag
+   Phones: a surface under the entries that takes horizontal drags (the ground
+   pans); vertical gestures stay the browser's. Never the wheel. */
+.layer--strata .st-drag {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: var(--cur-arrow, default);
+}

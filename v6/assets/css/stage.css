@@ -1,0 +1,210 @@
+/* v6 · stage.css: the Music room, the concert stage (room-stage.js, the layer
+   .layer--stage), and the programme card on it (round four).
+
+   The stage itself is all canvas: the spot, Leonardo playing, the curtains,
+   the footlights and the seats are drawn by the scene, and the topic panel
+   beside it (or under it on a phone) is the shell's own (#panel, v6.css),
+   opened by the scene once he is playing. So the layer never takes the
+   pointer: a click on the stage reaches the canvas (it finishes the way in,
+   and the egg counts clicks on him), and the cursor stays the shell's pixel
+   arrow. Its one part is the card (.stage-ui, which takes the pointer, and
+   whose keys main.js keeps from the scene).
+
+   THE PROGRAMME CARD: the two pieces as buttons, the one playing marked, the
+   credit of the recording under them. A window of the shell's own frame
+   (.frame), at the body size throughout (nothing smaller, nothing under 12
+   CSS px), in whole font pixels (--t) and so on the stage's grid. Where it
+   stands and how wide it is, room-stage.js works out (the free part of the
+   stage, clear of him, the stand, the spot's pool, the panel and the
+   variations); it picks the first of five forms that fits:
+     full    each piece its title over its recording; the credit under the list
+     titled  the titles alone (the credit says the recording)
+     short   the composers' names side by side (the titles are in the button's
+             name, for a screen reader), the credit under them
+     tight   one row: "Program" opens and closes the credit, then the composers
+             (a phone, or any window too small for the rest). Closed on arrival.
+     fold    tight with the composers folded too: "Program" alone, which opens
+             both (a phone's window so short that the row would touch his hair).
+   While it measures, .stage-ui--measure lays every credit out at once, so the
+   window is sized for its tallest one and never moves as the piece changes.
+
+   Colours: --m0 to --m3 are the music accent (V6.PAL.topic.music, set by
+   room-stage.js; the same values stand here for the first paint). Contrast
+   measured on the window #493441: heading and links #dabae4 6.5:1, titles
+   #f3e1e3 9.0:1, recordings and the credit #d6b8c0 6.2:1; the chosen piece's
+   bar is #3e2457: its title #ffe3dc 10.8:1, its recording #dabae4 7.6:1, and
+   the violet strip on its left edge #a678c7 3.9:1 (a mark, not text). */
+.layer--stage { pointer-events: none; }
+
+.stage-ui {
+  --m0: #3e2457; --m1: #70459a; --m2: #a678c7; --m3: #dabae4;
+  position: absolute;
+  z-index: 1;
+  pointer-events: auto;
+  color: var(--text);
+  line-height: var(--lh);
+}
+.stage-card { position: relative; isolation: isolate; }
+.stage-card-f { position: absolute; inset: 0; z-index: -1; }
+.stage-card-in {
+  padding: calc(var(--t) * 5) calc(var(--t) * 6) calc(var(--t) * 6);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+
+/* ------------------------------------------------------------ the heading */
+.stage-h { font-size: var(--body); line-height: var(--lh); color: var(--m3); }
+.stage-h .stage-hb { display: none; }
+/* the pieces: rows, like the panel's, the marker's lane on their left */
+.stage-pieces { margin-top: calc(var(--t) * 3); }
+.stage-li + .stage-li { margin-top: var(--t); }
+.stage-piece {
+  --mk-top: calc(var(--t) * 4);
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: calc(var(--t) * 3) calc(var(--t) * 4) calc(var(--t) * 3) calc(var(--t) * 9);
+  line-height: var(--lh);
+  text-align: left;
+  color: var(--text);
+  touch-action: manipulation;
+}
+.stage-piece::before { left: calc(var(--t) * 3); }
+.stage-pr { display: block; color: var(--sub); }
+.stage-ps { display: none; }
+.stage-piece:hover .stage-pt, .stage-piece:focus-visible .stage-pt,
+.stage-piece:hover .stage-ps, .stage-piece:focus-visible .stage-ps { color: var(--cream); }
+.stage-piece:focus-visible { outline-offset: calc(var(--t) * -1); box-shadow: none; }
+/* the piece that is on: a notched bar in the music accent, a lit strip along
+   its left edge, the title in the spark (the one selection colour, BUILD.md) */
+.stage-piece[aria-pressed="true"] {
+  background:
+    linear-gradient(var(--m2) 0 0) var(--t) var(--t) / calc(var(--t) * 2) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(var(--m0) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) 100% no-repeat,
+    linear-gradient(var(--m0) 0 0) 0 var(--t) / 100% calc(100% - var(--t) * 2) no-repeat;
+}
+.stage-piece[aria-pressed="true"] .stage-pt, .stage-piece[aria-pressed="true"] .stage-ps { color: var(--cream); }
+.stage-piece[aria-pressed="true"] .stage-pr { color: var(--m3); }
+
+/* ------------------------------------------------------------ the credit */
+.stage-credit { margin-top: calc(var(--t) * 5); color: var(--sub); }
+.stage-cr { display: none; }
+.stage-cr.is-on { display: block; }
+.stage-cr-t { display: none; color: var(--text); }
+.stage-cr-c { margin-top: calc(var(--t) * 3); }
+.stage-a {
+  color: var(--m3);
+  text-decoration: underline;
+  text-decoration-thickness: var(--t);
+  text-underline-offset: calc(var(--t) * 2);
+  overflow-wrap: anywhere;
+}
+.stage-a:hover { color: var(--cream); }
+.stage-a:focus-visible { box-shadow: none; outline-offset: 0; }
+/* the arrow that says a link opens in a new tab (page.css, the same) */
+.stage-a--out::after {
+  content: "";
+  display: inline-block;
+  width: calc(var(--t) * 5);
+  height: calc(var(--t) * 5);
+  margin-left: calc(var(--t) * 3);
+  vertical-align: calc(var(--t) * 1);
+  background: currentColor;
+  clip-path: polygon(calc(var(--t) * 2) 0, 100% 0, 100% calc(var(--t) * 3), calc(var(--t) * 4) calc(var(--t) * 3),
+    calc(var(--t) * 4) calc(var(--t) * 2), calc(var(--t) * 3) calc(var(--t) * 2), calc(var(--t) * 3) calc(var(--t) * 3),
+    calc(var(--t) * 2) calc(var(--t) * 3), calc(var(--t) * 2) calc(var(--t) * 4), var(--t) calc(var(--t) * 4),
+    var(--t) 100%, 0 100%, 0 calc(var(--t) * 3), var(--t) calc(var(--t) * 3), var(--t) calc(var(--t) * 2),
+    calc(var(--t) * 2) calc(var(--t) * 2), calc(var(--t) * 2) var(--t), calc(var(--t) * 3) var(--t), calc(var(--t) * 3) 0);
+}
+
+/* measuring: every credit at once, each in the same cell, so the cell is as
+   tall as the tallest (the layer is laid out, nothing is seen) */
+.stage-ui--measure .stage-credit { display: grid; }
+.stage-ui--measure .stage-cr { display: block; grid-area: 1 / 1; }
+
+/* ---------------------------------------------------------- the smaller forms */
+.stage-ui--titled .stage-pr { display: none; }
+.stage-ui--short .stage-pieces, .stage-ui--tight .stage-pieces { display: flex; gap: calc(var(--t) * 2); }
+.stage-ui--short .stage-li + .stage-li, .stage-ui--tight .stage-li + .stage-li { margin-top: 0; }
+/* the composers' names instead of the titles; the titles and the recordings
+   stay in the button's name (clipped, not hidden) */
+.stage-ui--short .stage-pt, .stage-ui--tight .stage-pt,
+.stage-ui--short .stage-pr, .stage-ui--tight .stage-pr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.stage-ui--short .stage-ps, .stage-ui--tight .stage-ps { display: block; white-space: nowrap; }
+.stage-ui--short .stage-piece, .stage-ui--tight .stage-piece {
+  width: auto;
+  padding: calc(var(--t) * 2) calc(var(--t) * 4) calc(var(--t) * 2) calc(var(--t) * 9);
+}
+.stage-ui--short .stage-cr-t { display: block; }
+
+.stage-ui--tight .stage-card { max-width: var(--maxw, none); }
+.stage-ui--tight .stage-card-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 calc(var(--t) * 2); padding: calc(var(--t) * 2) calc(var(--t) * 2); }
+.stage-ui--tight .stage-h { flex: none; }
+.stage-ui--tight .stage-h .stage-ht { display: none; }
+.stage-ui--tight .stage-h .stage-hb {
+  position: relative;
+  display: inline-block;
+  padding: calc(var(--t) * 2) calc(var(--t) * 12) calc(var(--t) * 2) calc(var(--t) * 4);
+  line-height: var(--lh);
+  color: var(--m3);
+  touch-action: manipulation;
+}
+.stage-ui--tight .stage-hb::after {
+  /* a 5 x 3 caret: down while the credit is folded (it opens down), up while it is open */
+  content: "";
+  position: absolute;
+  right: calc(var(--t) * 4);
+  top: calc(var(--t) * 7);
+  width: calc(var(--t) * 5);
+  height: calc(var(--t) * 3);
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% var(--t), calc(var(--t) * 4) var(--t), calc(var(--t) * 4) calc(var(--t) * 2),
+    calc(var(--t) * 3) calc(var(--t) * 2), calc(var(--t) * 3) 100%, calc(var(--t) * 2) 100%, calc(var(--t) * 2) calc(var(--t) * 2),
+    var(--t) calc(var(--t) * 2), var(--t) var(--t), 0 var(--t));
+}
+.stage-ui--tight .stage-hb[aria-expanded="true"]::after { transform: scaleY(-1); }
+.stage-ui--tight .stage-hb:hover, .stage-ui--tight .stage-hb:focus-visible { color: var(--cream); }
+.stage-ui--tight .stage-hb:focus-visible { outline-offset: 0; box-shadow: none; }
+.stage-ui--tight .stage-pieces { margin-top: 0; }
+.stage-ui--fold:not(.is-open) .stage-pieces { display: none; }
+.stage-ui--tight .stage-credit { flex: 1 0 100%; display: none; margin-top: calc(var(--t) * 2); padding: 0 calc(var(--t) * 4) calc(var(--t) * 3); }
+.stage-ui--tight.is-open .stage-credit {
+  display: block;
+  max-height: var(--room, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+.stage-ui--tight .stage-cr-t { display: block; }
+/* more below: the last row of the box is a band in the window's own colour, with a
+   caret over it, stuck to the bottom of what is in view (a credit taller than the
+   space between the row and the sheet scrolls; on a phone nothing else says so) */
+/* past the box's own 3T of padding, or a strip of the letters below shows under the band */
+.stage-ui--tight.is-more .stage-credit::after {
+  content: "";
+  position: sticky;
+  display: block;
+  bottom: calc(var(--t) * -3);
+  height: calc(var(--t) * 5);
+  margin: 0 calc(var(--t) * -4);
+  background:
+    linear-gradient(var(--m3) 0 0) calc(100% - var(--t) * 7) var(--t) / calc(var(--t) * 5) var(--t) no-repeat,
+    linear-gradient(var(--m3) 0 0) calc(100% - var(--t) * 8) calc(var(--t) * 2) / calc(var(--t) * 3) var(--t) no-repeat,
+    linear-gradient(var(--m3) 0 0) calc(100% - var(--t) * 9) calc(var(--t) * 3) / var(--t) var(--t) no-repeat,
+    var(--panel);
+}
+
+/* windows open from their middle in four steps, contents on the last (the
+   panel's own, v6.css, 02 notes T16) */
+.motion-on .stage-ui.pop .stage-card-f { animation: open-frame 0.133s steps(1, end) both; }
+.motion-on .stage-ui.pop .stage-card-in { animation: open-content 0.133s steps(1, end) both; }
+
+@media (forced-colors: active) {
+  .stage-piece[aria-pressed="true"] { outline: 1px solid CanvasText; }
+  .stage-a:focus-visible, .stage-piece:focus-visible { outline: 2px solid Highlight; }
+}

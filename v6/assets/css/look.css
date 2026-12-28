@@ -1,0 +1,251 @@
+/* v6 · look.css: the look editor (look builder). See look.js.
+   A window in the shell's frame (BUILD.md "Shared look": fill #493441, an
+   outline with the corner pixel removed, a lit top and left, a shadow
+   bottom and right), keycaps for the outfits and the row arrows, the
+   shell's buttons for actions, the spark for focus. Every edge, padding and
+   gap is a whole number of --t (one font pixel). On a wide screen it sits
+   at the left, over the variation bar it opens from, so the scene stays in
+   view and changes with every choice; under 760 px it is a full-screen
+   sheet. Text: paper #f3e1e3 (9.1:1 on the panel, 12.9:1 on the value
+   field), secondary #d6b8c0 (6.2:1); never smaller than body. */
+
+.look {
+  position: fixed;
+  inset: var(--gut) auto var(--gut) var(--gut);
+  margin: auto 0;
+  width: min(calc(var(--t) * 300), calc(100vw - var(--gut) * 2));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100vh - var(--gut) * 2);
+  max-height: calc(100dvh - var(--gut) * 2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+}
+.look:not([open]) { display: none; }
+/* the scene behind stays in view: a sparse checker of the darkest plum (one
+   pixel in four), no alpha */
+.look::backdrop {
+  background-color: transparent;
+  background-image: conic-gradient(#170f15 25%, transparent 0);
+  background-size: calc(var(--t) * 2) calc(var(--t) * 2);
+}
+.look-in {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  padding: calc(var(--t) * 6) calc(var(--t) * 7) calc(var(--t) * 6) calc(var(--t) * 8);
+}
+/* opens from its middle in four steps of about 33 ms (the shell's windows) */
+.motion-on .look.pop .look-in { animation: look-open 0.133s steps(1, end) both; }
+@keyframes look-open {
+  0% { clip-path: inset(37.5% 0); }
+  25% { clip-path: inset(25% 0); }
+  50% { clip-path: inset(12.5% 0); }
+  75%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+/* ------------------------------------------------------------------ head */
+.look-head { flex: none; }
+.look-title { font-size: var(--head); line-height: var(--lh-head); color: var(--text); }
+.look-line { margin-top: var(--t); color: var(--sub); }
+
+/* ------------------------------------------------------------------ body */
+.look-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: calc(var(--t) * 8);
+  margin-top: calc(var(--t) * 5);
+}
+.look-stage {
+  flex: none;
+  width: calc(var(--t) * 104);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--t) * 4);
+}
+/* the preview, in a recessed window */
+.look-view {
+  display: block;
+  padding: var(--t);
+  background: var(--ink);
+  box-shadow: inset var(--t) var(--t) 0 var(--deep), inset calc(var(--t) * -1) calc(var(--t) * -1) 0 var(--hi-edge);
+  cursor: var(--cur-arrow, default);
+}
+.look-cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.look-view:focus-visible { outline: var(--t) solid var(--cream); outline-offset: var(--t); box-shadow: 0 0 0 calc(var(--t) * 3) var(--outline); }
+.look-turn, .look-acts { display: flex; flex-wrap: wrap; gap: calc(var(--t) * 3); }
+.look-turnkey { min-width: calc(var(--t) * 16); text-align: center; }
+.look-sub { color: var(--sub); margin-top: var(--t); }
+.look-outfits { display: flex; flex-wrap: wrap; gap: calc(var(--t) * 3) calc(var(--t) * 4); }
+.look-outfits .opt { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+
+/* ------------------------------------------------------------------ rows */
+.look-rows {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 calc(var(--t) * 2) calc(var(--t) * 2) calc(var(--t) * 7);
+  margin-left: calc(var(--t) * -7);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+.look-hint { color: var(--sub); }
+@media (hover: none) and (pointer: coarse) { .look-hint { display: none; } } /* keys only: nothing to press on a phone */
+.look-group { margin-top: calc(var(--t) * 3); }
+.look-gtitle {
+  color: var(--sub);
+  padding-bottom: var(--t);
+  margin-bottom: calc(var(--t) * 2);
+  box-shadow: 0 var(--t) 0 var(--lo-edge), 0 calc(var(--t) * 2) 0 var(--hi-edge);
+}
+.look-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--t) * 2);
+  min-height: calc(var(--t) * 14);
+}
+.look-row + .look-row { margin-top: var(--t); }
+.look-label { flex: none; width: var(--look-lab, calc(var(--t) * 60)); color: var(--text); white-space: nowrap; }
+.look-row:hover .look-label { color: var(--cream); }
+/* the selection marker beside the focused row (the shell's ▶, 4 x 7) */
+.look-row.is-focus::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--t) * -6);
+  top: calc(50% - var(--t) * 4);
+  width: calc(var(--t) * 4);
+  height: calc(var(--t) * 7);
+  background: var(--cream);
+  clip-path: polygon(0 0, var(--t) 0, var(--t) var(--t), calc(var(--t) * 2) var(--t), calc(var(--t) * 2) calc(var(--t) * 2),
+    calc(var(--t) * 3) calc(var(--t) * 2), calc(var(--t) * 3) calc(var(--t) * 3), calc(var(--t) * 4) calc(var(--t) * 3),
+    calc(var(--t) * 4) calc(var(--t) * 4), calc(var(--t) * 3) calc(var(--t) * 4), calc(var(--t) * 3) calc(var(--t) * 5),
+    calc(var(--t) * 2) calc(var(--t) * 5), calc(var(--t) * 2) calc(var(--t) * 6), var(--t) calc(var(--t) * 6), var(--t) calc(var(--t) * 7),
+    0 calc(var(--t) * 7));
+}
+.look-row.is-focus .look-label { color: var(--cream); }
+
+/* the row arrows: small keycaps with a pixel triangle (3 x 5) on the face */
+.look-key {
+  flex: none;
+  width: calc(var(--t) * 11);
+  height: calc(var(--t) * 14);
+  padding: 0;
+}
+.look-key::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--t) * 4);
+  top: calc(var(--t) * 6 - var(--d));
+  width: calc(var(--t) * 3);
+  height: calc(var(--t) * 5);
+  background: var(--text);
+}
+.look-key--prev::after {
+  clip-path: polygon(calc(var(--t) * 2) 0, 100% 0, 100% 100%, calc(var(--t) * 2) 100%, calc(var(--t) * 2) calc(var(--t) * 4),
+    var(--t) calc(var(--t) * 4), var(--t) calc(var(--t) * 3), 0 calc(var(--t) * 3), 0 calc(var(--t) * 2), var(--t) calc(var(--t) * 2),
+    var(--t) var(--t), calc(var(--t) * 2) var(--t));
+}
+.look-key--next::after {
+  clip-path: polygon(0 0, var(--t) 0, var(--t) var(--t), calc(var(--t) * 2) var(--t), calc(var(--t) * 2) calc(var(--t) * 2),
+    100% calc(var(--t) * 2), 100% calc(var(--t) * 3), calc(var(--t) * 2) calc(var(--t) * 3), calc(var(--t) * 2) calc(var(--t) * 4),
+    var(--t) calc(var(--t) * 4), var(--t) 100%, 0 100%);
+}
+.look-key:hover::after { background: var(--cream); }
+
+/* the value: a recessed field showing the chosen radio's label */
+.look-val {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: calc(var(--t) * 80); /* the longest choice, "Varsity jacket", whole */
+  min-height: calc(var(--t) * 14);
+  padding: 0 calc(var(--t) * 4);
+  background: var(--ink);
+  box-shadow: inset var(--t) var(--t) 0 var(--deep), inset calc(var(--t) * -1) calc(var(--t) * -1) 0 var(--hi-edge);
+}
+.look-radio {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1px; height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.look-opt { display: none; align-items: center; gap: calc(var(--t) * 3); white-space: nowrap; line-height: var(--lh); color: var(--text); }
+.look-radio:checked + .look-opt { display: flex; }
+.look-row.is-focus .look-val { outline: var(--t) solid var(--cream); outline-offset: var(--t); }
+.look-sw {
+  flex: none;
+  width: calc(var(--t) * 7);
+  height: calc(var(--t) * 7);
+  background: var(--sw);
+  box-shadow: inset 0 0 0 var(--t) var(--deep);
+}
+
+/* ------------------------------------------------------------------ foot */
+.look-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--t) * 4);
+  margin-top: calc(var(--t) * 6);
+}
+.look-status { flex: 1; min-width: 0; color: var(--text); }
+.look-done { margin-left: auto; }
+.look-copy { position: absolute; left: -9999px; top: 0; }
+
+/* ------------------------------------------------------------------ phone
+   A full-screen sheet: the preview and its controls side by side on top,
+   the rows below scrolling, the buttons at the foot. */
+@media (max-width: 759px) {
+  .look {
+    inset: 0;
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+  }
+  .look-in {
+    height: 100%;
+    max-height: none;
+    padding: calc(var(--t) * 5) calc(var(--t) * 5) calc(var(--t) * 5) calc(var(--t) * 6);
+  }
+  .look-body { flex-direction: column; gap: calc(var(--t) * 4); margin-top: calc(var(--t) * 3); overflow-y: auto; overscroll-behavior: contain; }
+  .look-stage {
+    width: auto;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "view turn" "view acts" "view sub" "view outfits";
+    align-items: start;
+    justify-items: start;
+    gap: calc(var(--t) * 2) calc(var(--t) * 5);
+  }
+  .look-view { grid-area: view; }
+  .look-turn { grid-area: turn; }
+  .look-acts { grid-area: acts; }
+  .look-sub { grid-area: sub; margin-top: 0; }
+  .look-outfits { grid-area: outfits; gap: calc(var(--t) * 2) calc(var(--t) * 3); }
+  .look-acts { gap: calc(var(--t) * 2); }
+  .look-acts .btn, .look-turn .btn { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+  .look-rows { overflow: visible; flex: none; }
+  .look-val { flex: 1 1 auto; width: auto; min-width: calc(var(--t) * 60); }
+  .look-foot { gap: calc(var(--t) * 3); margin-top: calc(var(--t) * 4); }
+  .look-foot .btn { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+  .look-status { order: 5; flex-basis: 100%; }
+}
+
+/* a 320 px phone: the longest choices take two lines in their box */
+@media (max-width: 349px) { .look-opt { white-space: normal; } }
+
+@media print { .look { display: none !important; } }

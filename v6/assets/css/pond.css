@@ -1,0 +1,30 @@
+/* v6 · pond.css: the pond scene's overlay (.layer--pond).
+   The intro under the name, as HTML in Crease (body size, 12T line), placed
+   in art pixels by world-pond.js (--x, --y, --w; one art pixel is --px CSS
+   px, always whole device pixels). Its colours come from the sky's own text
+   and sub colours (V6.skyPal), set by the scene. No centring transforms, so
+   the text stays on whole device pixels. */
+.layer--pond .pond-intro {
+  position: absolute;
+  left: calc(var(--x) * var(--px) * 1px);
+  top: calc(var(--y) * var(--px) * 1px);
+  width: calc(var(--w) * var(--px) * 1px);
+  margin: 0;
+  font-size: calc(var(--T) * 10px);
+  line-height: calc(var(--T) * 12px);
+  color: var(--pond-text, #f3e1e3);
+  pointer-events: auto;
+  cursor: text;
+}
+.layer--pond .pond-intro p { margin: 0; }
+.layer--pond .pond-intro p + p {
+  margin-top: calc(var(--T) * 4px);
+  color: var(--pond-sub, #d6b8c0);
+}
+.layer--pond .pond-intro[hidden] { display: none; }
+
+/* The things on the shore draw their own focus on the canvas (hot.js: the
+   spark ring and four corner brackets breathing a pixel, 02 T2), so the
+   shell's HTML ring, its fallback, would only double it here. The warming
+   hut's button (.hot--hut, plate "Games") is one of them. */
+.layer--pond .hot:focus-visible { outline: none; box-shadow: none; }

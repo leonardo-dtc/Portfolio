@@ -1,0 +1,8 @@
+/* v6 · arcade.css: the games to choose from, inside the warming hut
+   (arcade.js, the layer .layer--arcade; the hut on the pond is in pond.css).
+   The cartridges are hotspots (V6.ui.hotspot) whose plates carry the games'
+   titles. Like the things on the pond, they draw their own focus on the
+   canvas (hot.js: the spark ring and four corner brackets breathing a pixel),
+   so the shell's HTML ring, its fallback, would only double it here. Each
+   one's description (what you do, the best score) is a .sr-only span. */
+.layer--arcade .hot:focus-visible { outline: none; box-shadow: none; }
