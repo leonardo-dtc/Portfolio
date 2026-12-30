@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attic</title>
+<meta name="claude:search" content="An attic wall of twelve old CRT monitors, each still running the game someone left on it, with a working terminal in the middle. Everything runs from that terminal: type a name and you fly in and play. Tetris, Dino, Minesweeper, Snake, 2048, Breakout, Invaders, Asteroids, Pong, a first-person maze, Frogger or Pac-Man. All twelve are fan rebuilds written from scratch, with sounds made the way the old boards made them.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" href="img/icon.svg">
+<link rel="preload" href="fonts/jetbrains.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="attic.css">
+</head>
+<body data-at="intro">
+<h1 class="sr">Attic, twelve old games and a terminal</h1>
+<div id="view"><canvas id="gl" aria-hidden="true"></canvas><canvas id="flat" width="320" height="240" aria-hidden="true" hidden></canvas><div id="pics" aria-hidden="true" hidden></div></div>
+
+<div id="log" class="sr" role="log" aria-live="polite" aria-label="What the terminal says"></div>
+<p id="now" class="sr" role="status"></p>
+
+<form id="line" autocomplete="off"><label for="cmd">The terminal. Type a game’s name, or help</label><input id="cmd" type="text" maxlength="32" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"></form>
+<p id="links" class="sr"><a tabindex="-1" data-to="home" href="../">Leave the attic</a> <a tabindex="-1" data-to="books" href="https://sketchfab.com/3d-models/antique-book-set-a7e1164cca004a65ab53ce0e8553586c" target="_blank" rel="noopener">Antique Book Set by FrodoUndead</a> <a tabindex="-1" data-to="floppy" href="https://sketchfab.com/3d-models/floppy-disk-35-4a7138b7a3054d83ab47eedd89d9952e" target="_blank" rel="noopener">Floppy Disk 3.5" by Kyan0s</a> <a tabindex="-1" data-to="cartridge" href="https://sketchfab.com/3d-models/game-cartridge-tzakol-in-exile-49251a57f2c9418faec314a5a5ab7ee9" target="_blank" rel="noopener">Game Cartridge by kutejnikov</a> <a tabindex="-1" data-to="licence" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0, resized and simplified</a></p>
+<noscript><p class="plain">Attic is a room full of old games, so it needs JavaScript to run.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

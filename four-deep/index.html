@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DIVA String Quartet</title>
+<meta name="claude:search" content="A demo site for DIVA, a string quartet, made of four posters pasted over each other. Tear one and the player underneath shows and plays; when all four letters can be read you hear the whole quartet. Then put your own event on the wall, choose Canon in D or Eine kleine Nachtmusik, and copy a link: your guests tear through the quartet to read the invitation. Run across the strings to pluck them.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ef3e23">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Four posters of string instruments pasted over each other, with strips torn away. Drag to tear, or use the player buttons."></canvas>
+<header><h1>DIVA<span>OCAPEX String Quartet</span></h1><div id="pieces" role="group" aria-label="Pieces"></div><button type="button" class="chip" id="snd" aria-pressed="false">Play</button></header>
+<form id="form" hidden autocomplete="off" aria-label="Your invitation"><h2>Your invitation</h2><p>Write it, pick the music above, and send the link. Your guests tear through the quartet to read it.</p>
+<label>What is it?<input name="what" maxlength="44" placeholder="Garden supper"></label><label>When?<input name="when" maxlength="44" placeholder="Saturday 14 June, 7 pm"></label><label>Where?<input name="where" maxlength="44" placeholder="The old orchard"></label>
+<div><button type="button" class="chip dark" id="copy">Copy the invitation link</button><button type="button" class="chip" id="ask">Copy a note asking DIVA to play</button></div><small>A demo: the note is copied, not sent.</small></form>
+<p id="hint">Drag to tear. Find all four letters.</p>
+<div class="dock"><div id="mix" role="group" aria-label="Players"></div><button type="button" class="chip" id="re">Paste it back</button><button type="button" class="chip dark" id="make">Make an invitation</button></div>
+<a id="home" href="../">Designed by Leonardo</a>
+<p id="live" class="sr" role="status"></p>
+<noscript><p style="position:fixed;inset:45% 24px auto;text-align:center">This page needs JavaScript to be torn.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

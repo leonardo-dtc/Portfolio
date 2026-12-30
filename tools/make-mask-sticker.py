@@ -8,7 +8,7 @@ Writes goalie-mask-{q34,q20,front}-640.{png,webp} (three-quarter, twenty
 degrees and head-on). The model faces +X, so head-on is a quarter turn."""
 import math, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
-SRC='assets/model/GMask.obj'; OUT=sys.argv[1] if len(sys.argv)>1 else 'v3/assets/img'
+SRC='v1/assets/model/GMask.obj'; OUT=sys.argv[1] if len(sys.argv)>1 else 'v3/assets/img'
 V=[]; F=[]
 for line in open(SRC):
     if line.startswith('v '): V.append([float(x) for x in line.split()[1:4]])

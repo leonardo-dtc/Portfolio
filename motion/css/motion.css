@@ -1,0 +1,82 @@
+/* In motion: a pale page, big rounded frames, pill buttons, and one orange line behind everything */
+:root{--bg:#edf0f5;--ink:#17181c;--soft:#565b67;--btn:#17181c;--btn-ink:#fff;--alt:#fff;--chip:#fff;--case:#edf0f5;--focus:#1257ff;--dot:50%;--gut:32px}
+h1,h2,h3,.nums dd,.four b{font-weight:560;letter-spacing:-.035em}
+h1{font-size:clamp(40px,5.4vw,84px);line-height:1}h2{font-size:clamp(38px,4.4vw,68px);line-height:1.02}
+#view{background:var(--bg)}
+:is(.btn,header :is(a,.me),.map,.map a,#pause,#ask label span,#sent){border-radius:99px}#about{border-radius:24px}.do button{border-radius:22px}
+header .main{gap:6px}header .me{font-weight:650}
+.btn,header .main a{overflow:hidden;isolation:isolate;transition:color .35s,padding .5s var(--out)}
+:is(.btn,header .main a)::before{content:"";position:absolute;z-index:-1;left:var(--x,50%);top:var(--y,50%);width:10px;height:10px;margin:-5px;border-radius:50%;background:#ff4314;scale:0;transition:scale .6s var(--out)}
+@media (hover:hover){:is(.btn,header .main a):hover{color:#17181c}:is(.btn,header .main a):hover::before{scale:60}.map a:not([aria-current]):hover{background:#e3e7ee}}
+/* labels roll inside a still button */
+.roll{display:block;position:relative;overflow:hidden;line-height:1.25}.roll>b{display:block;font-weight:inherit;transition:translate .55s var(--out)}.roll::after{content:attr(data-t);position:absolute;left:0;top:0;white-space:nowrap;translate:0 110%;transition:translate .55s var(--out)}
+@media (hover:hover){.btn:hover .roll>b{translate:0 -110%}.btn:hover .roll::after{translate:0}}
+
+.stop,.stop.last{height:auto}.copy{height:auto;padding:0}
+.hero{height:100svh;min-height:560px;display:flex;flex-direction:column;gap:28px;padding:92px var(--pad) 28px}
+.hero .copy{width:100%;max-width:none;flex-direction:row;justify-content:space-between;align-items:flex-end;margin:0;gap:var(--gut)}.hero .copy>*{max-width:none}.hero .copy>div{display:grid;gap:16px;justify-items:end;text-align:right}
+.hero .frame{flex:1;min-height:0}
+.work{display:grid;gap:40px;padding:60px var(--pad) 60px;width:min(100%,1560px);margin:0 auto}
+.card{padding-top:84px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--gut);align-items:end}.card:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.card:nth-child(even) .pic{order:2}.card .copy{width:100%;margin:0;padding-bottom:10px;gap:12px;max-width:none}.card .btn{margin-top:8px}
+.pic{display:block;width:100%;aspect-ratio:16/10;border:0;padding:0;background:none;border-radius:28px;cursor:pointer}
+.card .copy p{max-width:440px;font-size:19px}
+
+/* side worlds: windows in the page, with the line running through them */
+#worlds{padding:150px var(--pad) 40px;width:min(100%,1560px);margin:0 auto}#worlds>.copy{width:100%;gap:12px}#worlds>.copy p{max-width:420px;font-size:19px}
+.doors{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin-top:110px;row-gap:150px;align-items:start}
+.door{display:block;text-decoration:none;color:var(--ink);transition:opacity .4s;scroll-margin-block:90px 120px}.door:focus-visible{outline:none}.door:focus-visible b{outline:3px solid var(--focus);outline-offset:8px;border-radius:6px;width:fit-content}.door .hole{display:block}
+.door b{display:block;font-size:30px;line-height:1.1;font-weight:560;letter-spacing:-.03em;margin-top:52px}.door b~span{display:block;max-width:330px;margin-top:8px;font-size:18px;line-height:1.4;color:var(--soft)}
+#w-splash{grid-column:2/16}#w-splash .hole{aspect-ratio:1.62}#w-tempad{grid-column:19/24;margin-top:170px}#w-tempad .hole{aspect-ratio:.56}#w-attic{grid-column:2/9;margin-top:60px}#w-attic .hole{aspect-ratio:1.22}#w-music{grid-column:11/24}#w-music .hole{aspect-ratio:1.9}#w-four{grid-column:5/19}#w-four b{margin-top:15%}#w-four .hole{aspect-ratio:1.5}
+@media (hover:hover){.door b{transition:translate .6s var(--out)}.door:hover b{translate:10px 0}}
+.through main,.through header,.through #dock{opacity:0;transition:opacity .5s .3s}main,header,#dock{transition:opacity .4s}
+
+/* the ride: fly through the line, catch what your site needs, and it goes in the email */
+.ride{height:640svh;position:relative;margin-top:60px}.stick{position:sticky;top:0;height:100svh}.mini{display:none}
+
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:100px;padding:0 var(--pad);width:min(100%,1560px);margin:120px auto 0}
+.hold{order:2;position:sticky;top:84px;height:calc(100svh - 84px - 92px)}.hold .frame{height:100%}
+.steps .stop{min-height:100svh;display:flex}.steps .copy{width:100%;margin:auto 0;padding:96px 0 110px}.steps #play{margin-bottom:0}
+.do button{background:#fff;transition:background .35s,color .35s,padding .5s var(--out)}.do button.on{background:var(--ink);color:#fff;padding-left:32px}.do b{font-weight:600;letter-spacing:-.02em}
+.last{margin-top:160px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:min(100%,1560px);margin-inline:auto;min-height:100svh}
+.last .lift{order:2;height:100svh;cursor:grab}.last .copy{min-height:100svh;padding:96px 0 calc(var(--dock) + 40px) var(--pad);align-items:flex-start;justify-content:center;text-align:left;gap:24px}.last h2{font-size:clamp(44px,5.6vw,92px);max-width:7.2em}h2 i{font-style:normal;display:inline-block;transform-origin:50% 100%;will-change:transform}h2 span{white-space:nowrap;display:inline-block}
+.last #ask{justify-items:start}.last fieldset{justify-content:flex-start}#sent{text-align:left;padding-left:0}
+#ask label span{background:rgb(255 255 255/.9)}#ask .btn.alt,#about{background:#fff}#sent{background:none;font-weight:600}.last ::placeholder{color:#565b67}.last .btn::before{background:#fff}
+.p4 b{font-weight:700}.p4 b:nth-child(1){background:#ff4314;color:#fff}.p4 b:nth-child(2){background:#17181c;color:#fff}.p4 b:nth-child(3){background:#fff}.p4 b:nth-child(4){background:#c9ced8}#peek{border-radius:20px;box-shadow:0 18px 50px rgb(20 26 44/.2)}
+.map,#pause{box-shadow:0 8px 30px rgb(20 26 44/.12)}.map a{font-weight:600}.map [aria-current]{background:var(--ink);color:#fff}
+
+/* every stop keeps its name: closer together on small screens, and a row you can swipe on a phone */
+@media (max-width:1100px){#dock{width:max-content;max-width:calc(100vw - 24px)}.map a,.map a:is([aria-current]){width:auto;padding:0 10px;font-size:14.5px}.map a span{position:static;width:auto;height:auto;clip-path:none;white-space:nowrap}.map a::after{display:none}.map [aria-current]{background:var(--ink);color:#fff}}
+@media (max-width:740px){.map{overflow-x:auto;scrollbar-width:none;min-width:0;overscroll-behavior-x:contain;-webkit-mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 18px),transparent);padding:4px 12px}.map::-webkit-scrollbar{display:none}.map a{flex:none;padding:0 13px!important}#dock{width:calc(100vw - 32px);max-width:calc(100vw - 32px)}#pause{flex:none}}
+@media (max-width:820px),(max-aspect-ratio:17/20){
+  .hero{padding:72px var(--pad) calc(var(--dock) + 28px);gap:20px}.hero .copy{flex-direction:column;align-items:flex-start;gap:14px}.hero .copy>div{justify-items:start;text-align:left}
+  .work{gap:16px;padding:40px var(--pad) 120px}.card:nth-child(n){display:block}.card .copy{margin-top:24px}.card .copy p{max-width:88%}.door b~span{max-width:74%}.pic{border-radius:20px}
+  #worlds{padding:96px var(--pad) 20px}.doors{display:block;margin-top:80px}.door{margin:0 0 110px!important}.door .hole{width:84%;margin:0 auto}#w-tempad .hole{width:56%}#w-attic .hole{width:74%}.door b{margin-top:calc(28px + 5%)!important;font-size:26px}.door b~span{font-size:17px}
+  .ride{height:520svh;margin-top:0}
+  .bench{display:block;margin-top:60px}.hold{display:none}.mini{display:block;height:44svh;min-height:280px;width:100%;margin-bottom:12px}.steps .stop{min-height:0;flex-direction:column;padding:72px 0 60px}.steps .copy{padding:0;margin:0}.last{margin-top:80px;display:block}.last .lift{height:46svh;min-height:300px;margin-top:56px}.last .copy{min-height:0;padding:0 var(--pad) calc(var(--dock) + 56px);gap:16px}
+}
+@media (max-height:600px){.pic{aspect-ratio:auto;height:calc(100svh - 170px);min-height:260px}.hero{height:auto}.hero .frame{height:420px;flex:none}.copy{padding-top:0}}
+/* without WebGL the frames are plain pictures */
+.still .frame{background:#17181c url(../img/still.jpg) center/cover;border-radius:28px}.still :is(.ride,.lift){display:none}.still .last{background:#ff4314}.still [data-case=loquar].pic{background:url(../img/loquar.jpg) center/cover}.still [data-case=ocapex].pic{background:url(../img/ocapex.jpg) center/cover}.still [data-case=resume].pic{background:url(../img/resume.jpg) center/cover}.still [data-case=diva].pic{background:linear-gradient(90deg,#ff4314 25%,#17181c 0 50%,#fff 0 75%,#c9ced8 0)}
+
+/* project pages */
+.case h2{font-size:clamp(56px,11vw,168px);line-height:.95}.line{font-size:clamp(21px,2.3vw,30px);line-height:1.3;letter-spacing:-.012em}
+.sheet{width:min(1400px,100%)}.sheet img{border-radius:28px}.two>div,.nums div{padding:28px;border-radius:28px;background:#fff}.two{gap:16px}.nums dd{color:#ff4314}
+.four{gap:0;border-radius:28px;overflow:hidden}.four button:nth-child(1){background:#ff4314;color:#fff}.four button:nth-child(2){background:#17181c;color:#fff}.four button:nth-child(3){background:#fff;color:#17181c}.four button:nth-child(4){background:#c9ced8;color:#17181c}
+.tones button{border-radius:28px;background:#fff;transition:background .3s}.tones button:hover{background:#ffd9cd}.tones svg{color:#ff4314}
+@media (max-width:600px){.nums{grid-template-columns:1fr}.nums div,.two>div{padding:20px}}
+@media (min-width:821px) and (min-aspect-ratio:17/20){:is(#diva,#loquar,#ocapex,#resume) .copy>p{max-width:min(380px,100% - 124px)}}
+@media (prefers-reduced-motion:reduce){.ride{height:150svh}}
+/* the tray fills up as you catch things. The same boxes can be ticked by hand or by keyboard */
+.tray{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 72px);translate:-50% 0;width:max-content;max-width:calc(100% - 2*var(--pad));padding:16px 20px 18px;border-radius:28px;background:#fff;text-align:center;box-shadow:0 18px 50px rgb(10 11 15/.28);opacity:var(--on,0);transition:opacity .25s}.tray:focus-within{opacity:1}
+.tray h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;margin-bottom:12px}.tray>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tray label{position:relative;cursor:pointer}.tray input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.tray span,#needs button{display:block;padding:9px 14px;border-radius:99px;font-size:15px;font-weight:600;line-height:1.25}
+.tray span{color:var(--soft);box-shadow:inset 0 0 0 1.5px #c3c9d4;transition:background .3s,color .3s,box-shadow .3s}.tray input:checked+span{background:#ff4314;color:#17181c;box-shadow:inset 0 0 0 1.5px #ff4314}.tray input:focus-visible+span{outline:3px solid var(--focus);outline-offset:3px}
+@media (hover:hover){.tray label:hover input:not(:checked)+span{box-shadow:inset 0 0 0 1.5px #17181c;color:#17181c}#needs button:hover{text-decoration:line-through}}
+#needs{display:flex;flex-wrap:wrap;gap:6px}#needs[hidden]{display:none}#needs button{border:0;background:#17181c;color:#fff;cursor:pointer}
+@media (max-width:820px){.tray{width:calc(100% - 2*var(--pad));padding:12px 12px 14px;border-radius:22px}.tray h2{font-size:18px;margin-bottom:10px}.tray span{padding:9px 11px;font-size:14px}.tray>div{gap:5px}}
+@media (max-height:600px){.tray{padding:10px 16px 12px}.tray h2{font-size:18px;margin-bottom:8px}.tray span{padding:6px 11px}}
+/* the windows as pictures, when there is no 3D; each still includes its frame, so it sits a little outside the opening */
+.still .hole{position:relative}.still .hole::before{content:"";position:absolute;inset:-7.5% 0 auto;height:115%;background:center/auto 100% no-repeat}.still #w-splash .hole::before{background-image:url(../img/w-splash.jpg)}.still #w-tempad .hole::before{background-image:url(../img/w-tempad.jpg)}.still #w-attic .hole::before{background-image:url(../img/w-attic.jpg)}.still #w-music .hole::before{background-image:url(../img/w-music.jpg)}.still #w-four .hole::before{background-image:url(../img/w-four.jpg)}.still .hole::before{left:-20%;right:-20%;mix-blend-mode:multiply}
+
+html{overflow-x:clip}

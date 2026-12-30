@@ -1,0 +1,30 @@
+@font-face{font-family:JB;src:url(fonts/jetbrains.woff2) format("woff2");font-weight:100 800;font-display:swap}
+/* the books, boxes and tapes on the shelves */
+@font-face{font-family:Serif;src:url(fonts/oldstandard.woff2) format("woff2")}
+@font-face{font-family:Slim;src:url(fonts/oswald.woff2) format("woff2")}
+@font-face{font-family:Foil;src:url(fonts/cinzel.woff2) format("woff2")}
+@font-face{font-family:Hand;src:url(fonts/caveatbrush.woff2) format("woff2")}
+@font-face{font-family:Poster;src:url(fonts/shrikhand.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0a0908;color:#efe6d0;font:500 15px/1.4 JB,ui-monospace,monospace;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+#view{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s}#gl.on{opacity:1}
+.hot #view{cursor:pointer}
+
+/* the text field behind the glass: real, focused, and never seen */
+#line{position:fixed;left:50%;top:30%;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}#line input{width:1px;padding:0;border:0;font-size:16px;outline:0}
+
+.plain{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+
+/* no 3D here: the same terminal and games on a flat screen */
+.flat #flat{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(94vw,calc((100svh - 36px)*4/3));aspect-ratio:4/3;image-rendering:pixelated;border:10px solid #2b2722;border-radius:18px;background:#000}
+/* and its wall: every game, small and still running */
+.walled #flat,.flat:not(.walled) #pics{visibility:hidden}
+#pics{position:absolute;inset:0;display:grid;place-content:center;grid-template-columns:repeat(4,var(--cw));gap:14px;--cw:min((96vw - 42px)/4,((100svh - 60px)/3)*4/3)}
+#pics canvas{display:block;width:100%;aspect-ratio:4/3;border:5px solid #2b2722;border-radius:12px;background:#000;cursor:pointer;transition:border-color .5s cubic-bezier(.16,1,.3,1)}#pics canvas.on{border-color:#c98a2e}
+@media (max-aspect-ratio:1/1){#pics{grid-template-columns:repeat(3,var(--cw));gap:10px;--cw:min((96vw - 20px)/3,((100svh - 60px)/4)*4/3)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation:none!important}}

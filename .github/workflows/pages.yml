@@ -1,7 +1,7 @@
-# Publishes the six editions to GitHub Pages on every push to main.
-# Only the shipped site goes out: the terminal edition and its low-detail mode at
-# the root, and v2 to v6 beside them. Sources, references, tools, tests and notes
-# stay in the repository.
+# Publishes the site to GitHub Pages on every push to main.
+# Only the shipped pages go out: the front page (index.html and motion/), the
+# side sites, resume/, and the six editions v1 to v6. Sources, references,
+# tools, tests and notes stay in the repository.
 name: Pages
 
 on:
@@ -29,7 +29,7 @@ jobs:
       - name: Stage the site
         run: |
           mkdir _site
-          cp -R index.html low-detail.html assets v2 v3 v4 v5 v6 _site/
+          cp -R index.html low-detail.html motion resume tempad attic music-box four-deep splash v1 v2 v3 v4 v5 v6 _site/
           # Notes, design records and image provenance sidecars stay in the repository, not on the site.
           find _site \( -name '*.md' -o -name '.impeccable' -o -name '*.webp.json' -o -name '*.avif.json' -o -name '*.svg.json' \) -prune -exec rm -rf {} +
           touch _site/.nojekyll

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Music Box</title>
+<meta name="claude:search" content="A playable 3D music box made of blocks. Raised blocks are notes, and a white drum turns so each one sounds as it passes the line. Pick a tune such as Für Elise, Canon in D or Korobeiniki, change its notes by pressing blocks, turn the drum by hand, or type a name to see it engraved and hear it played, then share the link. Lights off makes the notes glow. A step sequencer you can play with.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9eaec">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="application" aria-label="The drum. Arrow keys move over the blocks, Enter raises or lowers one, Space plays and pauses, M opens the tunes, comma and full stop turn the drum by one step."></canvas>
+<header><h1>Music Box</h1><p id="who"></p></header>
+<form id="name" class="chip" hidden autocomplete="off"><label class="sr" for="text">A name to engrave</label><input id="text" maxlength="24" placeholder="Type your name" spellcheck="false" autocapitalize="words" enterkeyhint="go"><button type="submit">Play it</button></form>
+<p id="hint">Press a block to raise it. Drag to turn the drum.</p>
+<div id="pill"><button type="button" id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset=".5" style="stop-color:var(--b)"/><stop offset="1" style="stop-color:var(--c)"/></linearGradient></defs><circle class="tr" cx="24" cy="24" r="19"/><circle class="pr" cx="24" cy="24" r="19" pathLength="1" stroke="url(#pg)"/><path class="go" d="M20 16.5v15l12-7.5z"/><path class="st" d="M19 17h3.6v14H19zM25.4 17H29v14h-3.6z"/></svg></button><button type="button" id="more" aria-haspopup="true"><span id="tune"></span><kbd>M</kbd></button></div>
+<nav id="dial" aria-label="Tunes and settings"><svg id="ring" viewBox="-190 -190 380 380" aria-hidden="true"></svg></nav>
+<a id="home" class="sr" href="../" tabindex="-1">Back to Motion</a>
+<div id="load" aria-hidden="true"><svg viewBox="-190 -190 380 380"><g id="lt"></g><g id="lk"><path d="M11 -8C30 -40 74 -34 74 0S30 40 11 8M-11 -8C-30 -40 -74 -34 -74 0S-30 40 -11 8"/><circle r="15"/><rect x="-5" y="-5" width="10" height="10" rx="1.5"/></g></svg></div>
+<p id="live" class="sr" role="status"></p>
+<div id="flat" hidden><p>This music box is drawn in 3D, and this browser can’t show it.</p></div>
+<noscript><p style="position:fixed;inset:40% 24px auto;text-align:center">The music box needs JavaScript to turn.</p></noscript>
+<script src="js/load.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

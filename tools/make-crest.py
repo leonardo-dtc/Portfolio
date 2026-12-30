@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bake assets/img/crest.png — the Groton School arms — into assets/data/crest.js.
+"""Bake v1/assets/img/crest.png — the Groton School arms — into v1/assets/data/crest.js.
 
 Same storage contract as the portrait: one hex digit of auto-levelled *luminance*
 per cell, a space where the ground was keyed out. Which end of that becomes heavy
@@ -27,8 +27,8 @@ from collections import deque
 from pathlib import Path
 from PIL import Image
 
-SRC    = Path(sys.argv[1] if len(sys.argv) > 1 else 'assets/img/crest.png')
-OUT    = Path('assets/data/crest.js')
+SRC    = Path(sys.argv[1] if len(sys.argv) > 1 else 'v1/assets/img/crest.png')
+OUT    = Path('v1/assets/data/crest.js')
 COLS   = 150     # bake grid; the field averages down from here to its own ~33
 DARK   = 0.12    # a ground cell is at most this bright. The crimson sits at .20
 LEVELS = 16

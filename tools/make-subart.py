@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Bake one subsection's picture into assets/data/subart.js.
+"""Bake one subsection's picture into v1/assets/data/subart.js.
 
 The panels have a picture each; a subsection may have its own, and falls back to
 its panel's when it does not. So this writes into a *table* keyed by
 "<panel>/<slug>" and leaves every other entry alone — adding the twentieth
 subsection costs one run, not a new file.
 
-    python3 tools/make-subart.py academics assets/img/sub/zebra.png
-    python3 tools/make-subart.py academics/groton assets/img/sub/groton.png
-    python3 tools/make-subart.py academics assets/img/sub/zebra.jpg --seal 2 --fade left,bottom
-    python3 tools/make-subart.py academics/groton assets/img/sub/groton-schoolhouse.png --cols 300
+    python3 tools/make-subart.py academics v1/assets/img/sub/zebra.png
+    python3 tools/make-subart.py academics/groton v1/assets/img/sub/groton.png
+    python3 tools/make-subart.py academics v1/assets/img/sub/zebra.jpg --seal 2 --fade left,bottom
+    python3 tools/make-subart.py academics/groton v1/assets/img/sub/groton-schoolhouse.png --cols 300
     python3 tools/make-subart.py --list
     python3 tools/make-subart.py --drop academics/groton
 
@@ -50,7 +50,7 @@ from collections import deque
 from pathlib import Path
 from PIL import Image
 
-OUT    = Path('assets/data/subart.js')
+OUT    = Path('v1/assets/data/subart.js')
 COLS   = 150
 MARGIN = 0.18     # ground must differ from the border median by at least this
 SEAL   = 0        # px to close hairline gaps in an outline before flooding

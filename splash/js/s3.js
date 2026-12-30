@@ -1,0 +1,69 @@
+// 3. The man with the shears. A plank loft, a light coming round the outside, a door that will not stay shut, and the one who taught Tove everything.
+import { T, V, ink, pal, mix, ss, clamp, rng, camera, shoot, mesh, group, Tubes, Marks, flat, backdrop, G, wear } from './kit.js';
+import { fig } from './figs.js';
+
+/* Hale's outline, drawn once from the sculpted figure, so that the shadow on the floor is exactly theirs */
+const MW = 256, MH = 512, MX = .70, MY = 2.6;
+function outline(g) {
+  const a = new Uint8Array(MW * MH), k = MW / (MX * 2), l = MH / MY; g.children.forEach(({ geometry: { attributes: { position: p }, index: I } }) => { for (let i = 0; i < I.count; i += 3) {
+    const [ax, ay, bx, by, cx, cy] = [0, 1, 2].flatMap(n => { const q = I.getX(i + n); return [(p.getX(q) + MX) * k, (p.getY(q) + .06) * l]; }), D = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (D <= 0) continue;
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))); y <= Math.min(MH - 1, Math.max(ay, by, cy)); y++) for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))); x <= Math.min(MW - 1, Math.max(ax, bx, cx)); x++) { const u = (bx - ax) * (y - ay) - (by - ay) * (x - ax), v = (cx - bx) * (y - by) - (cy - by) * (x - bx), w = (ax - cx) * (y - cy) - (ay - cy) * (x - cx); if (u >= -1 && v >= -1 && w >= -1) a[y * MW + x] = 255; } } });
+  const d = new Uint8Array(MW * MH * 4); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let t = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) t += a[clamp(y + j, 0, MH - 1) * MW + clamp(x + i, 0, MW - 1)]; const o = (y * MW + x) * 4; d[o] = d[o + 3] = t / 49; } const t = new T.DataTexture(d, MW, MH); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
+}
+
+export default function ({ small }) {
+  const scene = new T.Scene(), cam = camera(.03, 90), r = rng(77), h3 = V(), u3 = V(), e3 = V(), X = 3.1, H = 3.5, Z = 12, PL = .36, DW = .95, DH = 2.46, HZ = -.55, HX = -.24, SCALE = 1.42, PIV = V(.20, 1.46, HZ + .34), black = flat(1, true, { out: 1 });
+  const hale = fig('hale', { all: black }), U = { uMask: { value: outline(hale) }, uLt: { value: V(0, 1, -3) }, uOp: { value: 0 }, uHere: { value: 0 }, uSr: { value: new T.Vector3(.4, -.8, 0) }, uGl: { value: 1 }, uAll: { value: 0 } };
+  /* through(): how much of the lamp a point in the room can see, past the planks, the door, Hale and the shears */
+  const FH = `uniform sampler2D uMask;uniform vec3 uLt,uSr;uniform float uOp,uHere,uGl,uAll;
+float hole(vec2 o,float px){float k=o.x/${PL}+.5,i=floor(k),f=abs(fract(k)-.5),w=.022+.034*hash(i+3.);float g=(f-.5+w)*${PL}/px;float dx=min(o.x+${DW},${DW}-o.x),dy=${DH}-o.y;bool door=dx>0.&&dy>0.;
+  if(door){float ed=.020+.02*uOp,x1=-${DW}+${2 * DW}*max(0.,cos(uOp));float q=max(ed-min(dx,dy),o.x-x1)/px;g=max(q,g*.0-(uOp>1.2?-99.:9.));if(uOp<.02)g=max(g,(abs(fract(o.x/.207)-.5)-.478)*.207/px);}
+  g=min(g,(o.y+.02)/px);return g;}
+float shear(vec2 q){q-=vec2(${PIV.x},${PIV.y});float s=sin(uSr.y),c=cos(uSr.y);q=mat2(c,-s,s,c)*q/${SCALE};float d=9.;for(int i=0;i<2;i++){float k=i==0?1.:-1.,a=uSr.x*k,ss1=sin(a),cc=cos(a);vec2 e=mat2(cc,ss1,-ss1,cc)*q;e.x*=k;float t=clamp((e.y+.05)/.70,0.,1.),b=max(abs(e.x+.01-.018*(1.-t))-.052*(1.-t*t*.92),max(-e.y-.05,e.y-.65));float r=abs(length((e-vec2(-.085,-.275))*vec2(1.5,1.))-.088)-.018;d=min(d,min(b,r));}return d*${SCALE};}
+float gB=0.;float through(vec3 w){gB=0.;float t=(0.-w.z)/(uLt.z-w.z);if(w.z<.0)return 99.;vec3 o=mix(w,uLt,t);float px=max(length(fwidth(w))*(1.-t)*.7,1e-4);float g=max(hole(o.xy,px),uAll>.5?9.:-99.);
+  if(uHere>.5){float t2=(${HZ}-w.z)/(uLt.z-w.z);vec3 m=mix(w,uLt,t2);vec2 uv=vec2((m.x-(${HX})+${MX.toFixed(2)})/${(MX * 2).toFixed(2)},(m.y+.06)/${MY.toFixed(2)});float k=(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)?0.:textureLod(uMask,uv,0.).r;float sh=min((.5-k)*9.,shear(m.xy)/px);gB=g>0.?clamp(-sh+.5,0.,1.):0.;g=min(g,sh);}return g*uGl-(1.-uGl)*9.;}`;
+  const board = (o = {}) => ink({ hat: 'pos', axis: [1, .02, 0], hs: 5, S: 17, rag: .10, brk: .05, rim: 0, bow: .25, out: .6, u: U, fh: FH, ...o, fs: `tone=.90;solid=1.2;${o.fs || ''}`, fe: `float th=through(vW);float bd=${o.bd || '9.'};if(th>-1.){float L=bd<0.?9.:pen(H,.07+.16*smoothstep(3.,8.,vW.z)+${o.lt || '0.'},uS,0.);I=mix(I,L,clamp(th+.5,0.,1.));}else if(bd<0.)I=-min(-bd,1.)*2.;else I+=1.3*uPx;if(gB>0.)I=max(I,gB*4.-1.);${o.fe || ''}` });
+  const plane = (w, h, m, x, y, z, rx, ry) => { const a = mesh(new T.PlaneGeometry(w, h), m, x, y, z, scene); a.rotation.set(rx, ry, 0); return a; };
+  // floorboards run toward the door, so that the light and the boards meet at it
+  plane(X * 2, Z, board({ axis: [1, 0, 0], bd: '(abs(fract(vW.x/.42)-.5)-.5)*-.42/max(fwidth(vW.x),1e-4)*1.-1.1' }), 0, 0, Z / 2, -Math.PI / 2, 0);
+  for (const s of [-1, 1]) plane(Z, H, board({ axis: [.02, 1, 0], lt: '.12', bd: '(abs(fract(vW.z/.38)-.5)-.5)*-.38/max(fwidth(vW.z),1e-4)-1.1' }), s * X, H / 2, Z / 2, 0, -s * Math.PI / 2);
+  plane(X * 2, Z, board({ axis: [1, 0, 0], lt: '.3', bd: '(abs(fract(vW.x/.42)-.5)-.5)*-.42/max(fwidth(vW.x),1e-4)-1.1' }), 0, H, Z / 2, Math.PI / 2, 0);
+  const beamM = board({ axis: [0, 1, .1], hs: 5, S: 12 }); for (const z of [1.5, 3.5, 5.5]) mesh(new T.BoxGeometry(X * 2, .24, .20), beamM, 0, H - .12, z, scene); for (const s of [-1, 1]) for (const z of [1.5, 3.5, 5.5]) { mesh(new T.BoxGeometry(.18, H, .20), beamM, s * (X - .09), H / 2, z, scene); const k = mesh(new T.BoxGeometry(.13, 1.2, .14), beamM, s * (X - .48), H - .55, z, scene); k.rotation.z = -s * .8; }
+  /* the wall with the door in it: black from in here, with light in every gap */
+  const wallFS = 'float px=max(fwidth(vW.x),1e-4);float g0=hole(vW.xy,px);float near=1.-smoothstep(1.2,5.5,length(uLt.xy-vW.xy)+max(0.,-uLt.z-1.5)*.3);', wall = plane(X * 2, H, ink({ hat: 'pos', axis: [1, .02, 0], hs: 5, S: 17, rag: .10, brk: .05, rim: 0, out: .7, u: U, fh: FH, side: T.DoubleSide, fs: wallFS + `if(abs(vW.x)<${DW}&&vW.y<${DH}&&uOp>.02)discard;tone=.93;solid=1.2;`, fe: `I+=1.5*uPx;if(g0>-1.){float on=step(.05,near*uGl)*clamp(g0*(near*1.2+.1)+.5,0.,1.);I=mix(I,-9.,on);}` }), 0, H / 2, 0, 0, 0);
+  const leaf = group(scene, -DW, 0, .02), leafM = ink({ hat: 'pos', axis: [1, .02, 0], hs: 5, S: 15, rag: .10, brk: .05, rim: 0, u: U, fh: FH, fs: `tone=.87;solid=1.2;float k=abs(fract((vO.x+${DW})/.207)-.5),px=max(fwidth(vO.x),1e-4);I=-9.;`, fe: `if(k>.478&&abs(n.z)>.5){I=uGl>.5?-3.:3.;}` }); mesh(new T.BoxGeometry(DW * 2 - .05, DH - .04, .07), leafM, DW, DH / 2, 0, leaf); for (const y of [.42, 1.95]) mesh(new T.BoxGeometry(DW * 2 - .16, .17, .05), beamM, DW, y, .06, leaf); { const b = mesh(new T.BoxGeometry(1.45, .13, .05), beamM, DW, 1.18, .06, leaf); b.rotation.z = .93; }
+  for (const s of [-1, 1]) mesh(new T.BoxGeometry(.13, DH + .1, .2), beamM, s * (DW + .065), DH / 2, 0, scene); mesh(new T.BoxGeometry(DW * 2 + .5, .16, .24), beamM, 0, DH + .08, 0, scene);
+  /* outside, when the door is open: only light, and lines running into it */
+  const out = mesh(new T.PlaneGeometry(9, 7), ink({ line: 0, rim: 0, out: 0, solid: 99, u: U, fh: FH, fs: 'I=-9.;vec2 d=vW.xy-uLt.xy;float a=atan(d.y,d.x)/6.283185+.5,L=length(d);float k=N(vec2(a*30.,L*.12)).z;if(L>.62&&k>.66-.05*L&&abs(fract(a*90.)-.5)<.05+.06*L)I=9.;' }), 0, 1.6, -4.2, scene);
+  hale.position.set(HX, 0, HZ); scene.add(hale); const shears = group(scene, PIV.x, PIV.y, PIV.z), BL = [1, -1].map(k => { const g = fig('blade', { all: black }); g.scale.set(k * SCALE, SCALE, SCALE); g.traverse(m => m.isMesh && k < 0 && (m.material = Object.assign(flat(1, true, { out: 1, side: T.BackSide })))); shears.add(g); return g; });
+  /* the last strings: red, from floor to roof */
+  const NS = 9, SR = [[-2.35, 1.3], [-1.75, 2.4], [-2.6, 3.6], [-1.35, 1.0], [1.45, 1.2], [2.0, 2.3], [2.62, 1.6], [2.45, 3.7], [1.75, 3.1]].map(([x, z], i) => ({ x, z, e: r() * 6, at: [.10, 9, 9, .27, 9, .19, 9, 9, 9][i], b: .38 + i * .035 })), str = new Tubes(NS, 30, 6, flat(2, false, { out: .5 }), scene); const keg = new T.CylinderGeometry(.05, .06, .14, 10); SR.forEach(s => { mesh(keg, flat(2, false), s.x, .07, s.z, scene); mesh(keg, flat(2, false), s.x, H - .3, s.z, scene); });
+  /* Tove: standing, then with their back to the door, then on the floor */
+  const st = wear(fig, 'stand', {}, 2), br = wear(fig, 'brace', {}, 2), fl = wear(fig, 'floor', {}, 2); [st, br, fl].forEach(g => scene.add(g)); st.position.set(-.35, 0, 2.7); st.rotation.y = Math.PI - .5; br.position.set(.02, 0, .24); fl.position.set(.86, 0, 3.9); fl.rotation.y = Math.PI + .22;
+  const ND = small ? 40 : 90, dust = new Marks(ND, flat(0, false, { out: .4 }), scene), DD = Array.from({ length: ND }, () => ({ x: (r() - .5) * 4, y: r() * 3, z: r() * 5 + .3, v: .3 + r(), s: .006 + r() * .012, e: r() * 6 }));
+  /* close-up: a string between two blades */
+  const is = new T.Scene(), icam = camera(.02, 40); backdrop(is, {}, 'I=-9.;float a=atan(q.y+.1,q.x)/6.283185+.5;float k=N(vec2(a*21.,length(q)*.2)).z;if(k>.58&&abs(fract(a*70.)-.5)<.22)I=9.;'); const ig = group(is, -.06, -.36, 0), IB = [1, -1].map(k => { const m = ink({ hat: 'pos', axis: [.2, 1, 0], hs: 44, S: 6, tone: [-.05, .55], add: .25, side: T.DoubleSide }), g = fig('blade', { all: m }); g.scale.x = k; g.position.z = k * .01; ig.add(g); return g; }); ig.rotation.z = -.62; const iS = new Tubes(2, 26, 8, flat(2, false, { out: 1 }), is);
+
+  const keys = [
+    { p: 0, pos: [1.5, 1.55, 7.0], at: [-.2, 1.45, 0], fov: 44, n: .95, drift: [-.5, 0, -.5], tall: { pos: [.7, 1.5, 7.2], at: [-.25, 1.6, 0], n: .62 } }, { p: .20, pos: [.9, 1.5, 6.2], at: [-.3, 1.4, 0], fov: 44, n: .95, tall: { pos: [.4, 1.5, 6.8], at: [-.25, 1.55, 0], n: .60 } },
+    { p: .42, pos: [-.7, 1.35, 5.6], at: [0, 1.35, 0], fov: 42, n: .9, tall: { pos: [-.3, 1.35, 6.2], at: [0, 1.5, 0], n: .56 } }, { p: .52, pos: [.55, 1.0, 3.6], at: [0, 1.05, .2], fov: 42, n: .82, tall: { pos: [.4, 1.0, 4.2], at: [0, 1.15, .2], n: .54 } }, { p: .74, pos: [.35, .92, 3.2], at: [0, 1.05, .2], fov: 42, n: .82, tall: { pos: [.25, .95, 3.9], at: [0, 1.15, .2], n: .54 } },
+    { p: .82, pos: [-1.2, 2.75, 7.7], at: [.12, .86, 1.3], fov: 46, n: .95, tall: { pos: [-.9, 3.2, 9.6], at: [.15, .95, 1.6], n: .60 } }, { p: 1, pos: [-1.0, 2.9, 8.1], at: [.12, .86, 1.3], fov: 46, n: .95, tall: { pos: [-.7, 3.25, 10.2], at: [.15, .95, 1.6], n: .60 } }];
+  const look = { pal: pal('#fbfaf6', '#0c0c0e', '#d8251d'), L: V(0, .3, 1), amb: .02, scr: 1, w: 1.7 };
+  return {
+    scene, cam, look, keys, stills: [[0, .06], [.20, .24], [.36, .40], [.50, .54], [.72, .72], [.82, .96], [.93, 1]], insets: [{ p: [.25, .375], box: [.655, .06, .30, .46], boxP: [.35, .05, .60, .26], cam: icam, scene: is, look: { ...look, scr: 0 } }],
+    hold: { p: [.50, .90], auto: [.60, .76], end: [.78, .96], label: 'Hold the door shut', rate: .30, at: [.80, .76], atP: [.72, .84], time: 4.2, cuts: [[.5, 1]] },
+    step(dt, S) {
+      const { p, t, h, b, calm } = S, q = calm ? 0 : 1; const op = ss(.02, .16, b), knock = q * ss(.50, .56, p) * (1 - op) * (.35 + .9 * h), hit = Math.pow(Math.max(0, Math.sin(t * 5.2)), 10) + .6 * Math.pow(Math.max(0, Math.sin(t * 5.2 + 2.3)), 14);
+      shoot(cam, keys, Math.max(p, mix(p, .97, ss(.02, .45, b))), S.aspect, .014, S.mx, S.my); const j = knock * hit; cam.position.y += j * .035; cam.position.x += j * .02;
+      // the lamp: round the outside wall, then behind the door, then behind Hale
+      const w1 = ss(.16, .46, p), at = ss(.46, .52, p); U.uLt.value.set(mix(mix(-9.5, 1.1, w1), mix(.12, -.02, op), at) + Math.sin(t * 3.1) * .05 * q, mix(mix(1.3, 1.5, w1), 3.0, op) + Math.abs(Math.sin(t * 3.1)) * .05 * q * (1 - op), mix(-2.6, -1.7, at) - op * 1.5); U.uGl.value = p > .15 ? 1 : 0; U.uAll.value = 0;
+      const strain = ss(.55, 1, h) * (1 - op); U.uOp.value = op > 0 ? mix(.12, 2.0, op) : clamp(j * .16 + strain * .07); leaf.rotation.y = -U.uOp.value; out.visible = U.uOp.value > .02;
+      U.uHere.value = p > .48 ? 1 : 0; hale.visible = shears.visible = U.uOp.value > .02 && p > .45; const cut = ss(.60, .68, b), open = mix(.10, .46, ss(.22, .52, b)) * (1 - cut) + .02; U.uSr.value.set(open, -.46, 0); shears.rotation.z = -.46; BL.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * open; });
+      st.visible = p < .47; br.visible = p >= .47 && op <= 0; fl.visible = op > 0; br.position.z = .24 + j * .10 + strain * .06; br.rotation.x = j * .05; br.position.y = 0; fl.position.z = mix(2.2, 3.9, ss(.0, .2, b));
+      SR.forEach((s, i) => { const c = Math.max(ss(s.at, s.at + .05, p), ss(s.b + .24, s.b + .34, b)); str.set(i, (u, v) => { const y = u * H, k = c * (1 - u * .0), hum = Math.sin(u * Math.PI) * Math.sin(t * 34 + s.e) * .010 * q * (1 + 2.5 * j) + Math.sin(u * 6.28) * Math.sin(t * 47 + s.e) * .006 * q; if (c <= 0) v.set(s.x + hum, y, s.z); else { const a = u * 9 + s.e; v.set(s.x + Math.cos(a) * .34 * k * u, y * (1 - k) + .03 + .9 * Math.sin(Math.min(1, k * 1.2) * 3.14) * u * .3, s.z + Math.sin(a) * .34 * k * u + Math.sin(u * 15 - t * 6 * (1 - k)) * .2 * k * (1 - k)); } }, () => .013); }); str.done();
+      DD.forEach((d, i) => { const y = ((d.y - t * d.v * .05) % 3 + 3) % 3; h3.set(d.x + Math.sin(t * .2 + d.e) * .2, y, d.z); dust.put(i, h3, u3.set(.2, 1, 0), op > 0 ? d.s : 0, d.s * 1.6, cam); }); dust.done();
+      // the string is cut once each time round
+      const c1 = calm ? .35 : (t * .42) % 1, sn = c1 < .55 ? mix(.50, .08, ss(.12, .55, c1)) : c1 < .62 ? mix(.08, .0, (c1 - .55) / .07) : mix(0, .5, ss(.80, 1, c1)), off = ss(.58, .70, c1) * (1 - ss(.94, 1, c1)); IB.forEach((g, i) => { g.rotation.z = (i ? -1 : 1) * sn; }); [0, 1].forEach(k => iS.set(k, (u, v) => { const s = k ? -1 : 1, y = s * u * .75, d = 1 - u; v.set(.05 + off * d * (Math.sin(u * 14 + t * 20) * .05 + s * .12) + Math.sin(t * 50) * .0015 * q * d, y + s * off * .16 * d, .0); }, () => .014)); iS.done(); icam.position.set(.05, .02, 1.5); icam.lookAt(.02, .0, 0); icam.fov = 32; icam.updateProjectionMatrix();
+    }
+  };
+}

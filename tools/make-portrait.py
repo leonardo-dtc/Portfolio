@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bake assets/img/portrait.jpg into assets/data/portrait.js.
+"""Bake v1/assets/img/portrait.jpg into v1/assets/data/portrait.js.
 
 The site reads the baked grid rather than the photograph, because the live path
 needs `getImageData`, and a canvas that has drawn a `file://` image is tainted —
@@ -16,8 +16,8 @@ import json, math, sys
 from pathlib import Path
 from PIL import Image
 
-SRC   = Path(sys.argv[1] if len(sys.argv) > 1 else 'assets/img/portrait.jpg')
-OUT   = Path('assets/data/portrait.js')
+SRC   = Path(sys.argv[1] if len(sys.argv) > 1 else 'v1/assets/img/portrait.jpg')
+OUT   = Path('v1/assets/data/portrait.js')
 COLS  = 150     # source sampling; the renderer scales from here
 EDGE  = 0.68    # a backdrop cell is at least this bright...
 CHROMA= 22      # ...and this close to the backdrop's own colour cast

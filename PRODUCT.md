@@ -29,7 +29,7 @@ The record is specific work with named collaborators, a stated stage and its cav
 
 ## Operating Context
 
-- Preview: `python3 tools/serve.py 8778`, often already running; editions at `/`, `/v2/`, `/v3/`, `/v4/`, `/v5/`, `/v6/`.
+- Preview: `python3 tools/serve.py 8778`, often already running; the front page at `/`, editions at `/v1/`, `/v2/`, `/v3/`, `/v4/`, `/v5/`, `/v6/`.
 - Copy conventions (from `v2/README.md`): first person, always "Leonardo", no en or em dashes, no superlatives; facts come from the v2 pages and `CONTENT-REVIEW.md`; caveats travel with their facts.
 - Every page carries `<meta name="robots" content="noindex">` while the site is a comparison build. It is published to GitHub Pages (`https://leonardo-dtc.github.io/Portfolio/`) from `main` as an outlet for review, not as the chosen site.
 - Updated dates on the record: September 2026.

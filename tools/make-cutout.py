@@ -15,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 from collections import deque
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else 'assets/img/portrait.jpg'
+SRC = sys.argv[1] if len(sys.argv) > 1 else 'v1/assets/img/portrait.jpg'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'v3/assets/img'
 
 im = Image.open(SRC).convert('RGB'); W, H = im.size

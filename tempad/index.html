@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TemPad</title>
+<meta name="claude:search" content="A fan-made, working TemPad you can open in the browser: a walnut and brass slab with an amber tube, a keypad and compass keys, all in 3D. Type a year, steer to a place and walk through a glass door into one of eight real-time 3D worlds. Return six things lost in time from the case files, prune the timeline, or let its branches grow until they become a tree of light. Miss Minutes shows you round. Not affiliated with Marvel or Disney.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a89779">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/michroma.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<noscript><style>#acts, #stage { display: none; } html, body { overflow: auto; }</style></noscript>
+</head>
+<body data-mode="closed">
+<div id="stage" tabindex="0" role="application" aria-label="The TemPad. Numbers type a year, arrow keys steer, Enter is the wide plate with Miss Minutes on it, Backspace deletes, B changes AD to BC, L jumps to the next saved place, C reads the clue of the case you carry, Space holds both switches, M turns the sound on or off, P pauses, Escape goes back."><canvas id="gl"></canvas></div>
+<div id="ring" hidden></div>
+
+<header>
+  <h1><span>TemPad</span></h1>
+  <nav aria-label="Programs">
+    <button type="button" data-go="travel"><span data-t="Timedoor">Timedoor</span></button><button type="button" data-go="line"><span data-t="Timeline">Timeline</span></button><button type="button" data-go="places"><span data-t="Places">Places</span></button><button type="button" data-go="cases"><span data-t="Cases">Cases</span></button><button type="button" data-go="settings"><span data-t="Settings">Settings</span></button>
+  </nav>
+  <div class="tools"><button type="button" id="sound" aria-pressed="false"><span data-t="Sound off">Sound off</span></button><button type="button" id="pause" aria-pressed="false"><span data-t="Pause">Pause</span></button></div>
+</header>
+
+<p id="intro">Fan-made by <a href="../">Leonardo</a>. Not affiliated with Marvel or Disney.</p>
+<div id="place" hidden><b></b><span></span></div>
+<p id="msg"></p>
+<p id="slip" aria-hidden="true" hidden></p>
+<p id="leaf-name" aria-hidden="true" hidden><b></b><span></span></p>
+<p id="live" class="sr" role="status"></p>
+
+<div id="acts"><button type="button" id="act-menu" hidden><span data-t="Menu">Menu</span></button><button type="button" id="act-main" class="main"><span data-t="Open">Open</span></button><button type="button" id="act-alt" hidden><span></span></button><button type="button" id="act-two" hidden><span></span></button><button type="button" id="act-hold" hidden><span></span></button></div>
+
+<aside id="sheet" aria-labelledby="tab" hidden>
+  <h2 id="tab"></h2><button type="button" id="shut"><span data-t="Close">Close</span></button>
+  <div id="leaf">
+  <section data-sheet="menu" hidden><ul id="programs"><li><button type="button" data-go="travel"><b>Timedoor</b><span>Pick a place and a year</span></button></li><li><button type="button" data-go="line"><b>Timeline</b><span>Prune the branches in time</span></button></li><li><button type="button" data-go="places"><b>Saved places</b><span>Eight doors, ready to open</span></button></li><li><button type="button" data-go="cases"><b>Case files</b><span>Six things in the wrong year</span></button></li><li><button type="button" data-go="settings"><b>Settings</b><span>Tube, sound, motion, brightness</span></button></li></ul><button type="button" id="lid-down"><span data-t="Shut the lid">Shut the lid</span></button></section>
+  <section data-sheet="places" hidden><ul id="places"></ul></section>
+  <section data-sheet="cases" hidden><p class="lead">Six things found in the wrong year. Take one, work out where it came from, and walk it home.</p><ul id="cases"></ul></section>
+  <section data-sheet="case" hidden><p id="case-no"></p><h3 id="case-name"></h3><p id="case-tag"></p><p id="case-stamp" hidden>Returned</p><p id="case-end"></p><button type="button" id="take" class="main"><span></span></button></section>
+  <section data-sheet="settings" hidden>
+    <fieldset><legend>Tube</legend><label><input type="radio" name="tube" id="tube-amber" value="0" checked> Amber</label><label><input type="radio" name="tube" id="tube-green" value="1"> Green</label></fieldset>
+    <label class="line"><input type="checkbox" id="set-sound"> Sound</label>
+    <label class="line"><input type="checkbox" id="set-motion"> Motion</label>
+    <label class="line" for="bright">Brightness</label><input type="range" id="bright" min="1" max="5" step="1" value="3">
+    <fieldset id="set-line" hidden><legend>Timeline</legend><label><input type="radio" name="line" id="line-tree" value="0" checked> Tree</label><label><input type="radio" name="line" id="line-line" value="1"> Line</label></fieldset>
+    <p class="fine">Fan-made by <a href="../">Leonardo</a>. Not affiliated with Marvel or Disney. Coastlines come from Natural Earth. The places are pictures of real ones, not maps of them.</p>
+  </section>
+  <section data-sheet="keys" hidden>
+    <div id="pad">
+      <div class="num"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="bc">BC</button><button type="button" data-k="0">0</button><button type="button" data-k="del">Del</button></div>
+      <div class="rose"><button type="button" data-k="N" aria-label="North">N</button><button type="button" data-k="W" aria-label="West">W</button><button type="button" data-k="go" class="main" aria-label="Miss Minutes, the wide key"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="20" cy="20" r="17.6"/><path d="M20 5v3.4M20 31.6V35M5 20h3.4M31.6 20H35M12.6 23.6c3.6 5.4 11.2 5.4 14.8 0"/><ellipse cx="16.4" cy="16.2" rx="2.9" ry="5.6"/><ellipse cx="23.6" cy="16.2" rx="2.9" ry="5.6"/></g><g fill="currentColor"><ellipse cx="17" cy="18.8" rx="2.1" ry="3"/><ellipse cx="23" cy="18.8" rx="2.1" ry="3"/></g></svg></button><button type="button" data-k="E" aria-label="East">E</button><button type="button" data-k="S" aria-label="South">S</button></div>
+    </div>
+  </section>
+  </div>
+</aside>
+
+<main id="flat" hidden><p>This browser can’t draw 3D, so the TemPad can’t open here. These are the places it goes, and six things that were lost on the way.</p><h2>Places</h2><ul id="flat-places"></ul><h2>Case files</h2><ul id="flat-cases"></ul><p class="fine">Fan-made by <a href="../">Leonardo</a>. Not affiliated with Marvel or Disney.</p></main>
+<noscript><p class="nojs">This is a fan-made TemPad you can open and use. It needs JavaScript to run.</p></noscript>
+<script src="js/gsap.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

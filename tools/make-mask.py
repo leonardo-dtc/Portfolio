@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bake a goaltender's mask OBJ into assets/data/mask.js as ASCII frames.
+"""Bake a goaltender's mask OBJ into v1/assets/data/mask.js as ASCII frames.
 
 The mask is a real 3D model (45k verts), not a procedural shape, so the browser
 never sees geometry: it gets N pre-rendered frames across a yaw sweep and picks
@@ -19,9 +19,9 @@ import numpy as np
 
 np.seterr(all='ignore')          # BLAS emits spurious matmul warnings on this data
 
-SRC    = Path(sys.argv[1] if len(sys.argv) > 1 else 'assets/img/GMask.obj')
+SRC    = Path(sys.argv[1] if len(sys.argv) > 1 else 'v1/assets/img/GMask.obj')
 FRAMES = int(sys.argv[2]) if len(sys.argv) > 2 else 11
-OUT    = Path('assets/data/mask.js')
+OUT    = Path('v1/assets/data/mask.js')
 GW, GH = 52, 58          # bake grid; the browser resamples to the field's own
 RES    = 190             # pixels per side; low enough that 45k vertices
                          # cover it densely, since we splat points, not triangles

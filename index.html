@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* the terminal edition used to live here: send its old deep links on to v1/ */if(/^#(intro|about|athletics|academics|leadership|research|music|build)(\/|$)/.test(location.hash))location.replace('v1/'+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leonardo Carvalho in motion</title>
+<meta name="claude:search" content="A web designer’s portfolio where one thick orange line draws itself down the whole page, pulled by a 3D cursor. It starts at a box of glossy website parts you can shove, throw and grab, runs behind four projects whose pictures bend and ripple, threads through windows into five small worlds, and lets you fly inside it, and ends holding a chrome balloon that fills up as you type. A playful studio site with real-time physics.">
+<meta name="theme-color" content="#edf0f5">
+<link rel="preload" href="motion/fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="motion/css/site.css">
+<link rel="stylesheet" href="motion/css/motion.css">
+</head>
+<body data-look="motion">
+<a class="skip" href="#diva">Skip to the work</a>
+<div id="view" aria-hidden="true"><canvas id="gl"></canvas></div>
+
+<header>
+  <a class="me" href="#top">Leonardo Carvalho</a>
+  <nav class="main" aria-label="Main"><a href="#contact">Write to me</a></nav>
+</header>
+
+<main>
+  <section id="top" class="stop hero"><div class="copy">
+    <h1><span>I build websites</span> <span>that move</span></h1>
+    <div><p class="hint">Shove the parts around. Click to knock them apart.</p><div class="go"><a class="btn" href="#diva">See the work</a><button class="btn alt" type="button" data-shoot>Knock them apart</button></div></div>
+  </div><div class="frame"></div></section>
+  <div class="work">
+  <section id="diva" class="stop card"><button class="pic" type="button" data-case="diva" tabindex="-1" aria-hidden="true"></button><div class="copy"><h2>DIVA</h2><p>A string quartet’s site. Four players, four letters.</p><button class="btn alt" type="button" data-case="diva">Open the project</button></div></section>
+  <section id="loquar" class="stop card"><button class="pic" type="button" data-case="loquar" tabindex="-1" aria-hidden="true"></button><div class="copy"><h2>Loquar</h2><p>A language app I’m building with friends. You learn Mandarin by walking into a city that speaks it.</p><button class="btn alt" type="button" data-case="loquar">Open the project</button></div></section>
+  <section id="ocapex" class="stop card"><button class="pic" type="button" data-case="ocapex" tabindex="-1" aria-hidden="true"></button><div class="copy"><h2>OCAPEX</h2><p>Student musicians playing in senior homes and hospitals. I founded it, then rebuilt its website.</p><button class="btn alt" type="button" data-case="ocapex">Open the project</button></div></section>
+  <section id="resume" class="stop card"><button class="pic" type="button" data-case="resume" tabindex="-1" aria-hidden="true"></button><div class="copy"><h2>My résumé</h2><p>Goaltender, researcher, violist. The rest of me has its own site.</p><button class="btn alt" type="button" data-case="resume">Open the project</button></div></section>
+  </div>
+  <section id="worlds" class="stop"><div class="copy"><h2>Side worlds</h2><p>Five small sites, each made to try one idea. Look in, then go through.</p></div>
+  <div class="doors">
+    <a class="door" id="w-splash" data-w="splash" href="splash/"><span class="hole"></span><b>Splash page</b><span>One story of mine, told in its six biggest moments.</span></a>
+    <a class="door" id="w-tempad" data-w="tempad" href="tempad/"><span class="hole"></span><b>TemPad</b><span>The time-door remote from Loki, working. A fan build.</span></a>
+    <a class="door" id="w-attic" data-w="attic" href="attic/"><span class="hole"></span><b>Attic</b><span>Twelve old games on old screens, run from a terminal.</span></a>
+    <a class="door" id="w-music" data-w="music" href="music-box/"><span class="hole"></span><b>Music Box</b><span>Type a name and hear it played. Or pick one of eight tunes.</span></a>
+    <a class="door" id="w-four" data-w="four" href="four-deep/"><span class="hole"></span><b>Four Deep</b><span>A concert poster for DIVA. Tear it to hear each player.</span></a>
+  </div></section>
+  <div class="ride"><div class="stick"><div class="tray"><h2 id="t-ride">Catch what your site needs</h2><div role="group" aria-labelledby="t-ride"><label><input type="checkbox" id="n-play" value="play"><span>Video</span></label><label><input type="checkbox" id="n-plus" value="plus"><span>Shop</span></label><label><input type="checkbox" id="n-tick" value="tick"><span>Bookings</span></label><label><input type="checkbox" id="n-page" value="page"><span>Blog</span></label><label><input type="checkbox" id="n-bubble" value="bubble"><span>Chat</span></label><label><input type="checkbox" id="n-slider" value="slider"><span>Sound</span></label><label><input type="checkbox" id="n-hash" value="hash"><span>Socials</span></label><label><input type="checkbox" id="n-toggle" value="toggle"><span>Dark mode</span></label></div></div></div></div>
+  <div class="bench"><div class="hold"><div class="frame"></div></div><div class="steps">
+  <section id="services" class="stop"><div class="frame mini"></div><div class="copy">
+    <h2>What I make</h2>
+    <ul class="do">
+      <li><button type="button" data-mode="0"><b>Websites</b><span>Designed and coded by me. They work on a phone, by keyboard and with motion off.</span></button></li>
+      <li><button type="button" data-mode="1"><b>Motion</b><span>Scrolling, hovering and changing pages, all with a reason to move.</span></button></li>
+      <li><button type="button" data-mode="2"><b>3D</b><span>Real-time scenes that run in the browser, like this one.</span></button></li>
+    </ul>
+  </div></section>
+  <section id="play" class="stop"><div class="frame mini"></div><div class="copy">
+    <h2>Go on, throw one</h2>
+    <p class="tip">Drag a piece and let go. Click to kick the pile.</p>
+    <div class="go"><button class="btn" type="button" data-shoot>Kick the pile</button><button class="btn alt" type="button" id="clear">Turn gravity off</button></div>
+  </div></section>
+  </div></div>
+  <section id="contact" class="stop last"><div class="lift" aria-hidden="true"></div><div class="copy">
+    <h2>What should we make move?</h2>
+    <form id="ask">
+      <fieldset><legend class="sr">What is it?</legend>
+        <label><input type="radio" name="kind" id="k-new" value="a new site" checked><span>A new site</span></label><label><input type="radio" name="kind" id="k-re" value="a redesign"><span>A redesign</span></label><label><input type="radio" name="kind" id="k-one" value="one wild page"><span>One wild page</span></label>
+      </fieldset>
+      <div id="needs" role="group" aria-label="What you caught" hidden></div>
+      <label class="sr" for="about">Tell me about it</label><textarea id="about" rows="2" placeholder="Tell me about it"></textarea>
+      <div class="go"><button class="btn" type="submit">Write the email</button><button class="btn alt" type="button" id="copy">Copy my address</button></div>
+      <p id="sent" role="status">leonardo.dtc2009@gmail.com</p>
+    </form>
+  </div></section>
+</main>
+
+<section class="case" id="case-diva" role="dialog" aria-modal="true" aria-labelledby="t-diva" hidden>
+  <div class="sheet">
+    <button class="btn alt shut" type="button" data-shut>Close</button>
+    <h2 id="t-diva" tabindex="-1">DIVA</h2>
+    <p class="line">A site for a string quartet. I play viola in it and I’m designing it. In progress.</p>
+
+    <div class="demo four" role="group" aria-label="The opening idea, working">
+      <button type="button" aria-pressed="false"><b>D</b><span>First violin</span></button><button type="button" aria-pressed="false"><b>I</b><span>Second violin</span></button><button type="button" aria-pressed="false"><b>V</b><span>Viola</span></button><button type="button" aria-pressed="false"><b>A</b><span>Cello</span></button>
+    </div>
+    <p class="cap">The opening idea, working. Press a letter.</p>
+    <div class="two">
+      <div><h3>The problem</h3><p>Group sites bury the people. You get one posed photo, then four paragraphs of biography nobody opens.</p></div>
+      <div><h3>The idea</h3><p>Four players, four letters. The name is the menu: open a letter and it grows until that player fills the page.</p></div>
+      <div><h3>What’s left</h3><p>Real photographs and recordings. Until then the panels stay plain colour, so nothing pretends to be finished.</p></div>
+    </div>
+    <div class="go end"><button class="btn" type="button" data-case="loquar">Next: Loquar</button><button class="btn alt" type="button" data-shut>Back to the site</button></div>
+  </div>
+</section>
+<section class="case" id="case-loquar" role="dialog" aria-modal="true" aria-labelledby="t-loquar" hidden>
+  <div class="sheet">
+    <button class="btn alt shut" type="button" data-shut>Close</button>
+    <h2 id="t-loquar" tabindex="-1">Loquar</h2>
+    <p class="line">A language app built with friends, starting with Mandarin. I’m co-founder and CTO: systems, interface and code. In development.</p>
+
+    <figure><img src="motion/img/loquar-world.jpg" width="1440" height="900" loading="lazy" alt="Loquar’s landing page: photographs of real places hang in a spiral beside the headline A world of experiences"><figcaption>The landing page. Scrolling walks you through the spiral.</figcaption></figure>
+    <div class="two">
+      <div><h3>The problem</h3><p>Most language apps teach from a lesson list. I learned Mandarin at home by needing it: the words arrived with the situations that required them.</p></div>
+      <div><h3>The idea</h3><p>Open on a city, not a syllabus. You choose the way through, and each scene carries the word it teaches.</p></div>
+    </div>
+    <div class="demo tones" role="group" aria-label="Four tones, four meanings">
+      <button type="button" data-tone="1"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 14H90"/></svg><b lang="zh">妈</b><span>mā, mother</span></button><button type="button" data-tone="2"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 46L90 12"/></svg><b lang="zh">麻</b><span>má, hemp</span></button><button type="button" data-tone="3"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 28Q38 70 56 46T90 20"/></svg><b lang="zh">马</b><span>mǎ, horse</span></button><button type="button" data-tone="4"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 10L90 50"/></svg><b lang="zh">骂</b><span>mà, to scold</span></button>
+    </div>
+    <p class="cap">One syllable, four meanings. Press one to hear its shape as a hum.</p>
+    <figure><img src="motion/img/loquar-city.jpg" width="1280" height="720" loading="lazy" alt="A Loquar landing page in green and white: One city, wide open. You choose the way through."><figcaption>The same story in green and white, closer to a map.</figcaption></figure>
+    <div class="go end"><button class="btn" type="button" data-case="ocapex">Next: OCAPEX</button><button class="btn alt" type="button" data-shut>Back to the site</button></div>
+  </div>
+</section>
+<section class="case" id="case-ocapex" role="dialog" aria-modal="true" aria-labelledby="t-ocapex" hidden>
+  <div class="sheet">
+    <button class="btn alt shut" type="button" data-shut>Close</button>
+    <h2 id="t-ocapex" tabindex="-1">OCAPEX</h2>
+    <p class="line">A student-run music nonprofit I founded in 2022. I designed and rebuilt its website.</p>
+
+    <figure><img src="motion/img/ocapex-home.jpg" width="1440" height="900" loading="lazy" alt="OCAPEX home page: a student violinist shakes hands with an audience member beside the headline Student musicians bringing music to those who need it the most"><figcaption>The home page opens on the moment after a concert, not on a logo.</figcaption></figure>
+    <dl class="nums"><div><dt>Performances</dt><dd>50+</dd></div><div><dt>People reached</dt><dd>3,000+</dd></div><div><dt>Student musicians</dt><dd>70+</dd></div></dl>
+    <p class="cap">Totals for the whole organisation, September 2026.</p>
+    <div class="two">
+      <div><h3>The problem</h3><p>Two readers with different needs: a care home that wants a concert, and a student who wants to play in one.</p></div>
+      <div><h3>The idea</h3><p>Two buttons follow you everywhere, Host a visit and Join. Photographs carry the rest, laid down like prints on a table.</p></div>
+    </div>
+    <div class="pair"><figure><img src="motion/img/ocapex-impact.jpg" width="1440" height="900" loading="lazy" alt="The Impact page: a short paragraph beside three overlapping concert photographs"></figure><figure><img src="motion/img/ocapex-programs.jpg" width="1440" height="900" loading="lazy" alt="The Programs page: the headline Four ways students use music to serve beside a list that opens"></figure></div>
+    <div class="go"><a class="btn" href="https://ocapex.com/">Visit ocapex.com</a></div>
+    <div class="go end"><button class="btn" type="button" data-case="resume">Next: My résumé</button><button class="btn alt" type="button" data-shut>Back to the site</button></div>
+  </div>
+</section>
+<section class="case" id="case-resume" role="dialog" aria-modal="true" aria-labelledby="t-resume" hidden>
+  <div class="sheet">
+    <button class="btn alt shut" type="button" data-shut>Close</button>
+    <h2 id="t-resume" tabindex="-1">My résumé</h2>
+    <p class="line">Hockey, research, music and school, on a frozen pond in pixels. Designed and coded by me.</p>
+
+    <figure><img src="motion/img/resume.jpg" width="1536" height="960" loading="lazy" alt="A pixel-art frozen pond at night: a boy in red earmuffs on a bench, a hockey net, a cabin with a smoking chimney and the name Leonardo Carvalho"><figcaption>The cabin holds five games. The moon leads somewhere too.</figcaption></figure>
+    <div class="two">
+      <div><h3>The problem</h3><p>A résumé is a list. Coaches, teachers and labs each want a different line of it, quickly.</p></div>
+      <div><h3>The idea</h3><p>A place instead of a list. Everything on the pond opens a part of the record, and the archive has all of it for anyone in a hurry.</p></div>
+      <div><h3>Before this one</h3><p>Five other editions of the same facts: a terminal, an editorial, a poster, a dim room and a desktop made of glass.</p></div>
+    </div>
+    <div class="go"><a class="btn" href="resume/">Open the résumé</a></div>
+    <div class="go end"><button class="btn" type="button" data-case="diva">Next: DIVA</button><button class="btn alt" type="button" data-shut>Back to the site</button></div>
+  </div>
+</section>
+
+<div id="dock">
+  <nav class="map" aria-label="Stops"><a href="#top"><span>Start</span></a><a href="#diva"><span>DIVA</span></a><a href="#loquar"><span>Loquar</span></a><a href="#ocapex"><span>OCAPEX</span></a><a href="#resume"><span>Résumé</span></a><a href="#worlds"><span>Worlds</span></a><a href="#services"><span>Services</span></a><a href="#play"><span>Play</span></a><a href="#contact"><span>Contact</span></a></nav>
+  <div id="peek" aria-hidden="true"><div><i class="p4"><b>D</b><b>I</b><b>V</b><b>A</b></i><img src="motion/img/loquar.jpg" alt=""><img src="motion/img/ocapex.jpg" alt=""><img src="motion/img/resume.jpg" alt=""></div></div>
+  <button type="button" id="pause" aria-pressed="false" aria-label="Pause background motion"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="ii" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go1" d="M8 5l11 7-11 7z"/></svg></button>
+</div>
+<div id="wipe" aria-hidden="true"></div>
+<script src="motion/js/gsap.min.js"></script>
+<script type="module" src="motion/js/site.js"></script>
+</body>
+</html>
