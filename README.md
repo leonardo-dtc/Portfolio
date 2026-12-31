@@ -15,7 +15,7 @@ Open <http://127.0.0.1:8778>. The preview server disables caching.
 | Address | What it is |
 | --- | --- |
 | `/` | The front page: `index.html`, with its files in `motion/` |
-| `/splash/` | Splash page. One original story, told in its six biggest moments and inked live from 3D scenes |
+| `/splash/` | Splash page. Six moments from fiction, inked live from 3D scenes. Fan-made, not affiliated with their owners |
 | `/tempad/` | TemPad. A fan-made, working time-door remote. Not affiliated with Marvel or Disney |
 | `/attic/` | Attic. Twelve old games rebuilt from scratch, run from a terminal |
 | `/music-box/` | Music Box. A drum of blocks that plays a tune, or a name |
