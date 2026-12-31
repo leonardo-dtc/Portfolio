@@ -46,7 +46,7 @@ export class Term {
       case 'exit': case 'quit': case 'logout': case 'home': this.say('Mind the ladder.'); return h.leave();
       case 'pause': case 'resume': return this.say(h.pause(v === 'pause') ? 'Everything holds still.' : 'Running again.');
       case 'history': this.view = true; this.past.slice(-12).forEach(p => this.put([['  ' + p, INK]], { links: [[0, 38, p]], ...tall })); return;
-      case 'theme': case 'color': case 'colour': { const t = ['amber', 'green', 'white'].find(q => q === arg); if (!t) { this.note = 'theme amber, green or white'; return this.put([['amber', LIT], [', ', DIM], ['green', LIT], [' or ', DIM], ['white', LIT]], { links: [[0, 5, 'theme amber'], [7, 5, 'theme green'], [16, 5, 'theme white']], ...tall }); } h.theme(t); return this.say(`The screen is ${t} now.`); }
+      case 'theme': case 'color': case 'colour': { const t = ['amber', 'green', 'white'].find(q => q === arg); if (!t) { this.note = 'theme amber, green, or white'; return this.put([['amber', LIT], [', ', DIM], ['green', LIT], [' or ', DIM], ['white', LIT]], { links: [[0, 5, 'theme amber'], [7, 5, 'theme green'], [16, 5, 'theme white']], ...tall }); } h.theme(t); return this.say(`The screen is ${t} now.`); }
       case 'sound': case 'mute': { const on = arg === 'on' || (arg !== 'off' && v !== 'mute' && !h.sound()); return this.say(h.sound(on) ? 'Sound is on.' : 'Sound is off.'); }
       case 'lights': case 'light': case 'lamp': return this.say(h.lights(arg) ? 'The bulb is on.' : 'Dark again. Better for the screens.');
       case 'random': { const q = GAMES[Math.random() * GAMES.length | 0]; this.put(q.name); return h.play(q.id); }

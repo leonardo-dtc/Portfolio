@@ -8,19 +8,17 @@ Written 2026-12-30, when the new front page moved into this repository. For Leon
 - The front page took its place: `index.html`, with everything else it needs in `motion/`.
 - Five side sites came in as folders: `splash/`, `tempad/`, `attic/`, `music-box/`, `four-deep/`.
 - `resume/` is new, and is one small redirect.
-- `v2/` to `v6/` were not touched, by a single byte.
+- `v2/` to `v5/` were not touched, by a single byte. `v6/` has been worked on since (below).
 
 Old addresses still work: `/low-detail.html` goes to `v1/low-detail.html`, and the terminal edition's deep links, such as `/#research/genuvalens`, go to `v1/`.
 
-## For the pixel edition
+## The pixel edition
 
-`v6/` is what "My résumé" opens. Nothing in it had to change, but three things are worth knowing.
+`v6/` is what "My résumé" opens. It is the main record of what Leonardo does, and a part of this site: a signpost at the left end of its shore leads back to `../`, and its Variations box starts folded, so a visitor meets the pond first.
 
-1. **It has no way back to the front page.** Every side site has one. In v6 it should be something in the world and not a button in the menu: a signpost, or a door. Point it at `../`.
-2. **The Variations bar is the first thing a visitor meets.** It starts open on a first visit, which suits comparing and not visiting. Once the front page links here, consider starting it folded.
-3. **Its README names files that are not in the repository:** `TEXT.md`, `BUILD.md`, `REFERENCES.md`, `AUDIO-PLAN.md` and `dev/retired/`. If they exist on one computer only, commit them before anything else.
+Its working notes (`BUILD.md`, `TEXT.md`, `CONTENT.md`, `REFERENCES.md`, `AUDIO-PLAN.md`, `KRILLION.md`, `notes/`, `dev/`), its scripts (`tools/v6-*`), and `private/` stay on Leonardo's computer. `v6/README.md` says so. `.gitignore` keeps `v6/private/`, `v6/TEXT.md`, and `v6/CONTENT.md` out of any commit.
 
-The front page shows a picture of v6 (`motion/img/resume.jpg`, 1536 by 960) and describes it in `index.html`, under `case-resume`. If v6 changes its look, retake the picture. If it changes its name for things, change the words.
+The front page shows a picture of v6 (`motion/img/resume.jpg`, 1536 by 960) and describes it in `index.html`, under `case-resume`. If v6 changes its look, retake the picture: open `v6/?sky=night#home` in a window of that size. If it changes its name for things, change the words.
 
 ## Changing something
 
