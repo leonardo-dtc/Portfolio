@@ -1,8 +1,48 @@
 /* v6 · arcade.css: the games to choose from, inside the warming hut
-   (arcade.js, the layer .layer--arcade; the hut on the pond is in pond.css).
+   (arcade.js, the layer .layer--arcade; the hut on the pond is in pond.css), its
+   shelf of what has been found, and the note that says there is something new on
+   it (secrets.js).
    The cartridges are hotspots (V6.ui.hotspot) whose plates carry the games'
    titles. Like the things on the pond, they draw their own focus on the
    canvas (hot.js: the spark ring and four corner brackets breathing a pixel),
    so the shell's HTML ring, its fallback, would only double it here. Each
    one's description (what you do, the best score) is a .sr-only span. */
 .layer--arcade .hot:focus-visible { outline: none; box-shadow: none; }
+
+/* the shelf: a compartment each, with the journeys' card (journey.css), which
+   stands beside the case (arcade.js, seatCard) */
+.layer--arcade > .finds { position: absolute; inset: 0; pointer-events: none; }
+.finds > .hot { pointer-events: auto; }
+.finds .plate { white-space: normal; width: max-content; max-width: min(calc(var(--t) * 150), calc(100vw - 24px)); text-align: left; }
+.finds .hot.on .plate { color: var(--text); }
+.finds .hot.on .card-t { color: var(--name); }
+.finds .hot.on .card-a { color: var(--sub); }
+.motion-on .finds .hot.on .plate { animation: none; }
+/* a compartment is the whole target: none of the shell's margin with a mouse, a finger's 44 px with a finger (the nearest wins) */
+.finds .hot::after { left: 0; right: 0; top: 0; bottom: 0; }
+@media (pointer: coarse) {
+  .finds .hot::after {
+    left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+    top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+/* the note (secrets.js): in #ui, over the art and under every lit card (z 3), the
+   HUD and a transition. secrets.js seats it and steps it up out of its own foot */
+.note { position: fixed; z-index: 2; cursor: var(--cur-hand, pointer); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+html[data-trip] #ui > .note { pointer-events: none; }   /* on a journey what it lies over can still be clicked */
+.note-in { display: flex; align-items: center; gap: calc(var(--t) * 5); padding: calc(var(--t) * 4) calc(var(--t) * 7) calc(var(--t) * 4) calc(var(--t) * 4); width: max-content; max-width: calc(100vw - 32px); }
+/* the trinket in a compartment of the case */
+.note-pic {
+  flex: none; display: flex; align-items: flex-end; justify-content: center;
+  width: calc(var(--t) * 26); height: calc(var(--t) * 25); padding-bottom: calc(var(--t) * 2);
+  background:
+    linear-gradient(#a8766c 0 0) var(--t) calc(100% - var(--t)) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(#2f2129 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(var(--t) * 2) no-repeat,
+    linear-gradient(#2f2129 0 0) var(--t) var(--t) / var(--t) calc(100% - var(--t) * 2) no-repeat,
+    linear-gradient(#4a3236 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 2) no-repeat,
+    var(--outline);
+}
+.note-pic img { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.note-line { color: var(--sub); text-wrap: balance; }
+.note-name { color: var(--text); }

@@ -24,7 +24,9 @@
      V6.space.helmet(g, hx, hy, facing, { glass, frost, open })   over a head at (hx, hy)
      V6.space.figure({ action, frame, facing, suit, helmet, pack }) -> a 72 x 72 Surface,
                 his middle in its middle, for V6.space.spin
-     V6.space.spin(g, surface, cx, cy, angle, { outline })   turned any way, nearest pixel */
+     V6.space.spin(g, surface, cx, cy, angle, { outline })   turned any way, nearest pixel
+     V6.space.seen   the last picture of him that a scene spun onto the stage: { s, x, y, a }. The films
+                draw that same one over a ship's hull, so there is never a second of him */
 (function () {
   const V6 = window.V6 = window.V6 || {};
   if (!V6.leo || !V6.space) return;
@@ -160,13 +162,14 @@
     V6.leo.pose(s, x, y, { outfit: o.suit ? 'astro' : 'base', action: o.action, frame: o.frame, facing: o.facing });
     if (o.helmet) helmet(s, hx, hy, o.facing);
     if (FIG.size > 60) FIG.clear();
-    FIG.set(key, s);
+    s.him = true; FIG.set(key, s);
     return s;
   };
   V6.on('look', () => FIG.clear());
   N.spin = function (g, s, cx, cy, ang, o) {
     const c = Math.cos(ang), q = Math.sin(ang), w = s.W, h = s.H, R = Math.ceil(Math.hypot(w, h) / 2);
     cx = Math.round(cx); cy = Math.round(cy);
+    if (s.him && g === V6.screen) N.seen = { s, x: cx, y: cy, a: ang };
     const at = (x, y) => { const u = Math.floor(x * c + y * q + w / 2), v = Math.floor(-x * q + y * c + h / 2); return u >= 0 && v >= 0 && u < w && v < h ? s.buf[v * w + u] : 0; };
     const ring = o && o.outline ? col(o.outline) : 0;
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {

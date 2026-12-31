@@ -125,6 +125,8 @@
 
 /* ---------------------------------------------------------- the smaller forms */
 .stage-ui--titled .stage-pr { display: none; }
+/* the full program names the player in the piece's own row, so its foot has only the year */
+.stage-ui:not(.stage-ui--titled, .stage-ui--short, .stage-ui--tight) .stage-cr-w { display: none; }
 .stage-ui--short .stage-pieces, .stage-ui--tight .stage-pieces { display: flex; gap: calc(var(--t) * 2); }
 .stage-ui--short .stage-li + .stage-li, .stage-ui--tight .stage-li + .stage-li { margin-top: 0; }
 /* the composers' names instead of the titles; the titles and the recordings
@@ -199,10 +201,8 @@
     var(--panel);
 }
 
-/* windows open from their middle in four steps, contents on the last (the
-   panel's own, v6.css, 02 notes T16) */
-.motion-on .stage-ui.pop .stage-card-f { animation: open-frame 0.133s steps(1, end) both; }
-.motion-on .stage-ui.pop .stage-card-in { animation: open-content 0.133s steps(1, end) both; }
+/* it comes up as the panel beside it does, frame and words together (v6.css, win-in) */
+.motion-on .stage-ui.pop .stage-card-f, .motion-on .stage-ui.pop .stage-card-in { animation: win-in 0.22s steps(1, end) both; }
 
 @media (forced-colors: active) {
   .stage-piece[aria-pressed="true"] { outline: 1px solid CanvasText; }

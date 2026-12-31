@@ -2,13 +2,13 @@
 /* v6 · archive-strata.js · Archive 2, the strata: the whole record as a cut
    through the ground.
 
-   A thin surface strip at the top holds the four places he has lived, in his
-   order along the year axis (V6.data.regions: Beijing, Ontario, South Florida,
-   Groton), and Leonardo in his base outfit with a shovel on his back. The strip
+   A thin surface strip at the top holds the four places of V6.data.regions
+   (Beijing over the names, then Ontario, South Florida and Groton along the
+   year axis), and Leonardo in his base outfit with a shovel on his back. The strip
    has depth: the places stand on its back edge and what he digs lies right in
    front of them, and he walks a lane 2 to 3 px nearer, so he passes in front of
    all of it and never through it (K.lane). Under it
-   a ruler of years in the small font, the early years compressed (2016 to 2025
+   a ruler of years in the small font, the early years compressed (2014 to 2025
    take 44 % of the width; nearly every single moment is in 2025 and 2026).
    Then five layers of rock, one per topic, in V6.data.topics order, named at
    the left by an HTML chip in Crease and alternating slate and plum (04 notes,
@@ -66,7 +66,7 @@
    - Phones: the time axis keeps its direction and the ground pans sideways
      (drag, or Tab to an entry, or follow Leonardo); the layer names move to a
      header line above each layer. A stage too short for every layer pans up
-     and down as well, so all 25 entries stay reachable and visible. */
+     and down as well, so all 20 entries stay reachable and visible. */
 (function () {
   const V6 = window.V6 = window.V6 || {};
   const doc = document;
@@ -77,7 +77,7 @@
     surf: 2,                  // rows of snow, sand or paving from his feet down
     lane: 3,                  // rows of it behind him: the places stand on its back edge, so their feet end 3 rows above his
     ruler: 7,                 // topsoil: a tick row, the 5 px digits, a margin
-    early: 0.44,              // share of the timeline for 2016 to 2025
+    early: 0.44,              // share of the timeline for 2014 to 2025
     pad: [0, 2],              // extra rows above and below the rows of a layer (row pitches: LEVELS)
     gap: 3,                   // px between things sharing a row
     walk: { max: 1.2, base: 16.7, top: 150 },   // s; px/s (leo.js walks at 16.7)
@@ -91,7 +91,7 @@
     reveal: { delay: 0.4, step: 0.06 },          // the first-reveal flash, once a session, in time order
     cam: 10                   // camera easing rate (1/s) on phones
   };
-  const Y0 = 2016, YM = 2025;
+  const Y0 = 2014, YM = 2025;
 
   /* ---------------------------------------------------------------- data */
   const data = () => V6.data;
@@ -429,7 +429,7 @@
   }
 
   /* --------------------------------------------------------- the year axis
-     2016 to 2025 at one scale, 2025 to now at a wider one; whole pixels */
+     2014 to 2025 at one scale, 2025 to now at a wider one; whole pixels */
   function axis(x0, x1, now) {
     const span = x1 - x0, E = Math.round(span * K.early);
     const se = E / (YM - Y0), sl = (span - E) / Math.max(0.25, now - YM);
@@ -462,14 +462,14 @@
       /* ------------------------------------------------ the overlay (DOM) */
       const desc = doc.createElement('p');
       desc.className = 'sr-only';
-      desc.textContent = 'My record as layers of ground, one layer per topic, from 2016 to now. Lines are things that lasted; gems are single moments.';
+      desc.textContent = 'This is my record drawn as layers of ground, one for each topic, from 2014 to now. A line is something that lasted, and a gem is a single moment.';
       layer.appendChild(desc);
       const drag = doc.createElement('div');
       drag.className = 'st-drag';
       drag.hidden = true;
       layer.appendChild(drag);
 
-      const items = [], byIndex = {}, chips = {}, groups = {};
+      const items = [], byIndex = {}, chips = {}, groups = {}, AGAIN = 'Tap again to open it';
       D.topics.forEach(tp => {
         const grp = doc.createElement('div');
         grp.className = 'st-band';
@@ -496,14 +496,37 @@
           const btn = V6.ui.hotspot(grp, {
             x: 0, y: 0, w: 8, h: 8, label: e.t + ', ' + e.when, plate: 'top', className: 'st-hot',
             onEnter: () => enter(it), onLeave: () => leave(it),
-            onActivate: ev => { if (!sinceDrag()) activate(it, ev); }
+            onActivate: ev => { if (!sinceDrag()) press(it, ev); }
           });
-          V6.hot.track(btn, it.key);
+          V6.hot.track(btn, it.key, { visit: false });
           plate(btn, e);
           it.btn = btn;
+          aim(it);
           items.push(it); byIndex[e.i] = it;
         });
       });
+      /* a vein can be as long as the screen: its plate stands over the place on it that is
+         pointed at and stays there, and only when the pointer would leave the plate's width
+         does it come along (el._aim, seat() in main.js). A key has it over the middle of
+         the part in sight. */
+      function aim(it) {
+        const b = it.btn;
+        it.px = null; it.ax = 0;                      // the pointer's x and the plate's, CSS px
+        b._aim = (r, first, w) => {
+          const a = Math.max(r.left, 0), z = Math.min(r.right, window.innerWidth);
+          if (it.px === null || z <= a) it.ax = (a + z) / 2;
+          else if (first) it.ax = it.px;
+          else it.ax = Math.max(it.px - w * 0.42, Math.min(it.ax, it.px + w * 0.42));
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, cx: Math.max(a, Math.min(z, it.ax)) };
+        };
+        b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') it.px = ev.clientX; }, true);
+        b.addEventListener('pointermove', ev => {
+          if (ev.pointerType !== 'mouse' || !LY) return;
+          it.px = ev.clientX;
+          if (it.box) V6.ui.move(b, it.box.x - st.camShown, it.box.y - st.camYShown, it.box.w, it.box.h);
+        });
+        b.addEventListener('pointerleave', () => { it.px = null; });
+      }
       function plate(btn, e) {
         const pl = btn.querySelector('.plate');
         if (!pl) return;
@@ -518,7 +541,8 @@
         const tx = doc.createElement('span'); tx.className = 'st-pt';
         const a = doc.createElement('span'); a.className = 'st-pa'; a.textContent = e.t;
         const b = doc.createElement('span'); b.className = 'st-pw'; b.textContent = e.when;
-        tx.append(a, b); pl.appendChild(tx);
+        const c = doc.createElement('span'); c.className = 'st-pw st-pg'; c.textContent = AGAIN + '.';
+        tx.append(a, b, c); pl.appendChild(tx);
       }
 
       /* ------------------------------------------------------------ state */
@@ -636,7 +660,7 @@
         const bedY = y;
         /* the places, each under its own years */
         const R = D.regions, from = k => (R.find(r => r.key === k) || {}).from;
-        const span = (k, next) => [k === 'beijing' ? 0 : ax.X(from(k)), next ? ax.X(from(next)) : CW];
+        const span = (k, next) => [ax.X(from(k)), next ? ax.X(from(next)) : CW];
         const places = [
           { key: 'beijing', name: 'Beijing', cx: Math.max(14, Math.floor((x0 - 2) / 2)), span: [0, x0] },
           { key: 'ontario', name: 'Ontario', cx: ax.X((from('ontario') + from('florida')) / 2), span: span('ontario', 'florida') },
@@ -753,11 +777,11 @@
         const W = LY.CW, sm = { size: 'small' };
         const xn = ax.X(D.NOW);
         const nowW = V6.font.measure('NOW', sm), nowX = Math.min(W - nowW - 1, xn - nowW - 2);
-        // the labels first: 2016, then the years that fit without touching
+        // the labels first: 2014, then the years that fit without touching
         // labels keep 8 px of soil between them so the years never run together
         const used = [[nowX - 8, nowX + nowW + 8]], placed = [], late = [];
         for (let yr = YM + 1; yr <= Math.floor(D.NOW); yr++) late.push(yr);
-        for (const yr of [Y0, YM].concat(late, [2020, 2018, 2022, 2024, 2019, 2017, 2021, 2023])) {
+        for (const yr of [Y0, YM].concat(late, [2020, 2018, 2022, 2016, 2024, 2019, 2017, 2021, 2023, 2015])) {
           if (yr > D.NOW) continue;
           const t = String(yr), w = V6.font.measure(t, sm), x = ax.X(yr) + 2;
           if (x + w > W - 1 || used.some(u => x < u[1] && x + w > u[0])) continue;
@@ -928,6 +952,40 @@
         const digX = it.gem ? it.cx : Math.max(it.a + 3, Math.min(it.b - 3, L.x));
         const facing = digX > L.x ? 1 : digX < L.x ? -1 : L.facing;
         return { digX, facing, standX: Math.max(4, Math.min(LY.CW - 4, digX - facing * 7)) };
+      }
+      /* a finger has no hover and covers three rows (they are 8 to 16 CSS px apart): its first tap names
+         what it is nearest to and the second one opens it, as on the shelf and on the journeys. What the
+         browser says about a finger's coming and going is kept from the buttons, or a neighbor would light first */
+      let finger = false, held = null;
+      doc.addEventListener('pointerdown', ev => { finger = ev.pointerType === 'touch' || ev.pointerType === 'pen'; if (held && (!ev.target.closest || !ev.target.closest('.st-hot'))) hold(null); }, true);
+      for (const k of ['pointerenter', 'pointerleave']) layer.addEventListener(k, ev => {
+        if (ev.isTrusted && (ev.pointerType === 'touch' || ev.pointerType === 'pen') && ev.target !== layer) ev.stopPropagation();
+      }, true);
+      function hold(it) {
+        if (held && held !== it) held.btn.dispatchEvent(new Event('pointerleave'));
+        held = it;
+        layer.classList.toggle('st-held', !!it);
+        if (it) it.btn.dispatchEvent(new Event('pointerenter'));
+      }
+      function nearest(it, ev) {
+        let best = it, bd = 1e9;
+        for (const q of items) {
+          const r = q.btn.getBoundingClientRect(), d = Math.hypot(Math.max(0, r.left - ev.clientX, ev.clientX - r.right), ev.clientY - (r.top + r.bottom) / 2);
+          if (d < bd) { bd = d; best = q; }
+        }
+        return best;
+      }
+      function press(it, ev) {
+        if (finger && ev && ev.detail > 0) {
+          it = nearest(it, ev);
+          const digging = st.seq && st.seq.it === it, first = held !== it;
+          it.px = ev.clientX;
+          if (!digging) hold(it);
+          it.btn.focus({ preventScroll: true });
+          if (first && !digging) { if (st.seq) cancel(); V6.ui.say(it.e.t + ', ' + it.e.when + '. ' + AGAIN + '.'); return; }
+          hold(null);
+        }
+        activate(it);
       }
       function activate(it) {
         if (!LY) return;
@@ -1303,7 +1361,7 @@
         if (!dragS || ev.pointerId !== dragS.id) return;
         const dx = LY.pan ? (ev.clientX - dragS.x) / LY.px : 0, dy = LY.vpan ? (ev.clientY - dragS.y) / LY.px : 0;
         if (!dragS.moved && Math.max(Math.abs(dx), Math.abs(dy)) > 3) {
-          dragS.moved = true;
+          dragS.moved = true; hold(null);
           try { layer.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
         }
         if (dragS.moved) {
@@ -1402,7 +1460,7 @@
               st.revealAt = V6.t + K.reveal.delay;
             }
           } else setSel(params.topic || null, false);
-          if (params.entry !== null && params.entry !== undefined) {
+          if (byIndex[params.entry]) {   // not for the sound credits: a page, but no find
             const mine = st.card === params.entry;
             if (!mine) { if (st.seq) cancel(); snapTo(params.entry); }
             st.card = params.entry;
@@ -1416,6 +1474,7 @@
         },
         hide() {
           if (st.seq) cancel();
+          hold(null);
           st.digging = false; layer.classList.remove('is-digging');
           // a hidden layer fires no pointerleave: let go of whatever was pointed at or focused
           // (V6.ui.release resets the button; hot.js keeps its own hover flag, reset here)

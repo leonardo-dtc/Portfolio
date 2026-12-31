@@ -3,11 +3,15 @@
    the bottom, the title, pause and game over windows over the middle of the
    play area, and keycap buttons on touch screens. */
 
-/* while a game is on screen the variations step aside; on phones the view
-   tabs too (the bar's Games button leads back) */
+/* while a game is on screen the variations step aside; on phones the
+   views too (the bar's Games button leads back), and the sound key stands alone
+   in the corner where the variations were */
 html[data-view="games"]:not([data-game=""]) #vars { display: none; }
 @media (max-width: 759px) {
-  html[data-view="games"]:not([data-game=""]) .tabs { display: none; }
+  html[data-view="games"]:not([data-game=""]) .tabs { left: auto; right: calc(var(--gut) + var(--t)); top: var(--gut); bottom: auto; padding: 0; background: none; }
+  html[data-view="games"]:not([data-game=""]) .tabs::before { content: none; }
+  html[data-view="games"]:not([data-game=""]) .tabs .tab[data-view] { display: none; }
+  html[data-view="games"]:not([data-game=""]) .tabs .tab--sound::after { content: ""; position: absolute; inset: calc(var(--t) * -5); }      /* a finger needs 44 px */
 }
 html[data-view="games"] #stage { touch-action: none; }
 html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -70,7 +74,7 @@ html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; us
 }
 /* the main action: a lit keycap face on the same frame */
 .btn--go { --f: var(--key-face); --hi-edge: var(--key-rim); --lo-edge: var(--key-depth); color: var(--deep); }
-.btn--go:hover, .btn--go:focus-visible { --f: var(--key-hover); --hi-edge: var(--key-rim); color: var(--deep); }
+.btn--go:hover, .btn--go:hover:not(:disabled), .btn--go:focus-visible { --f: var(--key-hover); --hi-edge: var(--key-rim); color: var(--deep); }
 .motion-on .game-win.pop { animation: open-content 0.133s steps(1, end) both; }
 
 /* ------------------------------------------------------------- touch buttons */
@@ -139,6 +143,13 @@ html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; us
 .pad--dirs.is-side > .pad-dirs--row .pad-right { margin-left: auto; }
 /* a word on a key of the cross may be wider than its cell: let the key grow over the gap */
 .pad-dirs:not(.pad-dirs--row) .pad-btn { padding: 0 var(--t); justify-self: center; }
+/* while a window is open the keys do nothing: they wait under it, as quiet as Pause does */
+.game-win:not([hidden]) ~ .game-pad { z-index: 2; }
+.game-win:not([hidden]) ~ .game-pad .pad-btn { --kf: var(--panel); --kr: #634b5c; color: var(--muted); pointer-events: none; }
+/* and where it would lie half over them they are gone until he plays */
+@media (min-aspect-ratio: 1/1) and (max-width: 799px) {
+  .game-win:not([hidden]) ~ .game-pad { visibility: hidden; }
+}
 .pad-btn.is-down, .pad-btn[aria-pressed="true"] { --kf: var(--key-face); --kr: var(--key-rim); --kd: var(--key-depth); color: var(--deep); transform: translateY(var(--t)); }
 
 @media (max-width: 759px) {
@@ -151,4 +162,9 @@ html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; us
 @media (max-width: 379px) {
   .pad-acts { gap: calc(var(--t) * 2); }
   .pad-acts .pad-btn { min-width: calc(var(--t) * 34); padding: 0 calc(var(--t) * 3); }
+}
+@media (max-width: 349px) {
+  .game-win { padding: calc(var(--t) * 5) calc(var(--t) * 6) calc(var(--t) * 6); }
+  .pad-dirs { grid-template-columns: repeat(3, calc(var(--t) * 24)); gap: var(--t); }
+  .pad-dirs:not(.pad-dirs--row) .pad-btn { min-width: calc(var(--t) * 24); }
 }

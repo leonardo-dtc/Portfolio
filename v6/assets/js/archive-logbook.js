@@ -3,7 +3,7 @@
 
    A desk at night under a lantern (lit by the sky by day): an open logbook
    with two paper pages, a spine, a ribbon and a pencil. The whole record, all
-   25 entries of V6.data, is written on the pages as HTML in Crease, ink on
+   20 entries of V6.data, is written on the pages as HTML in Crease, ink on
    paper, grouped by period with literal headings derived from the data: Now
    (the ongoing entries), then each year since Groton (y0), then Before Groton.
    Each row is the entry's icon, its title and when. Tabs on the head of the
@@ -415,7 +415,7 @@
         while (fit < tabs.length && xx + g.tabW[fit] <= g.tabX1) { xx += g.tabW[fit] + 1; fit++; }
         g.tabFront = Math.max(1, fit);
         g.tabRows = g.tabFront < tabs.length ? 2 : 1;
-        const tabsH = tabH + (g.tabRows > 1 ? tabH - 3 : 0);
+        const tabsH = tabH + (g.tabRows > 1 ? tabH - 1 : 0);   // the chosen tab in front stands 2 px higher: never over the names behind it
         // vertically: the tabs, the book, its front edge, its shadow
         let by = top + tabsH - 1;
         if (!two) by = Math.max(by, top + lantern.h + 2);    // on one page the lantern stands above the book
@@ -463,7 +463,7 @@
         // where the front row leaves a gap
         const rest = tabs.filter(tb => tb.back);
         let bx = g.tabX1 - rest.reduce((a, tb) => a + tb.w + 1, -1);
-        for (const tb of rest) { tb.x = bx; tb.y = yF - (g.tabH - 3); tb.reach = g.tabH - 3; bx += tb.w + 1; }
+        for (const tb of rest) { tb.x = bx; tb.y = yF - (g.tabH - 1); tb.reach = g.tabH - 1; bx += tb.w + 1; }
       }
       function moteArea(g) {
         return V6.sky === 'day' ? { x: g.beam.x, y: g.beam.y, w: g.beam.w + 24, h: g.beam.h }
@@ -700,8 +700,9 @@
         V6.place(slip, x, 0, w);
         slip.className = 'lb-slip at';
         slip.style.height = '';
+        slipNote.classList.remove('is-cut');
         slip.hidden = false;
-        const h = Math.ceil(slip.getBoundingClientRect().height / px);
+        const full = slip.getBoundingClientRect().height, h = Math.ceil(full / px);
         const lines = Math.ceil((h + 1) / Lp);            // whole lines of the page it lies on
         const top = n => q.ty + n * Lp;                   // just under the rule above line n, which carries the feet of the writing there
         // what the facing page has written on each line: the slip starts and
@@ -716,12 +717,22 @@
           n = startOf(Math.max(0, Math.min(it.line, q.lines - lines)));
           m = Math.min(q.lines, endOf(Math.min(q.lines, n + lines)));
           side = it.page === 0 ? 'l' : 'r';                 // the tail points back at the row
-        } else if (it.line + it.lines + lines <= q.lines) {
+        } else if (it.line + it.lines + lines <= q.lines || (it.line < lines && it.line < q.lines - it.line - it.lines)) {   // or neither has room for all of it, and there is more under
           n = it.line + it.lines; m = Math.min(q.lines, endOf(n + lines)); side = 'u';   // under the row
         } else {
           m = it.line; n = startOf(Math.max(0, m - lines)); side = 'd';                 // over it
         }
         slip.style.height = ((m - n) * Lp - 1) * px + 'px';
+        /* a note longer than the room on a low page (a phone on its side) ends on a
+           whole line with an ellipsis, the entry's page has all of it; with room for
+           less than two lines of it there is no slip */
+        const over = full - ((m - n) * Lp - 1) * px;
+        if (over > 0.5) {
+          const fits = Math.floor((slipNote.offsetHeight - over) / (parseFloat(getComputedStyle(slipNote).lineHeight) || 24) + 0.01);
+          if (fits < 2) { hideSlip(); return; }
+          slipNote.style.setProperty('--lines', fits);
+          slipNote.classList.add('is-cut');
+        }
         const y = top(n);
         V6.place(slip, x, y, w);
         slip.classList.add('lb-slip--' + side);
@@ -1226,7 +1237,7 @@
       const inst = {
         show(view, params, info) {
           const t = params && params.topic ? params.topic : null;
-          const entry = params && params.entry !== null && params.entry !== undefined ? params.entry : null;
+          const entry = params && D().entries[params.entry] ? params.entry : null;   // the sound credits are a page, not a row
           if (info && info.enter) {
             // back in the archive: the book opens where the ribbon was left, if
             // the tab is the same; a card's entry opens at its own page, with the

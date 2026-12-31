@@ -496,6 +496,8 @@
     insts[id] = { id, def, inst, layer };
     return insts[id];
   }
+  /** make a scene before anybody goes there (main.js, in idle time) */
+  V6.prepare = id => ensure(id).inst;
   /** put a scene on screen (main.js calls this) */
   V6.show = function (id, view, params) {
     const next = ensure(id);
@@ -577,6 +579,7 @@
       };
       watchDpr();
     }
+    const st = document.getElementById('stage'); if (st) st.addEventListener('scroll', () => { st.scrollTop = st.scrollLeft = 0; });      // it never scrolls: a browser without overflow: clip moves it to a focused target at the edge
     root.addEventListener('pointermove', e => pointerEvent('move', e));
     root.addEventListener('pointerdown', e => pointerEvent('down', e));
     root.addEventListener('pointerup', e => pointerEvent('up', e));

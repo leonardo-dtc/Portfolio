@@ -59,6 +59,8 @@
   const NAMES = { hair: 'Hair style', hairColour: 'Hair color', topColour: 'Top color', hatColour: 'Headwear color', gear: 'Goalie gear' };
   /* rows that only the everyday clothes show: changing one shows them */
   const EVERYDAY = { top: 1, topColour: 1, trousers: 1, shoes: 1, headwear: 1, hatColour: 1, scarf: 1, case: 1 };
+  /* rows the goalie's mask hides: changing one takes the gear off, so that it shows */
+  const MASKED = { eyes: 1, brows: 1, hair: 1, hairColour: 1, glasses: 1 };
 
   let dlg = null, opener = null, rowsEl = null, cv = null, ctx = null, img = null, surf = null;
   let raf = 0, last = 0, t = 0, Lp = null, statusT = 0;
@@ -86,7 +88,7 @@
     const head = el('div', 'look-head');
     const h = el('h2', 'look-title', 'Look');
     h.id = 'look-title'; h.tabIndex = -1;
-    const line = el('p', 'look-line', 'Each change shows in the scene behind.');
+    const line = el('p', 'look-line', 'Your choices change how I look all over the site.');
     line.id = 'look-line';
     head.append(h, line);
 
@@ -243,7 +245,7 @@
   }
   function changed(key) {
     setCode(L().encode(current()));
-    if (EVERYDAY[key] && pv.outfit !== 'base') dress('base', false);
+    if ((EVERYDAY[key] && pv.outfit !== 'base') || (MASKED[key] && pv.outfit === 'rink')) dress('base', false);
     if (key === 'gear' && pv.outfit !== 'rink') dress('rink', false);   // his goalie gear shows on the goalie
     describe();
   }

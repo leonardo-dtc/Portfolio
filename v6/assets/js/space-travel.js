@@ -28,7 +28,12 @@
      sheet, puff, bank, deck    clouds: balls of vapour lit from the upper left
      ladder    a sky that darkens in steps, up to the stars
      glare     the Sun as it stands near Mercury
-     rocket    his ship at any size and angle, jet and plasma round it
+     rocket    his ship at any size and angle, jet and plasma round it. He looks
+               out of it unless face is false: there is only ever one of him, so
+               a film says where he is in every frame (at the porthole, in the
+               lander's window, in the scene, or, for a beat, out of sight)
+     comeFor, dropOff    the ship comes up behind him and he is in it; it lets
+               him out and goes. The door is lit while he passes through it
      dust, spray    what a landing blows about, with air and without
      seat, berth    where a thing of the scene that is on stands, and his craft
      emptied, awaited    the picture he leaves and the one he comes to, his craft
@@ -352,12 +357,13 @@
   /* -------------------------------------------------------------- his ship */
   let FLEET = null;
   V6.on('look', () => { FLEET = null; });
-  /** the ship standing, at a few sizes; the small ones are the big one with rows and columns left out, and a new outline */
-  function fleet() {
-    if (FLEET) return FLEET;
-    const big = V6.make(46, 76, s => SH.draw(s, 23, 71, { face: true })), ink = col(INK), bare = V6.make(46, 76, s => { for (let i = 0; i < s.buf.length; i++) s.buf[i] = big.buf[i] === ink ? 0 : big.buf[i]; });
+  /** the ship standing, at a few sizes, with him in it or empty; the small ones are the big one with rows and columns left out, and a new outline */
+  function fleet(face) {
+    if (!FLEET) FLEET = {};
+    if (FLEET[face]) return FLEET[face];
+    const big = V6.make(46, 76, s => SH.draw(s, 23, 71, { face })), ink = col(INK), bare = V6.make(46, 76, s => { for (let i = 0; i < s.buf.length; i++) s.buf[i] = big.buf[i] === ink ? 0 : big.buf[i]; });
     const cut = k => { const w = Math.ceil(46 * k / 2) * 2 + 1, h = Math.ceil(76 * k / 2) * 2 + 1; return V6.outlined(V6.make(w, h, s => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) s.buf[y * w + x] = bare.get(23 + (x - (w >> 1)) / k, 38 + (y - (h >> 1)) / k); }), INK); };
-    return (FLEET = [{ k: 1, s: big }].concat([0.8, 0.64, 0.5, 0.4, 0.31].map(k => ({ k, s: cut(k) }))));
+    return (FLEET[face] = [{ k: 1, s: big }].concat([0.8, 0.64, 0.5, 0.4, 0.31].map(k => ({ k, s: cut(k) }))));
   }
   /** the exhaust, from (x, y) toward ang, len long and w wide, cooling as ship.flame does */
   function jet(g, x, y, ang, len, w, t) {
@@ -371,21 +377,22 @@
   }
   const BED = new V6.Surface(46, 112);
   /** the ship on its side as Uranus and Neptune draw it: standing in a frame of its own, laid over column for row */
-  function lying(g, x, y, f, t) {
-    BED.buf.fill(0); SH.draw(BED, 23, 70, { face: true, flame: f, t });
+  function lying(g, x, y, f, t, face) {
+    BED.buf.fill(0); SH.draw(BED, 23, 70, { face, flame: f, t });
     x = Math.round(x) - 37; y = Math.round(y) - 23;
     for (let v = 0; v < 112; v++) for (let u = 0; u < 46; u++) { const c = BED.buf[v * 46 + u]; if (c) g.p(x + v, y + u, c); }
   }
-  /** his ship, `size` px from nose to tail, its middle at (x, y), its nose toward ang. o = { flame, t, outline } */
+  /** his ship, `size` px from nose to tail, its middle at (x, y), its nose toward ang. o = { flame, t, outline, face (false: he
+      is not in it), door (open: only as it stands, at 66 px) } */
   function rocket(g, x, y, ang, size, o) {
     o = o || {};
-    const t = o.t || 0, f = o.flame || 0, M = Math.max(size, 20) + 30;
+    const t = o.t || 0, f = o.flame || 0, M = Math.max(size, 20) + 30, face = o.face !== false;
     if (x < -M || y < -M || x > g.W + M || y > g.H + M) return;
     if (size < 7) { g.p(x, y, WHITE); if (size > 3) { g.p(x - 1, y, FIRE[4]); g.p(x + 1, y, FIRE[4]); g.p(x, y - 1, FIRE[4]); g.p(x, y + 1, FIRE[4]); } return; }
     if (size < 17) { SH.mini(g, x, y, ang, { flame: f, t, outline: o.outline }); return; }
-    if (size === 66 && ang === PI) { lying(g, x, y, f, t); return; }
-    if (size === 66 && ang === UP) { SH.draw(g, Math.round(x), Math.round(y) + 33, { face: true, flame: f, t, outline: o.outline }); return; }   // as it stands on a landing
-    const Q = fleet(), k = size / 66; let b = Q[0];
+    if (size === 66 && ang === PI) { lying(g, x, y, f, t, face); return; }
+    if (size === 66 && ang === UP) { SH.draw(g, Math.round(x), Math.round(y) + 33, { face, door: o.door, flame: f, t, outline: o.outline }); return; }   // as it stands on a landing
+    const Q = fleet(face), k = size / 66; let b = Q[0];
     for (const q of Q) if (Math.abs(q.k - k) < Math.abs(b.k - k)) b = q;
     if (f > 0) jet(g, x - Math.cos(ang) * 27 * b.k, y - Math.sin(ang) * 27 * b.k, ang + PI, (8 + 26 * f) * b.k * (0.88 + 0.12 * Math.sin(t * 41)), 10 * b.k, t);
     N.spin(g, b.s, x, y, ang + PI / 2, { outline: o.outline });
@@ -435,14 +442,13 @@
   /** the picture space-earth.js draws: where its things are, asked of it or laid out as it lays them out */
   function earthView(F) {
     const W = F.W, H = F.H, s = shell(), on = here() === 'earth', l = s ? s._lo() : { top: 20, bot: H - 4, tall: H > W, mx: W >> 1, my: (H + 16) >> 1, fh: H - 24 };
-    const G = on ? rectOf('earth') : null, R = G ? G.w / 2 : Math.round(clamp(Math.min(l.fh * (l.tall ? 0.27 : 0.38), W * (l.tall ? 0.33 : 0.23)), 24, 74));
-    const e = G ? mid(G) : { x: l.mx + (l.tall ? 0 : Math.round(W * 0.02)), y: l.my + (l.tall ? -Math.round(l.fh * 0.02) : 4) };
+    const G = on ? rectOf('earth') : null, Q = N.globeAt(Object.assign({ W, H }, l)), R = G ? G.w / 2 : Q.R, e = G ? mid(G) : Q;
     const sun = on && rectOf('solar'), moon = on && rectOf('moon'), him = on && seat('me'), st = on && s._cur().inst._st;
     const E = { x: e.x, y: e.y, R, a: Math.min(R * 2.05, W / 2 - 9), b: R * (l.tall ? 0.62 : 0.42), lon: st ? st.lon : -62, turn: st ? st.clock * 1.4 : 0 };
     E.sun = sun ? Object.assign(mid(sun), { r: sun.w / 2 }) : { x: W - 34, y: l.top + 26, r: 9 };
     E.moon = moon ? Object.assign(mid(moon), { r: moon.w / 2 }) : { x: e.x + R * 1.7, y: e.y + R * 0.4, r: Math.max(5, Math.round(R * 0.14)) };
     const dx = E.moon.x - e.x, dy = E.moon.y - e.y; E.moon.front = dx * Math.sin(0.22) + dy * Math.cos(0.22) > 0;
-    E.him = him || { x: W * (l.tall ? 0.22 : 0.15), y: l.tall ? l.bot - 40 : l.my - l.fh * 0.1 };
+    E.him = him || Q.him;
     return E;
   }
   const GLOBE = { tilt: 0.38, roll: -0.14 };
@@ -475,25 +481,39 @@
     if (k > 0) path(g, E, true, k);
     if (front) luna(g, m.x, m.y, m.r);
   }
-  /** the end of every film to the Earth: the ship hovers where he will be, lets him out at u1 and goes */
-  function dropOff(g, E, u, u1, t, bob) {
-    const h = E.him, k = seg(u, u1, 0.985);
-    if (u < u1) { rocket(g, h.x, h.y + (bob || 0), UP, 66, { flame: 0.22 + 0.5 * seg(u, u1 - 0.035, u1), t }); return; }
-    const e = wind(k, 0.25), a = turnTo(UP, UP + 0.5, k), size = 66 * (1 - out(k, 1.6) * 0.95);
-    rocket(g, h.x + e * g.W * 0.16, h.y - e * (h.y + 24), a, size, { flame: 1, t });
+  /** he is where the scene has him now (he drifts a little) */
+  function follow(E) { E.him = here() === 'earth' && seat('me') || E.him; }
+  const COME = 250, OUTS = 520, HATCH = 130;                              // ms: how much longer a film is for him to get in, how long he takes to get out, how long the door is lit before he does
+  /** a film's sound, which waits until he is in */
+  const cue = (F, name) => { if (!F.S.cue) { F.S.cue = true; if (V6.sound && V6.sound.play) V6.sound.play(name, { delay: COME / 1000 }); } };
+  /** the end of every film to the Earth, q ms from the moment he is out (under 0: before it): the ship hovers where he will
+      be with its door lit, then it is empty and he is before it, and it goes off behind him. From q = 0 on the scene shows him:
+      what is drawn here is that same picture of him, over the hull */
+  function dropOff(g, E, q, t) {
+    const h = E.him;
+    if (q < 0) { rocket(g, h.x, h.y, UP, 66, { flame: 0.22, t, door: q > -HATCH }); return; }
+    const k = seg(q, 120, OUTS - 20), e = wind(k, 0.35), far = Math.min(h.y + 60, 230), size = lerp(66, 9, out(seg(k, 0.35, 1), 1.3));
+    if (k >= 1) return;
+    rocket(g, h.x + e * far * 0.42, h.y - e * far, turnTo(UP, UP + 0.4, soft(k)), size, { flame: 0.22 + 0.78 * seg(q, 70, 150), t, face: false, door: k <= 0 });
+    if (N.seen && Math.hypot(N.seen.x - h.x, N.seen.y - h.y) < 9) N.spin(g, N.seen.s, N.seen.x, N.seen.y, N.seen.a);
   }
-  /** the start of every film from the Earth: the ship comes in under him and he is aboard. Returns his picture without him */
+  /** what the ship finds when it comes for him: the picture (S.clean) without him, and him (S.him), as the scene drew him last */
   function pickUp(F) {
     const S = F.S;
     if (S.clean) return S.clean;
-    const E = S.E, W = F.W, H = F.H, sky = A.sky(W, H).buf, c = S.clean = F.old.slice();
-    for (let y = Math.max(0, Math.round(E.him.y) - 32); y < Math.min(H, E.him.y + 32); y++) for (let x = Math.max(0, Math.round(E.him.x) - 24); x < Math.min(W, E.him.x + 24); x++) if (Math.hypot(x - E.x, y - E.y) > E.R + 3) c[y * W + x] = sky[y * W + x];
+    const E = S.E, W = F.W, H = F.H, c = S.clean = F.old.slice(), v = new V6.Surface(W, H), m = new V6.Surface(W, H), n = N.seen;
+    overEarth(v, E, V6.t);
+    S.him = n && Math.hypot(n.x - E.him.x, n.y - E.him.y) < 9 ? n : null;
+    if (S.him) N.spin(m, n.s, n.x, n.y, n.a, { outline: P.cream }); else m.ell(E.him.x, E.him.y, 24, 32, P.cream);
+    for (let i = 0; i < c.length; i++) if (m.buf[i]) c[i] = v.buf[i];
     return c;
   }
-  /** the ship's way to him, 0..1: up from under the frame, and it slows */
-  function comeFor(g, E, k, t) {
-    const e = out(k, 2.4);
-    rocket(g, E.him.x - (1 - e) * 26, lerp(g.H + 60, E.him.y, e), UP + (1 - e) * 0.3, 66, { flame: 0.9 - 0.6 * k, t });
+  /** and how it comes, k 0..1: up from under the frame, empty, and behind him; its door is lit, he is in it, the door shuts */
+  function comeFor(g, F, k, t) {
+    const S = F.S, h = S.E.him, e = out(seg(k, 0, 0.58), 2.4), aboard = k >= 0.74;
+    g.buf.set(S.clean);
+    rocket(g, h.x - (1 - e) * 26, lerp(g.H + 60, h.y, e), e < 1 ? UP + (1 - e) * 0.3 : UP, 66, { flame: 0.9 - 0.68 * seg(k, 0, 0.6), t, face: aboard, door: k > 0.55 && k < 0.88 });
+    if (!aboard && S.him) N.spin(g, S.him.s, S.him.x, S.him.y, S.him.a);
   }
 
   /* ---------------------------------------------------- the pond's own sky */
@@ -547,16 +567,17 @@
   }
 
   /* ====================================================== pond and Earth */
-  N.film('pond>earth', { ms: 2200, open: 0.86, sound: 'film.launch', draw(g, u, F) {
-    const { W, H, S } = F, on = landed(F), t = V6.t;
+  N.film('pond>earth', { ms: 1892 + OUTS, open: 1892 / (1892 + OUTS), sound: 'film.launch', draw(g, v, F) {
+    const { W, H, S } = F, on = landed(F), t = V6.t, now = v * (1892 + OUTS), u = now / 2200;
     if (!S.K) {
       S.K = column(W, H); S.m = F.rect ? { x: Math.floor(mid(F.rect).x), y: Math.floor(mid(F.rect).y) } : { x: W - 46, y: 40 }; S.set = new Set(P.ladder[S.K.sky].map(col));
-      S.shore = shore(F.old, W, H, S.set); S.old = moonless(F.old, W, H, S.m, S.set);                           // the moon he clicked stays up while the pond falls away
+      S.shore = shore(F.old, W, H, S.set); S.old = moonless(F.old, W, H, S.m, S.set); S.me = onPond();                           // the moon he clicked stays up while the pond falls away
     } else gather(S.K);
     if (on && (!S.E || u < 0.3)) S.E = earthView(F);
     if (on) warm('earth', 'clouds');                                       // by then the scene has made the Earth's texture
     const E = S.E, K = S.K;
-    if (u >= 0.86 && E) { dropOff(g, E, u, 0.86, t, 0); return; }
+    if (on && E) follow(E);
+    if (now >= 1892 && E) { dropOff(g, E, now - 1892, t); return; }
     /* the camera: a dip, then up and up, and still at the end */
     const k = seg(u, 0.07, 0.76), D = -4 * Math.sin(PI * seg(u, 0, 0.11)) + 3.3 * H * soft(Math.pow(k, 0.94));
     const kg = seg(u, 0.42, 0.8), fire = { x: 0, y: 0, r: 58, C: VAPOUR.lit };
@@ -583,25 +604,26 @@
     if (E) {
       const k1 = seg(u, 0.2, 0.52), k2 = soft(seg(u, 0.54, 0.76));
       y = lerp(H + 70, H * 0.4, over(out(k1, 1.7), 0.7)); x = W * 0.5 + Math.sin(u * 40) * 1.2;
-      a = UP - Math.sin(PI * k2) * 0.75 * Math.sign(W * 0.5 - E.him.x); x = lerp(x, E.him.x, k2); y = lerp(y, E.him.y, k2); f = 1 - 0.78 * k2;
+      a = k2 >= 1 ? UP : UP - Math.sin(PI * k2) * 0.75 * Math.sign(W * 0.5 - E.him.x); x = lerp(x, E.him.x, k2); y = lerp(y, E.him.y, k2); f = 1 - 0.78 * k2;
     }
     fire.x = x; fire.y = y + 46;
     columnClouds(g, K, D, false, F.t, fire);
     rush(g, 16, 4, D * 1.7, 34 * Math.sin(PI * seg(u, 0.22, 0.48)), K.sky === 'day' ? [LY[3], LY[4]] : [LN[6], SL[3]]);
-    rocket(g, x, y, a, 66, { flame: f, t });
+    rocket(g, x, y, a, 66, { flame: f, t, door: now > 1892 - HATCH, face: !(S.me && Math.round(D) + S.me.y < H) });      // not while he can still be seen on the ice, going down
     columnClouds(g, K, D, true, F.t, fire);
   } });
 
-  N.film('earth>pond', { ms: 2000, open: 0.8, sound: 'film.reentry', draw(g, u, F) {
-    const { W, H, S } = F, on = landed(F), t = V6.t;
+  N.film('earth>pond', { ms: 2000 + COME, open: (1600 + COME) / (2000 + COME), draw(g, v, F) {
+    const { W, H, S } = F, on = landed(F), t = V6.t, now = v * (2000 + COME), u = (now - COME) / 2000;
+    cue(F, 'film.reentry');
     if (!S.K) { S.E = earthView(F); S.K = column(W, H); S.p = F.rect ? mid(F.rect) : { x: S.E.x, y: S.E.y - S.E.R * 0.3 }; pickUp(F); }
     else if (!S.wall) S.wall = bank(wide(W), Math.round(H * 1.25), 19, { lump: 14 });
     else gather(S.K);
     warm('earth', 'clouds');
     const E = S.E, K = S.K, K1 = 0.1;
-    if (u < K1) { g.buf.set(u < K1 * 0.72 ? F.old : S.clean); comeFor(g, E, u / (K1 * 0.8) > 1 ? 1 : u / (K1 * 0.8), t); return; }
+    if (u < K1) { comeFor(g, F, now / (COME + 2000 * K1), t); return; }
     const D = 2.9 * H * Math.pow(1 - seg(u, 0.44, 0.97), 2.3), wy = lerp(H + 6, -S.wall.h - 10, seg(u, 0.38, 0.66)), hot = Math.sin(PI * seg(u, 0.24, 0.62));
-    /* down to Groton: the globe swells round the pin */
+    /* down to Groton: the globe swells round the star */
     if (wy > -20) {
       const k = seg(u, K1, 0.5), z = expo(1, 8.5, k * k * (1.35 - 0.35 * k)), p = mix(S.p, { x: W * 0.52, y: H * 0.56 }, soft(k)), q = v => ({ x: p.x + (v.x - S.p.x) * z, y: p.y + (v.y - S.p.y) * z });
       const c = q(E), s = q(E.sun), m = q(E.moon);
@@ -723,10 +745,10 @@
       frame, so it draws that itself, as when he is aboard and gone (S.old, S.at) */
   function emptied(F) {
     const S = F.S, a = S.at = berth(F), s = shell(), c = s && s._cur(), C = N.crafts && N.crafts[F.from];
-    if (!C || !c || c.id !== F.from) { S.old = F.old.slice(); if (a.on) craftless(F, S.old, a); return; }
-    const { aboard, mode } = C, q = new V6.Surface(F.W, F.H);
-    C.aboard = true; C.mode = 'gone';
-    try { if (c.inst.empty) c.inst.empty(q, V6.t); else c.inst.frame(q, V6.t, 0); } finally { Object.assign(C, { aboard, mode }); }
+    if (!c || c.id !== F.from || !C && !c.inst.empty) { S.old = F.old.slice(); if (a.on) craftless(F, S.old, a); return; }
+    const { aboard, mode } = C || {}, q = new V6.Surface(F.W, F.H);
+    if (C) { C.aboard = true; C.mode = 'gone'; }
+    try { if (c.inst.empty) c.inst.empty(q, V6.t); else c.inst.frame(q, V6.t, 0); } finally { if (C) Object.assign(C, { aboard, mode }); }
     S.old = q.buf;
   }
 
@@ -766,12 +788,13 @@
   /** the Earth over the Moon as space-moon.js lights it */
   const FAR = { tilt: -0.08, roll: -0.21, light: norm([-0.92, 0.2, 0.22]) };
 
-  N.film('earth>moon', { ms: 2400, open: 0.84, sound: 'film.moon', draw(g, u, F) {
-    const { W, H, S } = F, t = V6.t, on = landed(F);
+  N.film('earth>moon', { ms: 2400 + COME, open: (2016 + COME) / (2400 + COME), draw(g, v, F) {
+    const { W, H, S } = F, t = V6.t, on = landed(F), now = v * (2400 + COME), u = (now - COME) / 2400;
+    cue(F, 'film.moon');
     if (!S.E) { S.E = earthView(F); pickUp(F); }
     warm('earth', 'clouds');
     const E = S.E, K1 = 0.09;
-    if (u < K1 || !on) { g.buf.set(u < K1 * 0.75 ? F.old : S.clean); comeFor(g, E, Math.min(1, u / (K1 * 0.82)), t); return; }
+    if (u < K1 || !on) { comeFor(g, F, Math.min(1, now / (COME + 2400 * K1)), t); return; }
     /* the Earth swings round behind us to its place in the Moon's sky, the Moon comes at us; from there on it is ground */
     if (!S.far) { S.far = seat('earth') || { x: W * 0.2, y: H * 0.3, w: W * 0.1 }; S.far.reach = S.far.w / 2 + 3; }
     const k = seg(u, K1, 0.46), e = soft(k), big = Math.min(W, H) * 0.3, to = { x: W * 0.6, y: H * 0.52 }, M = expo(E.moon.r, big, wind(k, 0.25)), c = mix(E.moon, to, e);
@@ -797,19 +820,29 @@
     if (u < 0.47 && kq > 0.5) fly();
   } });
 
-  N.film('moon>earth', { ms: 2000, open: 0.84, sound: 'film.ascent', draw(g, u, F) {
-    const { W, H, S } = F, t = V6.t, UZ = 0.84;
+  /** the collar that joins the two, and the light in it: it blinks while he is in there, and burns when he is through. q ms since they touched */
+  function hatch(g, x, y, q) {
+    const on = q >= THRU - DOCK || q > 70 && (q - 70) % 150 < 85, k = seg(q, 0, 170);
+    g.r(x + 18, y - 9, 8, 18, INK); g.r(x + 19, y - 8, 6, 16, SL[5]); g.vl(x + 19, y - 8, 16, SL[8]); g.hl(x + 19, y - 8, 6, SL[8]); g.vl(x + 24, y - 7, 15, SL[3]);
+    g.r(x + 20, y - 5, 4, 10, on ? FL[4] : SL[1]); if (on) { g.r(x + 21, y - 4, 2, 8, CREAM); }
+    if (k > 0 && k < 1) for (const e of [-1, 1]) for (let i = -2; i <= 2; i++) g.p(x + 21.5 + i * (2 + 3 * k), y + e * (11 + (7 - Math.abs(i)) * k), k < 0.5 ? WHITE : SL[7]);      // a puff of what was between them
+  }
+  /* ms: the cabin and the ship touch; he is through; the cabin is let go; he is out over the Earth. Between the first and the
+     second he is in the hatch, and both windows are dark */
+  const DOCK = 1040, THRU = DOCK + 460, FREE = THRU + 140, HOME = 2500;
+  N.film('moon>earth', { ms: HOME + OUTS, open: HOME / (HOME + OUTS), sound: 'film.ascent', draw(g, w, F) {
+    const { W, H, S } = F, t = V6.t, now = w * (HOME + OUTS), u = now / 2700;
     if (!S.old) {
       emptied(F); S.far = seat('earth') || { x: W * 0.2, y: H * 0.3, w: W * 0.1 }; S.lon = -40 - V6.t * 3;   // as space-moon.js turns it
       blank(S.old, W, H, S.far, S.far.w / 2 + 3);                                                            // the Earth stays when the rest goes: it is drawn
       const s = new V6.Surface(W, H); s.buf.set(S.old); LA.draw(s, S.at.x, S.at.y, { part: 'base' }); S.old = s.buf;
       S.hor = groundRow(S.old, W, H); S.ridge = ridge(S.old, W, S.hor);
-      S.cab = V6.make(58, 34, s => LA.draw(s, 29, 55, { part: 'up', face: true }));
+      S.cab = [false, true].map(face => V6.make(58, 34, s => LA.draw(s, 29, 55, { part: 'up', face })));
     }
     warm('earth', 'clouds');
-    if (landed(F) && (!S.E || u < 0.3)) S.E = earthView(F);
+    if (landed(F)) { if (!S.E || u < 0.3) S.E = earthView(F); follow(S.E); }
     const E = S.E || earthView(F), at = S.at;
-    if (u >= UZ) { dropOff(g, E, u, UZ, t, 0); return; }
+    if (now >= HOME) { dropOff(g, E, now - HOME, t); return; }
     const sky = 1 - seg(u, 0.12, 0.36);
     if (sky < 1) { A.sky(W, H).draw(g, t); const ks = out(seg(u, 0.24, 0.74), 2); star(g, lerp(W + 30, E.sun.x, ks), lerp(H * 0.3, E.sun.y, ks), E.sun.r, t); }
     backdrop(g, S.old, S.ridge, sky, S.old);
@@ -820,16 +853,16 @@
     if (kp > 0) path(g, E, true, kp);
     if (u < 0.8) rise(g, u, F, { name: 'moon', lon: 20, u1: 0.8, r1: E.moon.r, x1: E.moon.x, top1: E.moon.y - E.moon.r, tilt: v => -1.5 * (1 - v), light: v => between(DAY.moon, SUN, soft(seg(v, 0.2, 0.8))) }); else luna(g, E.moon.x, E.moon.y, E.moon.r);
     const kd = seg(u, at.on ? 0.02 : 0, 0.36); spray(g, at.x, at.y + H * 0.5 * seg(u, 0.08, 0.36), kd, W * 0.8, VAPOUR.grey);
-    /* the cabin climbs; the ship waits, they touch, he is through, and the cabin is let go */
-    const port = { x: W * 0.44, y: H * 0.42 }, kc = seg(u, at.on ? 0.02 : 0.08, 0.46), ec = at.on ? wind(kc, 0.1) * 0.4 + soft(kc) * 0.6 : out(kc, 2), c = mix({ x: at.x, y: at.on ? at.y - 38 : -34 }, port, ec), let0 = seg(u, 0.54, 0.76), gone = let0 * let0;
-    const ki = out(seg(u, 0.24, 0.47), 2.2), kg = soft(seg(u, 0.55, 0.75)), sx = lerp(lerp(W + 60, port.x + 60, ki), E.him.x, kg), sy = lerp(port.y - H * 0.16 * (1 - ki), E.him.y, kg), sa = turnTo(PI, UP, soft(seg(u, 0.55, 0.72)));
-    if (u < 0.76) {
-      const f = kc < 1 ? (0.8 - 0.75 * seg(kc, 0.6, 1)) * (at.on ? seg(u, 0, 0.05) : 1) : 0, x = c.x + (kc < 1 ? Math.sin(u * 60) * 0.7 : 0) - gone * W * 0.18, y = c.y + gone * H * 0.9;
+    /* the cabin climbs with him at its window; the ship comes empty; they touch, he goes over, and the empty cabin is let go */
+    const port = { x: W * 0.44, y: H * 0.42 }, kc = seg(now, at.on ? 40 : 160, DOCK - 40), ec = at.on ? wind(kc, 0.1) * 0.4 + soft(kc) * 0.6 : out(kc, 2), c = mix({ x: at.x, y: at.on ? at.y - 38 : -34 }, port, ec), let0 = seg(now, FREE, FREE + 560), gone = Math.pow(let0, 1.6), low = E.him.y > port.y + H * 0.15;      // low: a phone, where he will be below: the cabin goes up
+    const ki = out(seg(now, 480, DOCK), 2.2), go = seg(now, FREE + 190, HOME - 170), kg = soft(go), p1 = { x: port.x + 57 + 9 * soft(seg(now, FREE, FREE + 200)), y: port.y }, way = go > 0 ? bend(p1, { x: lerp(p1.x, E.him.x, 0.35), y: Math.min(p1.y, E.him.y) - H * (low ? 0 : 0.14) }, E.him, kg) : { x: lerp(W + 60, p1.x, ki), y: p1.y - H * 0.16 * (1 - ki) }, sa = turnTo(PI, UP, soft(seg(now, FREE + 170, HOME - 270)));
+    if (let0 < 1) {
+      const f = kc < 1 ? (0.8 - 0.75 * seg(kc, 0.6, 1)) * (at.on ? seg(now, 0, 100) : 1) : 0, x = c.x + (kc < 1 ? Math.sin(now * 0.03) * 0.7 : 0) - gone * W * 0.16, y = c.y + gone * H * (low ? -0.8 : 0.9), cab = S.cab[+(now < DOCK + 90)];
       if (f > 0.06) jet(g, x + 0.5, y + 12, PI / 2, (8 + 22 * f) * (0.88 + 0.12 * Math.sin(t * 41)), 8, t);
-      if (let0 <= 0) g.blit(S.cab, Math.round(x) - 29, Math.round(y) - 17); else N.spin(g, S.cab, x, y, -gone * 2.2);
+      if (let0 <= 0) g.blit(cab, Math.round(x) - 29, Math.round(y) - 17); else N.spin(g, cab, x, y, -gone * 2.2);
     }
-    if (u > 0.24) rocket(g, sx, sy, sa === PI ? PI - 1e-6 : sa, 66, { flame: u < 0.4 ? 0.2 : u < 0.55 ? 0 : 0.7 - 0.45 * kg, t });
-    const hit = seg(u, 0.47, 0.56); if (hit > 0 && hit < 1) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, d = 4 + 13 * out(hit); g.p(port.x + 28 + Math.cos(a) * d * 0.5, port.y + Math.sin(a) * d, hit < 0.5 ? CREAM : FIRE[4]); }
+    if (now > 480) rocket(g, way.x, way.y, now >= HOME - 270 ? UP : sa === PI ? PI - 1e-6 : sa, 66, { flame: now < 800 ? 0.2 : now < FREE + 170 ? 0 : 0.7 - 0.48 * kg, t, face: now >= THRU, door: now > HOME - HATCH });
+    if (now >= DOCK && now < FREE) hatch(g, Math.round(port.x), Math.round(port.y), now - DOCK);
   } });
 
   /* ================================================== the Sun's own system */
@@ -936,13 +969,14 @@
   }
 
   const GROW = ['earth', 'venus', 'mars', 'mercury', 'jupiter', 'saturn', 'uranus', 'neptune'];             // in this order they come
-  N.film('earth>solar', { ms: 1900, open: 0.88, sound: 'film.pull', draw(g, u, F) {
-    const { W, H, S } = F, t = V6.t, K1 = 0.1, on = landed(F);
+  N.film('earth>solar', { ms: 1900 + COME, open: (1672 + COME) / (1900 + COME), draw(g, w, F) {
+    const { W, H, S } = F, t = V6.t, K1 = 0.1, on = landed(F), now = w * (1900 + COME), u = (now - COME) / 1900;
+    cue(F, 'film.pull');
     if (!S.E) { S.E = earthView(F); pickUp(F); }
     if (on && (!S.Q || u < 0.3)) S.Q = solarView(F);
     warm('earth', 'clouds');
     const E = S.E, Q = S.Q;
-    if (u < K1 || !Q) { g.buf.set(u < K1 * 0.75 ? F.old : S.clean); comeFor(g, E, Math.min(1, u / (K1 * 0.82)), t); return; }
+    if (u < K1 || !Q) { comeFor(g, F, Math.min(1, now / (COME + 1900 * K1)), t); return; }
     if (u > 0.93) return;
     /* we fall back: a last look, then the globe is a dot on its line */
     const q = Q.b.earth, k = seg(u, K1, 0.62), Z = E.R / q.r, e = Math.pow(soft(k), 0.8) - 0.05 * Math.sin(PI * seg(k, 0, 0.22)), z = expo(Z, 1, e), p = mix(E, q, soft(k)), ks = soft(seg(u, 0.14, 0.6));
@@ -978,14 +1012,15 @@
   /** a small ring that opens and is gone */
   function ringOut(g, x, y, r, k) { const n = Math.ceil(r * 6); for (let i = 0; i < n; i++) if (hash(i, 7, 7) > k) g.p(x + Math.cos(i / n * TAU) * r, y + Math.sin(i / n * TAU) * r, k < 0.5 ? LIGHT[3] : LIGHT[2]); }
 
-  N.film('solar>earth', { ms: 1700, open: 0.84, sound: 'film.dive', draw(g, u, F) {
-    const { W, H, S } = F, t = V6.t, UZ = 0.84, on = landed(F);
+  N.film('solar>earth', { ms: 1428 + OUTS, open: 1428 / (1428 + OUTS), sound: 'film.dive', draw(g, w, F) {
+    const { W, H, S } = F, t = V6.t, on = landed(F), now = w * (1428 + OUTS), u = now / 1700;
     if (!S.Q) { S.Q = solarView(F); S.rail = new Float32Array(1600); }
     if (on && (!S.E || u < 0.3)) S.E = earthView(F);
     warm('earth', 'clouds');
     const E = S.E, Q = S.Q, q = Q.b.earth;
     if (u < 0.05 || !E) { g.buf.set(F.old); ringOut(g, q.x, q.y, 4 + 12 * out(seg(u, 0, 0.09)), seg(u, 0, 0.1)); return; }
-    if (u >= UZ) { dropOff(g, E, u, UZ, t, 0); return; }
+    if (on) follow(E);
+    if (now >= 1428) { dropOff(g, E, now - 1428, t); return; }
     const k = seg(u, 0.05, 0.62), Z = E.R / q.r, z = k >= 1 ? Z : expo(1, Z, soft(k) - 0.05 * Math.sin(PI * seg(k, 0, 0.3))), p = k >= 1 ? E : mix(q, E, soft(k)), v = S.v || (S.v = {});
     /* the orbit line is a rail: the view turns until it runs up from the lower corner to the Earth */
     if (S.spin === undefined) { spot(Q, q.b.a, q.ang - 0.06, v); S.spin = turnTo(0, Math.atan2(0.8, -0.62) - Math.atan2(v.y - q.y, v.x - q.x), 1); }
@@ -1014,7 +1049,7 @@
     if (kp > 0) path(g, E, true, kp);
     if (km >= 0.98) luna(g, E.moon.x, E.moon.y, E.moon.r);
     if (kr > 0 && kr < 1) rocket(g, R[i], R[i + 1], R[i + 3], clamp(12 + way * 0.3, 12, 66), { flame: 1, t });
-    if (kb >= 0.62) rocket(g, wb.x, wb.y, turnTo(wb.a, UP, soft(seg(kb, 0.66, 1))), kb > 0.86 ? 66 : lerp(14, 66, soft(kb)), { flame: 1 - 0.78 * seg(kb, 0.7, 1), t });
+    if (kb >= 0.62) rocket(g, wb.x, wb.y, kb >= 1 ? UP : turnTo(wb.a, UP, soft(seg(kb, 0.66, 1))), kb > 0.86 ? 66 : lerp(14, 66, soft(kb)), { flame: 1 - 0.78 * seg(kb, 0.7, 1), t, door: now > 1428 - HATCH });
   } });
 
   /* ============================================================ the planets */
@@ -1318,19 +1353,25 @@
   } });
 
   /* ============================================================== home, quick */
+  /** where he is in the pond's picture (its own box of him, moved by its camera) */
+  function onPond() {
+    const s = V6.instance ? V6.instance('pond') : null, L = s && s._leo, c = s && s._st && s._st.cam, b = L && c && L.bounds ? L.bounds() : null;
+    return b ? { x: b.x - Math.round(c.x), y: b.y - Math.round(c.y), w: b.w, h: b.h } : null;
+  }
   /** the picture opens along the ship's track like a zip, and what comes is under it */
   function zip(g, u, F) {
-    if (!F.S.old) { if (N.crafts && N.crafts[F.from]) emptied(F); else F.S.old = F.old; }      // he is in the ship that comes for him, not on the ground too
+    if (!F.S.old) { const s = shell(), c = s && s._cur(); if (N.crafts && N.crafts[F.from] || c && c.id === F.from && c.inst.empty) emptied(F); else F.S.old = F.old; }      // he is in the ship that comes for him, not on the ground too
     const { W, H } = F, t = V6.t, b = g.buf, X = lerp(-70, W + 110, soft(seg(u, 0, 0.66)) * 0.5 + seg(u, 0, 0.66) * 0.5) + W * 0.45 * seg(u, 0.66, 0.92);
     const Y = x => H * (H > W ? 0.6 : 0.62) - (H > W ? 0.24 : 0.2) * H * (x / W) - Math.sin(clamp(x / W, 0, 1) * PI) * H * 0.07;
-    const late = Math.pow(seg(u, 0.42, 0.97), 2.2) * H * 1.15;
+    const late = Math.pow(seg(u, 0.42, 0.97), 2.2) * H * 1.15, him = F.to === 'pond' && landed(F) ? onPond() : null; let shown = F.to === 'pond' && X > (him ? him.x + him.w / 2 : W * 0.5);      // the ship passes where he will be, and he is out of it
     for (let x = 0; x < W; x++) {
-      const back = X - 24 - x, yc = Math.round(Y(x)), gap = back <= 0 ? 0 : Math.round(Math.pow(back / (W * 0.9), 1.6) * H * 0.5 + late * clamp(back / (W * 0.35), 0, 1));
+      const back = X - 24 - x, yc = Math.round(Y(x)), seen = him && x >= him.x && x < him.x + him.w, gap = back <= 0 ? 0 : Math.round(Math.pow(back / (W * 0.9), 1.6) * H * 0.5 + late * clamp(back / (W * 0.35), 0, 1));
       for (let y = 0; y < H; y++) {
         const up = y <= yc, s = up ? y + gap : y - gap;
         if (gap > 0 && (up ? s > yc : s <= yc)) continue;                  // the way is open here
         b[y * W + x] = F.S.old[clamp(s, 0, H - 1) * W + x];
       }
+      if (seen && gap > 0 && yc - gap < him.y + him.h && yc + gap >= him.y) shown = true;      // the picture has opened on him
       if (gap > 0) for (let i = 0; i < 2; i++) {                           // its teeth, and the light on them
         const e = i ? yc + gap : yc - gap, d = i ? 1 : -1, tooth = ((x + (i ? 4 : 0)) >> 2) & 1, hot = clamp(1.25 - back / (W * 0.75), 0, 1);
         if (e < -4 || e > H + 4) continue;
@@ -1342,7 +1383,7 @@
     /* the tail of light, and the ship at its head */
     const a = Math.atan2(Y(X + 4) - Y(X - 4), 8);
     for (let x = Math.max(0, Math.floor(X - W * 0.4)); x < Math.min(W, X - 20); x++) { const f = 1 - (X - 20 - x) / (W * 0.4), w = Math.round(3 * f), yc = Math.round(Y(x)); for (let j = -w; j <= w; j++) if (f * 1.3 > at4(x, yc + j)) g.p(x, yc + j, FIRE[clamp(Math.floor(f * 6 - Math.abs(j)), 0, 5)]); }
-    if (X < W + 60) rocket(g, X, Y(X), a, 66, { flame: 1, t });
+    if (X < W + 60) rocket(g, X, Y(X), a, 66, { flame: 1, t, face: !shown });
   }
   N.film('*>pond', { ms: 1100, open: 0.6, sound: 'film.home', draw: (g, u, F) => zip(g, u, F) });
 })();

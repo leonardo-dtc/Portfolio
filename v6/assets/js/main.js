@@ -9,20 +9,23 @@
    ROUND THREE (BUILD.md, "Round three"): on the pond the Music, Research,
    Shared and Build topics open rooms of their own (V6.ROOMS: stage, lab,
    camp, terminal; a room is a scene with kind 'room' and its own fxIn and
-   fxOut: 'dissolve', 'cut' or 'zoom'); his look h6p2w3 is the default
+   fxOut: 'dissolve', 'cut' or 'push'); his look h6p2w3 is the default
    (V6.DEFAULT_LOOK); #me is his own page (V6.me, me.js), state.me; the
    sound key sits at the end of the tabs (V6.sound, sound.js).
 
    STATE AND URL
-     V6.state = { world, archive, sky, motion, view, topic, entry, game, look, me, place }
+     V6.state = { world, archive, sky, motion, night3, view, topic, entry, game, look, me, place }
        world    'pond' (the Trail and the Kit are retired: dev/retired; an old
                 link to them opens the pond)
        archive  'logbook' | 'strata' | 'chest'
        sky      'now' | 'night' | 'dusk' | 'day'      ('now' = Groton's clock, rechecked every minute)
        motion   'on' | 'off'                          (V6.motion is the boolean)
+       night3   '3d' | 'pixel'                        the picture of Night Shift, ?shift= in the URL (night-game.js)
        view     'home' | 'topics' | 'archive' | 'games'
        topic    a topic key or null (topics and archive views only)
-       entry    an entry index or null (the entry page is open while it is set)
+       entry    an entry index or null (the entry page is open while it is set);
+                past the last entry, a page that is none of them (V6.data.pages:
+                the sound credits)
        game     a game id or null (games view only; null = the games to choose from)
        place    space only (the way up from the pond's moon, space.js), one of
                 V6.space.places: 'earth' | 'moon' | 'solar' | the planets |
@@ -31,9 +34,9 @@
        look     the character's look code (V6.DEFAULT_LOOK unless chosen; '' is
                 round one's look), see V6.setLook
        me       true while his own page is open (#me)
-     URL  /v6/?world=pond&archive=strata&sky=now&motion=on&look=...#topics/music:vivaldi-summer
-       In the hash an entry is written by its slug (data.js); old numeric links
-       still work, and #log/<slug> opens that entry's page over the archive.
+     URL  /v6/?world=pond&archive=strata&sky=now&motion=on&shift=3d&look=...#topics/music:arrangement
+       In the hash an entry is written by its slug (data.js); old slugs and
+       numeric links still work (V6.data.find), and #log/<slug> opens that entry's page over the archive.
        #games is the games to choose from, #games/<id> one game.
        The query holds the variations and is rewritten in place. The hash is
        view[/topic][:entry] and every change of it is a new history entry, so
@@ -58,7 +61,11 @@
        choosing a world while in the archive returns to that world (its last view);
        choosing an archive goes to the archive view;
        opts.replace  rewrite the current history entry instead of adding one;
-       opts.list     the entry order the card's Previous and Next step through.
+       opts.list     the entry order the card's Previous and Next step through;
+       opts.push     add one even from page to page (the link to the sound credits),
+                     so Back returns to the page it was on;
+       opts.asked    a person asked for it a while ago (he walked over first): the
+                     focus follows as if they had just clicked.
      From a scene: V6.go({ view: 'topics', topic: 'music' }), V6.go({ entry: 7 }),
      V6.go({ view: 'archive', topic: 'rink' }), V6.go({ topic: null }).
 
@@ -72,19 +79,34 @@
    TRANSITIONS (canvas#fx above the stage; it never takes pointer events)
      a new world:           the Zamboni wipe, 1.4 s, left to right, Leo at the wheel
      any other new scene, a new view, a new sky:   a Bayer dissolve, 8 steps, 320 ms
-     between the pond and a room: the room's def.fxIn / def.fxOut, 'dissolve',
-       'cut' (none: the room draws its own way in) or 'zoom' (whole-number
-       steps of 55 ms into the pond's instance.zoomRect(topic), the rect in its
-       frame's pixels, until it covers the window; out, the same steps back
-       over the pond's live frame); V6.go(p, { transition }) can force one.
+     between the pond and a room, or the games in the hut: the scene's
+       def.fxIn / def.fxOut, 'dissolve' (default), 'cut' (none: the room draws
+       its own way in) or 'push', one camera move for all of them: into the
+       pond's instance.zoomRect(topic), with the room alive inside that opening
+       from the first moment, until it fills the window; out, the same way back
+       onto the pond's live frame ("the push", below). V6.go(p, { transition })
+       can force one.
+     from the hut into a game and back: the same push, through the screen of the set
+       (the arcade's zoomRect('set')).
+     from a room to another, to the games or to an archive, and between the pond
+       and an archive: a pan, one move sideways or down ("the pan", below). The
+       rooms and the hut stand side by side in the order of their things on the
+       shore, the archives under them.
      between the places of space, and up to them and home: a film, one per way
        (V6.space.film, space-travel.js and space-warp.js): fx draws it over the
        new scene, which waits (V6.ui.filming()) until the film starts to open.
        A click or a key ends it, and does nothing else.
      V6.emit('transition', { kind, phase: 'start' | 'end', dir }) around each;
-     V6.ui.transitioning() says whether one is on screen.
+     V6.ui.transitioning() says whether one is on screen. A push also says
+     phase 'land' when it has all but arrived: a room brings in its panel and
+     its HTML then. V6.ui.pushing() -> { dir, u (0..1), landed } or null.
      Motion off: none. A transition that starts while another runs begins from
-     what is on screen. Resizing the window ends it, as does a click or a key.
+     what is on screen (a push back out of a push turns round where it is).
+     Resizing the window ends it, as does a click or a key; a push or a pan is
+     measured again and goes on, or hurries to its end, so it never cuts.
+     What is written over a scene (its layer) rides on its picture while either
+     runs. instance.rides = true: the words are the picture (the laptop's menu),
+     and go with it all the way out; else they fade as a push starts.
 
    V6.ui
      hotspot(layer, { x, y, w, h, label, plate, plateAlways, onActivate, onEnter, onLeave, className }) -> <button>
@@ -137,7 +159,9 @@
   const WORLDS = ['pond'];
   const ARCHIVES = ['logbook', 'strata', 'chest'];
   const SKIES = ['now', 'night', 'dusk', 'day'];
-  const VIEWS = ['home', 'topics', 'archive', 'games', 'space'];
+  const VIEWS = ['home', 'topics', 'archive', 'games', 'space', 'micro', 'dive'];
+  /** a view that is a journey (journey.js: up from the moon, through the microscope, under the ice), or null */
+  const trip = v => (V6.journeys && V6.journeys[v]) || null;
   const DEFAULTS = { world: 'pond', archive: 'strata', sky: 'now' };
   /* round three: on the pond, four topics open places of their own (BUILD.md,
      "The rooms"); the rink stays on the pond. The scene ids are the rooms'. */
@@ -152,7 +176,7 @@
     pond: 'Pond', logbook: 'Logbook', strata: 'Strata', chest: 'Chest',
     now: 'Groton now', night: 'Night', dusk: 'Dusk', day: 'Day', on: 'On', off: 'Off',
     home: 'Home', topics: 'Topics', archive: 'Archive', games: 'Games',
-    stage: 'Stage', lab: 'Lab', camp: 'Campfire', terminal: 'Terminal', space: 'Space'
+    stage: 'Stage', lab: 'Lab', camp: 'Campfire', terminal: 'Terminal', space: 'Space', micro: 'Microscope', dive: 'Under the ice'
   };
   const KEY_VARS = 'v6.variations', KEY_OPEN = 'v6.variationsOpen';
   const NARROW = '(max-width: 759px)';
@@ -168,7 +192,7 @@
     get(k) { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window or blocked storage */ } }
   };
-  const EMPTY = { person: {}, topics: [], entries: [], topic: () => null, byTopic: () => [] };
+  const EMPTY = { person: {}, topics: [], entries: [], pages: [], find: () => null, topic: () => null, byTopic: () => [] };
   const data = () => V6.data || EMPTY;
   const topicCol = (key, i) => { const r = V6.PAL && V6.PAL.topic && V6.PAL.topic[key]; return r ? r[i] : '#a3a8be'; };
 
@@ -179,11 +203,11 @@
   const userRecent = () => performance.now() - lastInput < 1200;
 
   /* --------------------------------------------------------------- state */
-  const state = V6.state = { world: DEFAULTS.world, archive: DEFAULTS.archive, sky: DEFAULTS.sky, motion: 'on', view: 'home', topic: null, entry: null, game: null, look: DEFAULT_LOOK, me: false, place: null };
+  const state = V6.state = { world: DEFAULTS.world, archive: DEFAULTS.archive, sky: DEFAULTS.sky, motion: 'on', night3: '3d', view: 'home', topic: null, entry: null, game: null, look: DEFAULT_LOOK, me: false, place: null };
   let booted = false, lastWorldView = 'home', backPending = false, cardList = null;
 
   const cleanLook = v => (typeof v === 'string' && /^[A-Za-z0-9._~-]{0,160}$/.test(v) ? v : '');
-  const gameIds = () => (V6.games && V6.games.ids ? V6.games.ids() : []);
+  const isGame = id => !!(V6.games && V6.games.has(id));
   function normalize(s) {
     const D = data();
     const o = {
@@ -191,57 +215,54 @@
       archive: ARCHIVES.indexOf(s.archive) >= 0 ? s.archive : DEFAULTS.archive,
       sky: SKIES.indexOf(s.sky) >= 0 ? s.sky : DEFAULTS.sky,
       motion: s.motion === 'off' ? 'off' : 'on',
+      night3: s.night3 === 'pixel' ? 'pixel' : '3d',   // the picture of Night Shift (night-game.js)
       view: VIEWS.indexOf(s.view) >= 0 ? s.view : 'home',
       topic: null, entry: null, game: null, place: null,
       look: cleanLook(s.look),
       me: !!s.me   // his own page (the easter egg, egg.js and me.js) over the view
     };
     if (o.view === 'games') { // a game, or the games to choose from; no topic, no entry page
-      if (s.game && gameIds().indexOf(s.game) >= 0) o.game = s.game;
+      if (s.game && isGame(s.game)) o.game = s.game;
       if (o.game) o.me = false;
       return o;
     }
-    if (o.view === 'space') { // a place, no topic and no entry page (round six's star cluster is the solar system now)
-      const pl = s.place === 'cluster' ? 'solar' : s.place;
-      o.place = V6.space && V6.space.places && V6.space.places.indexOf(pl) >= 0 ? pl : 'earth';
+    const J = trip(o.view);
+    if (J) { // a place, no topic and no entry page
+      const pl = J.alias[s.place] || s.place;
+      o.place = J.places.indexOf(pl) >= 0 ? pl : J.first;
       return o;
     }
     if (o.view !== 'home' && s.topic && D.topic(s.topic)) o.topic = s.topic;
     if (s.entry !== null && s.entry !== undefined && s.entry !== '' && !o.me) {
       const n = Number(s.entry);
-      if (Number.isInteger(n) && n >= 0 && n < D.entries.length) o.entry = n;
+      if (Number.isInteger(n) && n >= 0 && n < D.pages.length) o.entry = n;
     }
     return o;
   }
-  /** an entry from the hash: its slug, or its index (older links) */
-  function entryOf(v) {
-    if (v === null || v === undefined || v === '') return null;
-    if (/^\d+$/.test(v)) return Number(v);
-    const e = data().entries.find(x => x.slug === v);
-    return e ? e.i : null;
-  }
-  const slugOf = i => { const e = data().entries[i]; return e && e.slug ? e.slug : String(i); };
+  /** a page from the hash: an entry's slug, the credits', or an old address (data.js, find) */
+  const entryOf = v => (v === null || v === undefined || v === '' ? null : data().find(v));
+  const slugOf = i => { const e = data().pages[i]; return e && e.slug ? e.slug : String(i); };
   function readHash(h) {
     const m = /^#?([a-z]*)(?:\/([a-z0-9-]*))?(?::([a-z0-9-]+))?$/i.exec(h || '');
     if (!m) return { view: 'home', topic: null, entry: null, game: null, me: false };
     const view = (m[1] || 'home').toLowerCase(), second = m[2] ? m[2].toLowerCase() : null, third = m[3] ? m[3].toLowerCase() : null;
     if (view === 'log') return { view: 'archive', topic: null, entry: entryOf(second), game: null, me: false }; // #log/<slug>
     if (view === 'games') return { view, topic: null, entry: null, game: second, me: false };
-    if (view === 'space') return { view, topic: null, entry: entryOf(third), game: null, me: false, place: second };
+    if (trip(view)) return { view, topic: null, entry: entryOf(third), game: null, me: false, place: second };
     if (view === 'me') return { view: 'home', topic: null, entry: null, game: null, me: true };   // #me, his own page over home
     return { view, topic: second, entry: entryOf(third), game: null, me: false };
   }
   function readQuery(search) {
     const q = new URLSearchParams(search || '');
-    return { world: q.get('world'), archive: q.get('archive'), sky: q.get('sky'), motion: q.get('motion'), look: q.get('look') };
+    return { world: q.get('world'), archive: q.get('archive'), sky: q.get('sky'), motion: q.get('motion'), look: q.get('look'), night3: q.get('shift') };
   }
   const hashOf = s => (s.me ? '#me' : '#' + s.view + (s.view === 'games' ? (s.game ? '/' + s.game : '') : (s.place ? '/' + s.place : s.topic ? '/' + s.topic : '') + (s.entry !== null ? ':' + slugOf(s.entry) : '')));
   /* the look is left out of the URL when it is his default; round one's look
      (code '') is written as an empty look= so a reload keeps it */
-  const urlOf = s => location.pathname + '?world=' + s.world + '&archive=' + s.archive + '&sky=' + s.sky + '&motion=' + s.motion + (s.look !== DEFAULT_LOOK ? '&look=' + encodeURIComponent(s.look) : '') + hashOf(s);
+  const urlOf = s => location.pathname + '?world=' + s.world + '&archive=' + s.archive + '&sky=' + s.sky + '&motion=' + s.motion + '&shift=' + s.night3 + (s.look !== DEFAULT_LOOK ? '&look=' + encodeURIComponent(s.look) : '') + hashOf(s);
   /** the room a state shows: the pond's Music, Research, Shared and Build */
   const roomOf = s => (s.view === 'topics' && s.world === 'pond' && s.topic && ROOMS[s.topic] ? ROOMS[s.topic] : null);
-  const sceneOf = s => (s.view === 'archive' ? s.archive : s.view === 'games' ? (s.game ? 'game-' + s.game : 'arcade') : s.view === 'space' ? 'space' : roomOf(s) || s.world);
+  const sceneOf = s => (s.view === 'archive' ? s.archive : s.view === 'games' ? (s.game ? 'game-' + s.game : 'arcade') : trip(s.view) ? s.view : roomOf(s) || s.world);
   V6.roomOf = roomOf;
   const skyOf = k => (k === 'now' ? (V6.grotonSky ? V6.grotonSky() : 'night') : k);
 
@@ -251,6 +272,7 @@
     s.world = q.world || saved.world;
     s.archive = q.archive || saved.archive;
     s.sky = q.sky || saved.sky;
+    s.night3 = q.night3 || saved.night3;
     // a link's look= wins; else the visitor's last look; else his (an empty saved
     // look is round two's default, which is his default now)
     s.look = q.look !== null && q.look !== undefined ? q.look : (typeof saved.look === 'string' && saved.look ? saved.look : DEFAULT_LOOK);
@@ -262,15 +284,43 @@
   function remember() {
     const saved = store.get(KEY_VARS) || {};
     // round one's look is '' as a code; kept as 'h0' (the same look) so it is not read back as "no choice"
-    store.set(KEY_VARS, { world: state.world, archive: state.archive, sky: state.sky, motion: saved.motion, look: state.look === '' ? 'h0' : state.look });
+    store.set(KEY_VARS, { world: state.world, archive: state.archive, sky: state.sky, motion: saved.motion, night3: state.night3, look: state.look === '' ? 'h0' : state.look });
   }
   function writeHistory(prev, opts) {
     const url = urlOf(state);
     if (opts.pop || opts.initial) { history.replaceState(history.state, '', url); return; }
     const a = hashOf(prev), b = hashOf(state);
-    const stepping = prev.entry !== null && state.entry !== null && prev.view === state.view && prev.topic === state.topic;
+    const stepping = !opts.push && prev.entry !== null && state.entry !== null && prev.view === state.view && prev.topic === state.topic;
     if (a === b || opts.replace || stepping) history.replaceState(history.state, '', url);
     else history.pushState({ v6: 1, back: a }, '', url);
+  }
+
+  /* ----------------------------------------------- what a view must fetch
+     A hidden journey (and the hidden game) keeps its files until somebody goes
+     there (V6.load, journey.js); mostly they came with a hint before the click. The
+     step waits for them, and the last step asked for wins. */
+  let waiting = 0;
+  function fetchFirst(next, again) {
+    const n = ++waiting, group = V6.load ? V6.load.group(next) : null;
+    html.classList.remove('fetching');
+    if (!group || V6.load.ready(group)) return false;
+    html.classList.add('fetching');
+    V6.load(group, next).then(ok => {
+      if (n !== waiting) return;
+      html.classList.remove('fetching');
+      if (ok) again();
+      else notLoaded();
+    });
+    return true;
+  }
+
+  /** a part of the site that didn't come: a line at the foot of the page, for a screen reader, too. It goes with the next press, or by itself */
+  let gone = 0;
+  function notLoaded() {
+    const text = 'That part didn\'t load. Check your connection and try again.', p = $('#not-loaded') || doc.createElement('p');
+    p.id = 'not-loaded'; p.className = 'not-loaded frame'; p.textContent = text; p.setAttribute('aria-hidden', 'true'); doc.body.append(p); say(text);
+    const away = () => { clearTimeout(gone); p.remove(); removeEventListener('pointerdown', away, true); removeEventListener('keydown', away, true); };
+    clearTimeout(gone); gone = setTimeout(away, 9000); addEventListener('pointerdown', away, true); addEventListener('keydown', away, true);
   }
 
   /* ------------------------------------------------------------------ go */
@@ -290,15 +340,18 @@
     // going anywhere closes his page; opening it closes an entry page
     if (!has('me') && (has('view') || has('topic') || has('entry') || has('game'))) want.me = false;
     if (has('me') && partial.me) want.entry = null;
-    if (has('world') && partial.world !== prev.world && !has('view') && (prev.view === 'archive' || prev.view === 'games' || prev.view === 'space')) {
+    if (has('world') && partial.world !== prev.world && !has('view') && (prev.view === 'archive' || prev.view === 'games' || trip(prev.view))) {
       want.view = lastWorldView; want.topic = null; want.entry = null;
     }
     if (has('archive') && partial.archive !== prev.archive && !has('view') && prev.view !== 'archive') {
       want.view = 'archive'; want.topic = null; want.entry = null;
     }
     if (opts.list) cardList = opts.list.slice();
-    Object.assign(state, normalize(want));
+    const next = normalize(want);
+    if (booted && fetchFirst(next, () => V6.go(partial, opts))) return;
+    Object.assign(state, next);
     if (!booted) return;
+    if (opts.asked) lastInput = performance.now();      // he walked there first: it is still the answer to a click or a key
     if (state.topic !== prev.topic && state.topic && state.view === 'topics') {
       panelFocus = userRecent();
       const a = doc.activeElement;
@@ -322,8 +375,13 @@
       this one is exactly where we are going, step Back instead of piling up
       entries; the state changes at once and the popstate that follows is a no-op. */
   function leave(partial) {
-    const target = normalize(Object.assign({}, state, partial));
-    const hs = history.state;
+    const hs = history.state, from = hs && hs.v6 && !backPending ? hs.back : null;
+    let target = normalize(Object.assign({}, state, partial));
+    // out of a topic, the games or a journey to the pond: to the view of it he came from, as Back does
+    if ((from === '#home' || from === '#topics') && ('topic' in partial || 'view' in partial) && (target.view === 'home' || target.view === 'topics') && !target.topic && target.entry === null) {
+      partial = Object.assign({}, partial, { view: from.slice(1), topic: null });
+      target = normalize(Object.assign({}, state, partial));
+    }
     if (hs && hs.v6 && hs.back === hashOf(target) && !backPending) {
       backPending = true;
       setTimeout(() => { backPending = false; }, 800);
@@ -339,6 +397,7 @@
   function onPop() {
     backPending = false;
     const next = normalize(Object.assign({}, state, readHash(location.hash)));
+    if (fetchFirst(next, onPop)) return;
     if (hashOf(next) !== hashOf(state)) {
       const prev = Object.assign({}, state);
       Object.assign(state, next);
@@ -348,49 +407,80 @@
   }
 
   /* --------------------------------------------------------------- route */
-  /** the transition between the pond and a room, from the room's def:
-      def.fxIn / def.fxOut = 'dissolve' (default) | 'cut' | 'zoom' */
+  /** the transition between the pond and a room (or the games in the hut), from
+      its def: def.fxIn / def.fxOut = 'dissolve' (default) | 'cut' | 'push' */
   function roomFx(before, id) {
     const dIn = V6.scenes[id], dOut = before && V6.scenes[before];
+    const has = d => !!d && (d.kind === 'room' || !!d.fxIn || !!d.fxOut);
     if (before === id) return null;
-    if (dIn && dIn.kind === 'room' && WORLDS.indexOf(before) >= 0) return dIn.fxIn === 'zoom' ? 'zoom-in' : (dIn.fxIn || 'dissolve');
-    if (dOut && dOut.kind === 'room' && WORLDS.indexOf(id) >= 0) return dOut.fxOut === 'zoom' ? 'zoom-out' : (dOut.fxOut || 'dissolve');
-    return null;
+    if (before === 'arcade' && onSet(id)) return 'push-in';
+    if (id === 'arcade' && onSet(before)) return 'push-out';
+    if (has(dIn) && WORLDS.indexOf(before) >= 0) return dIn.fxIn === 'push' ? 'push-in' : (dIn.fxIn || 'dissolve');
+    if (has(dOut) && WORLDS.indexOf(id) >= 0) return dOut.fxOut === 'push' ? 'push-out' : (dOut.fxOut || 'dissolve');
+    return panOf(before, id) ? 'pan' : null;
   }
-  /** the rect a zoom goes into (or comes out of): the world's zoomRect(topic),
-      in its frame's pixels; null lets the zoom aim at the middle */
+  /** where a scene stands: the rooms and the hut side by side, as their things do along the shore, the archives under them */
+  const ALONG = { stage: 1, lab: 2, camp: 3, terminal: 4, arcade: 5 };
+  const spotOf = id => (ALONG[id] ? [ALONG[id], 0] : ARCHIVES.indexOf(id) >= 0 ? [0, 1] : WORLDS.indexOf(id) >= 0 ? [0, 0] : null);
+  /** the pan between two of them: way, the upper or the left one first; dir 'in' from that one, 'out' back to it; pan, the step from it to the other */
+  function panOf(before, id) {
+    const a = spotOf(before), b = spotOf(id);
+    if (!a || !b || (a[0] === b[0] && a[1] === b[1])) return null;
+    const down = b[1] - a[1], on = down ? down > 0 : b[0] > a[0];
+    return { dir: on ? 'in' : 'out', way: on ? before + '|' + id : id + '|' + before, pan: down ? [0, 1] : [1, 0] };
+  }
+  /** a game he plays on the set in the hut (Night Shift comes another way) */
+  const onSet = id => /^game-/.test(id || '') && id !== 'game-night';
+  /** what the scene it is in calls the way into another: a room's topic, 'games' (the hut) on the pond, 'set' (its screen) in the hut */
+  function wayOf(id) { const d = V6.scenes[id]; return (d && d.topic) || (id === 'arcade' ? 'games' : onSet(id) ? 'set' : null); }
+  /** the opening a push goes into (or comes out of), and where a film lands: the
+      scene's zoomRect(topic), in its frame's pixels; null: a push takes the middle */
   function zoomRect(sceneId, topic) {
     const inst = V6.instance ? V6.instance(sceneId) : null;
     try { return inst && inst.zoomRect ? inst.zoomRect(topic) : null; } catch (e) { console.error(e); return null; }
   }
-  /** the film between two places in space, or between space and the pond: the
-      way's own (V6.space.filmFor), with the rect of what was clicked in the old
-      frame; false: a way without one (a dissolve); null: not a trip */
-  function spaceFilm(prev, before, id) {
-    const from = before === 'space' ? prev.place : before, to = id === 'space' ? state.place : id;
-    if (from === to || (before !== 'space' && id !== 'space')) return null;
-    const def = V6.space && V6.space.filmFor ? V6.space.filmFor(from, to) : null;
+  /** the film between two places of a journey, or between it and the scene it
+      starts from: the way's own (its filmFor), with the rect of what was clicked in
+      the old frame; false: a way without one (a dissolve); null: not a trip */
+  function tripFilm(prev, before, id) {
+    const A = trip(before), B = trip(id), J = B || A;
+    if (!J || (A && B && A !== B)) return J ? false : null;
+    const from = A ? prev.place : before, to = B ? state.place : id;
+    if (from === to) return null;
+    const def = J.filmFor(from, to);
     if (!def) return false;
-    return { def, from, to, rect: before === 'space' ? zoomRect('space', to) : zoomRect(before, 'moon') };
+    return { def, from, to, rect: zoomRect(before, A ? to : J.gate), back: B ? from : J.gate };
+  }
+  /** what the eye goes to in a room (instance.focus() -> { x, y } in its frame's px): the middle of the opening while it is small */
+  function focusOf(id) {
+    const inst = V6.instance ? V6.instance(id) : null;
+    try { return inst && inst.focus ? inst.focus() : null; } catch (e) { console.error(e); return null; }
+  }
+  /** a scene about to be left draws the frame it goes with (instance.parting('push' | 'pan'):
+      the pond without the poles of the names, which fade as a push starts) */
+  function part(id, how) {
+    const inst = V6.instance ? V6.instance(id) : null;
+    if (inst && inst.parting) try { inst.parting(how); V6.redraw(); } catch (e) { console.error(e); }
   }
   function route(prev, opts) {
     const id = sceneOf(state), before = V6.active ? V6.active() : null;
     const skyMoved = skyOf(prev.sky) !== skyOf(state.sky);
-    let after = null; // a zoom out of a room starts (and a film learns where it lands) once the new scene has drawn
+    let after = null; // a push out of a room, and a film, learn where they land once the new scene has drawn
     // the transition snapshots what is on screen before anything changes
     if (!opts.initial && before && state.motion === 'on' && prev.motion === 'on') {
       // a world that moves between its own views (its camera, the character
       // walking over) sets instance.seamlessViews = true: no dissolve then
       const inst = V6.instance ? V6.instance(id) : null;
       const seamless = id === before && !skyMoved && !!(inst && inst.seamlessViews);
-      const trip = opts.transition ? null : spaceFilm(prev, before, id);
-      const tr = opts.transition || (trip ? 'film' : trip === false ? 'dissolve' : roomFx(before, id));
+      const way = opts.transition ? null : tripFilm(prev, before, id);
+      const tr = opts.transition || (way ? 'film' : way === false ? 'dissolve' : roomFx(before, id));
       if (tr === 'film') {
-        fx.start('film', trip);
-        after = () => fx.land(zoomRect(id, id === 'space' ? trip.from : 'moon'));   // where the place he left is in the new frame
+        fx.start('film', way);
+        after = () => fx.land(zoomRect(id, way.back));   // where the place he left is in the new frame
       } else if (tr === 'cut' || tr === 'none') { /* the room draws its own way in (the stage opens dark) */ }
-      else if (tr === 'zoom-in') { const topic = state.topic || prev.topic; fx.start('zoom', { dir: 'in', rect: zoomRect(before, topic) }); }
-      else if (tr === 'zoom-out') { const topic = prev.topic; after = () => fx.start('zoom', { dir: 'out', rect: zoomRect(id, topic) }); }
+      else if (tr === 'push-in') { const way = wayOf(id); part(before, 'push'); const rect = zoomRect(before, way); fx.start('push', { dir: 'in', way }); after = () => fx.aim(rect, focusOf(id)); }
+      else if (tr === 'push-out') { const way = wayOf(before), eye = focusOf(before); part(before, 'push'); fx.start('push', { dir: 'out', way }); after = () => fx.aim(zoomRect(id, way), eye); }
+      else if (tr === 'pan') { part(before, 'pan'); fx.start('push', panOf(before, id)); after = () => fx.aim(null); }
       else if (tr === 'dissolve') fx.start('dissolve');
       else if (tr === 'zamboni' || (WORLDS.indexOf(id) >= 0 && prev.world !== state.world)) fx.start('zamboni');
       else if (!seamless && (id !== before || prev.view !== state.view || skyMoved)) fx.start('dissolve');
@@ -406,14 +496,14 @@
     // first, or the scene finds a panel open and never asks for its own
     if (state.view === 'topics' && state.topic && panel.isOpen() && panel.topic() !== state.topic && !panelForce && ownsPanel(id)) panel.hide();
     showScene(id);
-    if (after) after();
+    if (after) { syncHud(); measureSafe(); after(); }   // where a film or a push lands: laid out inside the HUD of the view it lands in
     syncPanel();
     syncCard();
     syncMe();
     syncHud();
     measureSafe(); // the HUD may have changed with the view (a game hides the variations)
-    if (state.view === 'space') { /* the scene says where it is (space.js) */ }
-    else if (!opts.initial && (prev.view !== state.view)) say(LABEL[state.view] + (state.topic ? ', ' + data().topic(state.topic).name : ''));
+    if (trip(state.view)) { /* the scene says where it is (journey.js) */ }
+    else if (!opts.initial && (prev.view !== state.view)) say(state.view === 'games' && state.game && V6.games ? V6.games.title(state.game) : LABEL[state.view] + (state.topic ? ', ' + data().topic(state.topic).name : ''));
     else if (!opts.initial && state.view === 'games' && prev.game !== state.game) say(state.game && V6.games ? V6.games.title(state.game) : LABEL.games);
     V6.emit('route', state);
   }
@@ -466,6 +556,7 @@
     html.dataset.game = state.game || '';
     html.dataset.room = roomOf(state) || '';
     html.dataset.place = state.place || '';
+    if (trip(state.view)) html.dataset.trip = state.view; else delete html.dataset.trip;
     $$('a[data-view]').forEach(a => {
       if (a.dataset.view === state.view) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -475,8 +566,8 @@
     let t = name;
     if (state.me) t = ((V6.me && V6.me.title) || 'Me') + ' · ' + name;
     else if (state.view === 'games') t = (state.game && V6.games ? V6.games.title(state.game) : LABEL.games) + ' · ' + name;
-    else if (state.entry !== null) t = D.entries[state.entry].t + ' · ' + name;
-    else if (state.place) t = (V6.space ? V6.space.words[state.place].title : LABEL.space) + ' · ' + name;
+    else if (state.entry !== null) t = D.pages[state.entry].t + ' · ' + name;
+    else if (state.place) t = trip(state.view).words[state.place].title + ' · ' + name;
     else if (state.topic) t = D.topic(state.topic).name + ' · ' + name;
     else if (state.view !== 'home') t = LABEL[state.view] + ' · ' + name;
     doc.title = t;
@@ -488,6 +579,7 @@
     if (body) body.hidden = !varsOpen;
     html.classList.toggle('vars-open', varsOpen);
     if (save && !isNarrow()) store.set(KEY_OPEN, varsOpen);
+    if (varsOpen && booted) measureLabels();   // the labels have no width while the window is folded
     measureSafe();
   }
   function wireHud() {
@@ -505,7 +597,7 @@
     const lk = $('#look-open');
     if (lk) lk.addEventListener('click', () => {
       if (V6.look && V6.look.open) V6.look.open({ opener: lk });
-      else say('The look editor is not loaded');
+      else say('The look editor didn\'t load');
     });
     const tg = $('#vars-toggle');
     if (tg) tg.addEventListener('click', () => {
@@ -570,6 +662,17 @@
     sayTimer = setTimeout(() => { live.textContent = text; }, 80);
   }
 
+  /** a title into el, each hyphenated word (language-learning) in one piece: it goes
+      to the next line whole, and breaks at its hyphen only where no line can hold it */
+  function words(el, text) {
+    el.textContent = '';
+    text.split(/(\S+-\S+)/).forEach((s, k) => {
+      if (!(k % 2)) { if (s) el.appendChild(doc.createTextNode(s)); return; }
+      const w = doc.createElement('span'); w.className = 'word'; w.textContent = s; el.appendChild(w);
+    });
+    return el;
+  }
+
   /* ------------------------------------------------------- pixel helpers */
   const dpr = () => V6.stage.dpr || window.devicePixelRatio || 1;
   const snap = v => Math.round(v * dpr()) / dpr();
@@ -590,44 +693,170 @@
   }
 
   /* -------------------------------------------------------------- hotspot */
-  /** seat a plate around its hotspot: 3 art px away, 4 art px inside the
-      screen, on whole device pixels, its tail on the T grid pointing at the
-      hotspot's middle (02 notes, T7) */
+  /* A card or a name by its thing (round ten; he: "the labels move around
+     erratically sometimes"). It opens at the best place, 3 art px from the
+     thing, 4 art px inside the screen and off whatever has to stay in sight,
+     and keeps that side until it closes.
+       On a journey, where things swim, turn, and bob, it stands still: only
+     when the thing's middle leaves the card's middle part, or the gap between
+     them closes or gets wide, does it glide after it (SEAT.ease, at most
+     SEAT.cap px a second), on whole device pixels. Its tail keeps pointing at
+     the thing. A card whose words change size keeps the edge by the thing.
+       It takes another side only when the one it has would cover the thing or
+     what it keeps off for SEAT.wait s and another side would not: out of sight,
+     then there, once.
+       Where it stands is by the thing as the pointer has it (el._aim, journey.js):
+     a part drawn many times, a long line, or a thing wider than its card has its
+     card by the place that is pointed at, not by its middle.
+       A mouse has to stay on a thing for OPEN ms before its card comes (the thing
+     itself lights at once), and a card stays LINGER ms after it, or until the next
+     one comes: what is only crossed says nothing, and nothing blinks.
+       Everywhere else (the rooms, the archives) a card goes with its thing as if
+     nailed to it, on the side it opened on.
+       What it keeps off: el._keep(), rects in the window's px (journey.js). */
   const FLIP = { top: ['top', 'bottom', 'right', 'left'], bottom: ['bottom', 'top', 'right', 'left'], left: ['left', 'right', 'top', 'bottom'], right: ['right', 'left', 'top', 'bottom'] };
+  const SEAT = { span: 0.26, near: 1.5, far: 8, ease: 0.14, cap: 290, wait: 0.5, hop: 90, jump: 90, late: 120 };
+  const mid = (v, a, b) => Math.max(a, Math.min(v, b));
+  const lies = (x, y, w, h, q, g) => x + w > q.left - g && x < q.right + g && y + h > q.top - g && y < q.bottom + g;
+  const over = (x, y, w, h, r) => Math.max(0, Math.min(r.right, x + w) - Math.max(r.left, x)) * Math.max(0, Math.min(r.bottom, y + h) - Math.max(r.top, y));
+  /** the best place for a w x h card by r, off what it keeps off: { side, x, y, clean }. not: a side it is not to take.
+      r.cx, r.cy: what it stands by along its side, when that is not r's middle; r.sides: the sides to try, in order (el._aim) */
+  function place(want, r, w, h, box, px, keep, trip, not) {
+    const gap = 3 * px, T = V6.stage.T || 2, sides = (r.sides || FLIP[want] || [want]).filter(s => s !== not), ax = r.cx === undefined ? (r.left + r.right) / 2 : r.cx, ay = r.cy === undefined ? (r.top + r.bottom) / 2 : r.cy;
+    for (let i = 0; i < sides.length * (trip ? 2 : 1); i++) {               // twice on a journey: the second time it may lie over a fifth of the thing (a storm is wide enough)
+      const side = sides[i % sides.length], flat = side === 'top' || side === 'bottom', len = flat ? w : h, lap = i < sides.length ? 0.5 : gap + (flat ? r.height : r.width) / 5;
+      const to = side === 'top' ? r.top - h - gap : side === 'bottom' ? r.bottom + gap : side === 'left' ? r.left - w - gap : r.right + gap;
+      const at = mid(to, flat ? box.t : box.l, (flat ? box.b - h : box.r - w));
+      if (Math.abs(at - to) > lap) continue;
+      const s0 = flat ? r.left : r.top, s1 = flat ? r.right : r.bottom, hold = Math.min(5 * T, s1 - s0), a = Math.max(flat ? box.l : box.t, s0 + hold - len), z = Math.min((flat ? box.r : box.b) - len, s1 - hold);
+      if (a > z) continue;
+      const c0 = mid((flat ? ax : ay) - len / 2, a, z), free = c => !keep.some(q => lies(flat ? c : at, flat ? at : c, w, h, q, 0));
+      let best = free(c0) ? c0 : null;
+      if (best === null) for (const q of keep) for (const c of flat ? [q.left - w - px, q.right + px] : [q.top - h - px, q.bottom + px]) if (c >= a && c <= z && free(c) && (best === null || Math.abs(c - c0) < Math.abs(best - c0))) best = c;
+      if (best !== null) return { side, x: flat ? best : at, y: flat ? at : best, clean: i < sides.length };
+    }
+    let best = null;                                                        // nowhere: the side that covers least of the thing, the wanted one if they are close, and as little as can be of what has to stay in sight
+    for (const side of sides) {
+      const flat = side === 'top' || side === 'bottom', x = side === 'left' ? r.left - w - gap : side === 'right' ? r.right + gap : ax - w / 2, y = side === 'top' ? r.top - h - gap : side === 'bottom' ? r.bottom + gap : ay - h / 2;
+      const X = mid(x, box.l, box.r - w), Y = mid(y, box.t, box.b - h), at = [[X, Y]];
+      for (const q of keep) for (const v of flat ? [q.left - w - px, q.right + px] : [q.top - h - px, q.bottom + px]) if (v >= (flat ? box.l : box.t) && v <= (flat ? box.r - w : box.b - h)) at.push(flat ? [v, Y] : [X, v]);
+      for (const [vx, vy] of at) {
+        let n = over(vx, vy, w, h, r) + Math.hypot(vx - X, vy - Y) * 6;
+        for (const q of keep) n += 3 * over(vx, vy, w, h, q);
+        if (!best || n < best.n * 0.6) best = { side, x: vx, y: vy, n, clean: false };
+      }
+    }
+    return best;
+  }
+  const lit = new Set();                    // the open cards of a journey: followed every frame, until they close
+  let litRaf = 0;
+  function litLoop() { litRaf = 0; lit.forEach(b => { if (b.isConnected && b._card) seat(b); else lit.delete(b); }); if (lit.size) litRaf = requestAnimationFrame(litLoop); }
+  /** is its plate on screen: a name that always stands, a lit thing's, or a journey's card */
+  const shows = b => (b._trip ? b._card : b.v6on || b.classList.contains('hot--always'));
   function seat(b) {
     const pl = b._plate;
     if (!pl || !pl.isConnected) return;
-    const want = b._side, br = b.getBoundingClientRect(), pr = pl.getBoundingClientRect();
-    const bw = br.width, bh = br.height, pw = pr.width, ph = pr.height;
-    if (!pw) return;
-    const px = V6.stage.px || 2, T = V6.stage.T || 2, gap = 3 * px, m = 4 * px;
-    const vw = html.clientWidth || innerWidth, vh = innerHeight;
-    const mt = b.closest('.layer--space') ? (safe().top + 1) * px : m;     // in space a card stays clear of his name and the keys
-    const at = s => {
-      let x = (bw - pw) / 2, y = -ph - gap;
-      if (s === 'bottom') y = bh + gap;
-      else if (s === 'left') { x = -pw - gap; y = (bh - ph) / 2; }
-      else if (s === 'right') { x = bw + gap; y = (bh - ph) / 2; }
-      x = snap(Math.max(m - br.left, Math.min(x, vw - m - pw - br.left)));
-      y = snap(Math.max(mt - br.top, Math.min(y, vh - m - ph - br.top)));
-      return { s, x, y, covers: x < bw && x + pw > 0 && y < bh && y + ph > 0 };
-    };
-    // the wanted side, unless keeping the plate on screen would push it over its
-    // own hotspot: then the opposite side, then the other two
-    let best = null;
-    for (const s of FLIP[want] || [want]) { const p = at(s); if (!best) best = p; if (!p.covers) { best = p; break; } }
-    const side = best.s, x = best.x, y = best.y, was = pl.dataset.side || want;
-    if (was !== side) { pl.classList.remove('plate--' + was); pl.classList.add('plate--' + side); pl.dataset.side = side; }
-    pl.style.left = x + 'px';
-    pl.style.top = y + 'px';
-    if (side === 'top' || side === 'bottom') {
-      const tx = Math.round((bw / 2 - x) / T - 1.5); // the tail is 3 T wide
-      pl.style.setProperty('--tx', Math.max(2, Math.min(Math.round(pw / T) - 5, tx)) * T + 'px');
+    const org = b.getBoundingClientRect(), size = pl.getBoundingClientRect(), w = size.width, h = size.height;
+    if (!w) return;
+    const px = V6.stage.px || 2, T = V6.stage.T || 2;
+    if (b._trip && b._seat && !b.v6on) { write(b, pl, b._seat, org, T); return; }      // the thing is let go of, its box may be anywhere: the card closes where it stood
+    const own = b._aim ? b._aim(org, !b._seat, w, h) : org; let r = own;
+    const m = 4 * px, vw = html.clientWidth || innerWidth, vh = innerHeight;
+    const trip = b._trip, box = { l: m, t: trip ? (safe().top + 1) * px : m, r: vw - m, b: vh - m };    // on a journey a card stays clear of his name and the keys
+    const keep = trip && b._keep ? b._keep() : [], now = (doc.timeline && doc.timeline.currentTime) || performance.now();
+    let s = b._seat, under = null;
+    for (const q of keep) if (over(q.left, q.top, q.right - q.left, q.bottom - q.top, own) > 0.6 * own.width * own.height) { under = q; r = { left: q.left, top: q.top, right: q.right, bottom: q.bottom, width: q.right - q.left, height: q.bottom - q.top }; break; }      // a window lies over the thing (a key brought him here): beside the window
+    const cx = own.cx === undefined ? (own.left + own.right) / 2 : own.cx, cy = own.cy === undefined ? (own.top + own.bottom) / 2 : own.cy, want = b._side, key = b._side + vw + ',' + vh + ',' + px;
+    if (s && trip && now !== s.at && !own.glide && Math.hypot(cx - s.cx, cy - s.cy) > SEAT.jump) s = null;             // it is somewhere else all at once
+    if (!s || s.key !== key) {
+      const p = place(want, r, w, h, box, px, under ? keep.filter(q => q !== under) : keep, trip);
+      s = b._seat = { key, side: p.side, x: p.x, y: p.y, w, h, at: now, cx, cy, bad: 0, hop: 0, tail: -1, slid: false, under: !!under };
+      pl.classList.remove('hop');
     } else {
-      const ty = Math.round((bh / 2 - y) / T - 1.5);
-      pl.style.setProperty('--ty', Math.max(2, Math.min(Math.round(ph / T) - 5, ty)) * T + 'px');
+      if (w !== s.w || h !== s.h) {                                        // other words: the edge by the thing stays, and the left one
+        if (s.side === 'top') s.y += s.h - h; else if (s.side === 'left') s.x += s.w - w;
+        s.w = w; s.h = h;
+      }
+      if (trip && s.under !== !!under) { s.under = !!under; if (V6.motion) { s.hop = now + SEAT.hop; pl.classList.add('hop'); } else s.key = ''; }
+      if (trip) follow(b, pl, s, r, w, h, box, px, under ? keep.filter(q => q !== under) : keep, now, under ? (r.left + r.right) / 2 : cx, under ? (r.top + r.bottom) / 2 : cy);
+      else {
+        const p = place(s.side, r, w, h, box, px, keep, false), at = p.side === s.side ? p : nailed(s.side, r, w, h, box, px);
+        if (at !== p && over(at.x, at.y, w, h, r) > 0.3 * Math.min(w * h, r.width * r.height)) { s.side = p.side; s.x = p.x; s.y = p.y; } else { s.x = at.x; s.y = at.y; }
+      }
+      s.cx = cx; s.cy = cy; s.at = now;
     }
+    if (b._dx && !trip && b.classList.contains('hot--always')) s.x = (org.left + org.right - w) / 2 + b._dx * px;      // one name in a row of names has its own place in it (the pond's)
+    write(b, pl, s, org, T);
+    if (trip && b._card && V6.motion && !lit.has(b)) { lit.add(b); if (!litRaf) litRaf = requestAnimationFrame(litLoop); }
   }
+  /** on its side whatever that covers */
+  function nailed(side, r, w, h, box, px) {
+    const gap = 3 * px, x = side === 'left' ? r.left - w - gap : side === 'right' ? r.right + gap : (r.left + r.right - w) / 2, y = side === 'top' ? r.top - h - gap : side === 'bottom' ? r.bottom + gap : (r.top + r.bottom - h) / 2;
+    return { side, x: mid(x, box.l, box.r - w), y: mid(y, box.t, box.b - h) };
+  }
+  function follow(b, pl, s, r, w, h, box, px, keep, now, cx, cy) {
+    if (now === s.at) return;                                              // once a frame, however often it is asked
+    const dt = Math.min(0.05, (now - s.at) / 1000), side = s.side, flat = side === 'top' || side === 'bottom', len = flat ? w : h;
+    if (s.hop) {                                                           // out of sight, on its way to the other side
+      if (now < s.hop) return;
+      const p = place(b._side, r, w, h, box, px, keep, true);
+      s.hop = 0; s.bad = 0; s.tail = -1; s.slid = false; s.side = p.side; s.x = p.x; s.y = p.y;
+      pl.classList.remove('hop');
+      return;
+    }
+    // along its side: still while the thing's middle is over the card's middle part
+    const c = flat ? cx : cy, lo = flat ? box.l : box.t, hi = (flat ? box.r : box.b) - len, cur = flat ? s.x : s.y;
+    let a = mid(mid(cur, c - len * (1 - SEAT.span), c - len * SEAT.span), lo, hi);
+    // across: still while the gap is neither closed nor wide
+    const g = side === 'top' ? r.top - s.y - h : side === 'bottom' ? s.y - r.bottom : side === 'left' ? r.left - s.x - w : s.x - r.right, gap = mid(g, SEAT.near * px, SEAT.far * px);
+    let n = side === 'top' ? r.top - h - gap : side === 'bottom' ? r.bottom + gap : side === 'left' ? r.left - w - gap : r.right + gap;
+    n = mid(n, flat ? box.t : box.l, (flat ? box.b - h : box.r - w));
+    // off what has to stay in sight: along the side, as far as it still stands by the thing
+    let shut = false;
+    if (keep.length) {
+      const hits = (v, m) => keep.some(q => lies(flat ? v : n, flat ? n : v, w, h, q, m));
+      if (hits(a, s.slid ? 6 * px : -2 * px)) {
+        const T = V6.stage.T || 2, s0 = flat ? r.left : r.top, s1 = flat ? r.right : r.bottom, hold = Math.min(5 * T, s1 - s0), p = Math.max(lo, s0 + hold - len), z = Math.min(hi, s1 - hold);
+        let best = null;
+        const tries = [mid(cur, p, z)];
+        for (const q of keep) tries.push(...(flat ? [q.left - w - px, q.right + px] : [q.top - h - px, q.bottom + px]));
+        for (const v of tries) if (v >= p - 0.5 && v <= z + 0.5 && !hits(v, -px) && (best === null || Math.abs(v - cur) < Math.abs(best - cur))) best = v;
+        if (best !== null) { a = best; s.slid = true; } else if (hits(a, -2 * px)) { shut = true; a = mid(cur, lo, hi); }      // no room: it stands until it is due to change sides
+      } else s.slid = false;
+    }
+    const tx = flat ? a : n, ty = flat ? n : a;
+    // the side it has will not do: another one, if that is better, and only once this has lasted
+    const seen = r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+    const bad = seen && (shut || over(tx, ty, w, h, r) > 0.3 * Math.min(w * h, r.width * r.height));
+    const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy), late = d > SEAT.late;      // late: the thing is too quick for it
+    s.bad = bad || late ? s.bad + dt : 0;
+    if (s.bad > SEAT.wait) {
+      s.bad = 0;
+      const p = place(b._side, r, w, h, box, px, keep, true, late ? '' : side);
+      if (p && p.clean && Math.hypot(p.x - s.x, p.y - s.y) > 10 * px) { if (V6.motion) { s.hop = now + SEAT.hop; pl.classList.add('hop'); } else { s.side = p.side; s.x = p.x; s.y = p.y; s.tail = -1; } return; }
+    }
+    if (d < 0.4 || !V6.motion) { s.x = tx; s.y = ty; return; }
+    const step = Math.min(d * (1 - Math.exp(-dt / SEAT.ease)), SEAT.cap * dt);
+    s.x += dx / d * step; s.y += dy / d * step;
+  }
+  /** a card's place, written by its button, with its tail (3 T wide) at the thing's middle */
+  function write(b, pl, s, r, T) {
+    const was = pl.dataset.side || b._side, side = s.side, flat = side === 'top' || side === 'bottom';
+    if (was !== side) { pl.classList.remove('plate--' + was); pl.classList.add('plate--' + side); }
+    pl.dataset.side = side;
+    const x = snap(s.x), y = snap(s.y), left = snap(x - r.left) + 'px', top = snap(y - r.top) + 'px';
+    if (pl.style.left !== left) pl.style.left = left;
+    if (pl.style.top !== top) pl.style.top = top;
+    const at = ((flat ? s.cx - x : s.cy - y)) / T - 1.5, k = mid(Math.round(at), 2, Math.round((flat ? s.w : s.h) / T) - 5);
+    if (s.tail < 0 || !b._trip || Math.abs(at - s.tail) > 1.2) s.tail = k;
+    const t = mid(s.tail, 2, Math.round((flat ? s.w : s.h) / T) - 5) * T + 'px', name = flat ? '--tx' : '--ty';
+    if (pl.style.getPropertyValue(name) !== t) pl.style.setProperty(name, t);
+  }
+  let touched = -1e9; for (const k of ['pointerdown', 'pointerup']) doc.addEventListener(k, e => { if (e.pointerType === 'touch' || e.pointerType === 'pen') touched = performance.now(); }, true);
+  /* a thing that bobs slips out from under a still pointer and back: on a journey it stays lit for
+     LINGER ms after it, unless something else lights first, and its card as long, or until the next card */
+  const LINGER = 160, OPEN = 120;
+  let going = null;
   function hotspot(layer, o) {
     o = o || {};
     const b = doc.createElement('button');
@@ -637,36 +866,65 @@
     b._side = o.plate || 'top';
     if (b._side !== 'none') {
       const pl = doc.createElement('span');
-      pl.className = 'plate plate--' + b._side;
+      pl.className = 'plate plate--' + b._side; pl.dataset.side = b._side;      // the side its class has: seat() takes that one off when it changes
       pl.setAttribute('aria-hidden', 'true');
       pl.textContent = o.label || '';
       b.appendChild(pl);
       b._plate = pl;
     }
     V6.place(b, o.x || 0, o.y || 0, o.w || 8, o.h || 8);
-    b.v6on = false;
-    let hover = false, focus = false;
-    const update = () => {
+    b.v6on = false; b._card = false; b._trip = !!(layer && layer.closest && layer.closest('.layer--trip'));
+    let hover = false, focus = false, cardT = 0;
+    const update = soft => {
       const on = hover || focus;
       if (on === b.v6on) return;
       b.v6on = on;
       b.classList.toggle('on', on);
-      if (on) { seat(b); if (o.onEnter) try { o.onEnter(); } catch (e) { console.error(e); } }
+      if (b._trip) { if (on) cardSoon(); else if (soft && b._card) { clearTimeout(cardT); cardT = setTimeout(() => card(false), LINGER); } else card(false); }
+      else if (!b.classList.contains('hot--always')) { b._seat = null; if (b._plate) b._plate.classList.remove('hop'); }      // opened or closed: the next place is a new one. A name that always stands keeps its own
+      if (on) { if (!b._trip) seat(b); if (o.onEnter) try { o.onEnter(); } catch (e) { console.error(e); } }
       else if (o.onLeave) try { o.onLeave(); } catch (e) { console.error(e); }
     };
-    b.addEventListener('pointerenter', () => { hover = true; update(); });
-    b.addEventListener('pointerleave', () => { hover = false; update(); });
+    /** a journey's card, open or not (see SEAT). b._mouse(): is it a mouse that lit it */
+    function card(open) {
+      clearTimeout(cardT); cardT = 0;
+      if (open === b._card) return;
+      b._card = open; b._seat = null;
+      b.classList.toggle('hot--told', open);
+      if (b._plate) b._plate.classList.remove('hop');
+      if (open) { if (o.onCard) try { o.onCard(); } catch (e) { console.error(e); } seat(b); }
+    }
+    function cardSoon() {
+      clearTimeout(cardT); cardT = 0;
+      if (b._card) return;
+      if (!(hover && b._mouse && b._mouse())) { card(true); return; }
+      let n = 0;
+      const look = () => { if (b._fast && b._fast() && n++ < 8) cardT = setTimeout(look, 40); else card(true); };      // nor while the pointer races over it
+      cardT = setTimeout(look, OPEN);
+    }
+    b._over = () => hover;
+    /** a click does not wait for it */
+    b._cardNow = () => { if (b._trip && b.v6on) card(true); };
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && performance.now() - touched < 1000) return; if (going && going !== b) going._gone(true); clearTimeout(b._goT); if (going === b) going = null; hover = true; update(); });      // no mouse: what a tap leaves behind when something under it goes away
+    b._gone = soft => { clearTimeout(b._goT); if (going === b) going = null; hover = false; update(soft); };
+    b.addEventListener('pointerleave', e => {
+      if (!b._trip || !hover || b.hidden) { b._gone(); return; }
+      if (!e.isTrusted || e.pointerType !== 'mouse') { b._gone(!e.isTrusted && !!b._mouse && b._mouse()); return; }      // the microscope's shapes tell it themselves when the mouse has left them
+      if (going && going !== b) going._gone();
+      going = b; clearTimeout(b._goT); b._goT = setTimeout(b._gone, LINGER);
+    });
     b.addEventListener('focus', () => { focus = b.matches(':focus-visible'); update(); });
     b.addEventListener('blur', () => { focus = false; update(); });
     b.addEventListener('click', ev => {
       // Safari gives a clicked button no focus: do it, so closing a page or a
       // window comes back here (and Esc and the arrows reach the scene)
       if (doc.activeElement !== b && !b.hidden && b.isConnected) b.focus({ preventScroll: true });
+      b._cardNow();
       if (o.onActivate) o.onActivate(ev);
     });
     // a hidden element fires no pointerleave: let go of hover and focus when it hides
     // (the synthetic pointerleave also resets V6.hot.track's state for this button)
-    b._release = () => { if (doc.activeElement === b) b.blur(); b.dispatchEvent(new Event('pointerleave')); hover = false; focus = false; update(); };
+    b._release = () => { if (doc.activeElement === b) b.blur(); b.dispatchEvent(new Event('pointerleave')); hover = false; focus = false; update(); if (b._trip) card(false); };
     if (window.MutationObserver) new MutationObserver(() => { if (b.hidden) b._release(); }).observe(b, { attributes: true, attributeFilter: ['hidden'] });
     (layer || $('#ui')).appendChild(b);
     if (o.plateAlways) requestAnimationFrame(() => seat(b));
@@ -676,21 +934,22 @@
   function release(el) { if (el && el._release) el._release(); return el; }
   function move(el, x, y, w, h) {
     V6.place(el, x, y, w, h);
-    if (el._plate && (el.v6on || el.classList.contains('hot--always'))) seat(el);
+    if (el._plate && shows(el)) seat(el);
     return el;
   }
   function relabel(el, text) {
     el.setAttribute('aria-label', text);
-    if (el._plate) { el._plate.textContent = text; if (el.v6on || el.classList.contains('hot--always')) seat(el); }
+    if (el._plate) { el._plate.textContent = text; if (shows(el)) seat(el); }
     return el;
   }
-  function reseatAll() { $$('.hot.on, .hot--always').forEach(seat); }
+  /** all over again, for a new window or new letters. What is on its way out (a push takes its scene away) stays where it stood */
+  function reseatAll() { $$('.hot.on, .hot--told, .hot--always').forEach(b => { if (b.closest('.trail')) return; b._seat = null; seat(b); }); }
 
   /* ---------------------------------------------------------------- panel */
   let panelFocus = false, panelForce = null, panelOpener = null;
   const panel = (function () {
     let el, head, title, line, icon, rows, closeBtn;
-    let open = false, cur = null, ids = [], onClose = null;
+    let open = false, cur = null, ids = [], onClose = null, byeT = 0;
     function init() {
       el = $('#panel'); if (!el) return;
       head = $('#panel-head', el); title = $('#panel-title', el); line = $('#panel-line', el);
@@ -721,7 +980,7 @@
         const ri = iconImg(e.icon, 'icon icon--row');
         if (ri) b.appendChild(ri);
         const tx = doc.createElement('span'); tx.className = 'row-text';
-        const t = doc.createElement('span'); t.className = 'row-title'; t.textContent = e.t;
+        const t = doc.createElement('span'); t.className = 'row-title'; words(t, e.t);
         const w = doc.createElement('span'); w.className = 'row-when'; w.textContent = e.when;
         tx.append(t, w); b.appendChild(tx);
         b.addEventListener('click', () => V6.go({ entry: i }, { list: ids }));
@@ -742,7 +1001,7 @@
         onClose = o.onClose || null;
         el.hidden = false;
         fitHead();
-        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+        clearTimeout(byeT); el.inert = false; el.classList.remove('pop', 'bye'); void el.offsetWidth; el.classList.add('pop');
         rows.scrollTop = 0;
         if (!open) V6.sound.play('ui.open');
         open = true;
@@ -755,7 +1014,7 @@
       if (!el || !open) return;
       const inside = el.contains(doc.activeElement);
       open = false; el.hidden = true;
-      if (!swap) V6.sound.play('ui.close');
+      if (!swap) { V6.sound.play('ui.close'); if (V6.motion) { el.classList.remove('pop'); el.classList.add('bye'); el.inert = true; clearTimeout(byeT); byeT = setTimeout(() => { el.classList.remove('bye'); el.inert = false; }, 130); } }
       const cb = onClose; onClose = null;
       if (cb) try { cb(); } catch (e) { console.error(e); }
       if (!swap) {
@@ -847,7 +1106,7 @@
   function focusHome() {
     const h = panel.isOpen() ? panel.heading() : null;
     if (h) { h.focus({ preventScroll: true }); return; }
-    const a = $('.tab[aria-current="page"]') || (state.view === 'space' && $('.space-title')) || $('.hud-name');   // space has no tab
+    const a = $('.tab[aria-current="page"]') || (trip(state.view) && $('.layer:not([hidden]) .trip-title')) || $('.hud-name');   // a journey has no tab
     if (a && userRecent()) a.focus({ preventScroll: true });
   }
 
@@ -859,7 +1118,7 @@
      falls back to the small card: icon, chip, title, date and note. */
   const card = (function () {
     let dlg, title, when, note, chip, icon, prev, next, closeBtn, count;
-    let cur = null, list = [], opener = null, closing = false, usePage = false;
+    let cur = null, list = [], opener = null, closing = false, usePage = false, byeT = 0, turnT = 0, turnTo = null;
     function init() {
       dlg = $('#card'); if (!dlg) return;
       title = $('#card-title', dlg); when = $('#card-when', dlg); note = $('#card-note', dlg);
@@ -894,7 +1153,7 @@
       return data().entries.map(e => e.i);
     }
     function render(i, opening) {
-      const D = data(), e = D.entries[i], tp = D.topic(e.d) || { name: e.d };
+      const D = data(), e = D.pages[i], tp = D.topic(e.d) || { name: e.d };
       cur = i; list = defaultList(i);
       if (usePage) {
         try { V6.page.render(i, { list, opening }); return; }
@@ -925,9 +1184,13 @@
     function show(i) {
       if (!dlg) return;
       const wasOpen = dlg.open;
+      if (wasOpen && V6.motion && usePage && cur !== null && cur !== i) { turn(i); return; }
+      clearTimeout(turnT); turnT = 0;
       if (!wasOpen) {
         const a = doc.activeElement;
         opener = a && a !== doc.body && !dlg.contains(a) ? a : null;
+        clearTimeout(byeT); dlg.classList.remove('bye'); dlg.inert = false;
+        still();
       }
       render(i, !wasOpen);
       if (!wasOpen) {
@@ -942,12 +1205,48 @@
       }
       place();
     }
+    /** Previous, Next, and a row at the foot of a page: the page he leaves goes to one
+        side, then the other comes in from the other. Pressed again on the way, the last one counts */
+    const leaf = () => $('.pg-scroll', dlg) || $('.card-in', dlg);
+    function still() { const l = leaf(); if (l) l.classList.remove('turn-out', 'turn-in'); }
+    let turnAt = -1e9;
+    function turn(i) {
+      const l = leaf(), was = list.indexOf(cur), now = performance.now(), quick = now - turnAt < 420;
+      turnAt = now;
+      if (quick && !turnT) {                                                         // leafing on: the next one takes the place of the one still coming in, with nothing in between
+        render(i, false);
+        const a = doc.activeElement;
+        if (!dlg.contains(a) || a.disabled) title.focus({ preventScroll: true });
+        place();
+        return;
+      }
+      if (!turnT) l.style.setProperty('--way', list.indexOf(i) >= 0 && list.indexOf(i) < was ? -1 : 1);
+      cur = i; list = defaultList(i);
+      if (turnT) { turnTo = i; return; }
+      turnTo = i;
+      l.classList.remove('turn-in'); l.classList.add('turn-out');
+      turnT = setTimeout(() => {
+        turnT = 0;
+        if (!dlg.open || state.entry === null) return;
+        render(turnTo, false);
+        l.classList.remove('turn-out'); void l.offsetWidth; l.classList.add('turn-in');
+        setTimeout(() => { if (!turnT) l.classList.remove('turn-in'); }, 200);
+        const a = doc.activeElement;
+        if (!dlg.contains(a) || a.disabled) title.focus({ preventScroll: true });
+        place();
+      }, 80);
+    }
     function hide() {
       if (!dlg || !dlg.open) { cardList = null; return; }
+      clearTimeout(turnT); turnT = 0; still();
       closing = true;
       V6.sound.play('ui.close');
       dlg.close();
       closing = false;
+      if (V6.motion) {                                   // closed, and on its way out of sight
+        dlg.classList.remove('pop'); dlg.classList.add('bye'); dlg.inert = true;
+        clearTimeout(byeT); byeT = setTimeout(() => { dlg.classList.remove('bye'); dlg.inert = false; }, 165);
+      }
       if (usePage) try { V6.page.closed(); } catch (e) { console.error(e); }
       cur = null; cardList = null;
       const o = opener; opener = null;
@@ -1031,9 +1330,10 @@
       lastInput = performance.now();
       const t = e.target;
       const inShell = t && t.closest && t.closest(SHELL);
-      // a held Enter is one click on a thing in space, not one after another
-      if (e.repeat && e.key === 'Enter' && !fx.running() && t && t.closest && t.closest('.layer--space .hot')) { e.preventDefault(); return; }
-      if (fx.running() && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) { // a key skips a transition
+      // a held Enter is one click on a thing, not one after another (nor one on what has the focus where it led)
+      if (e.repeat && e.key === 'Enter' && !fx.running() && t && t.closest && t.closest('.layer .hot')) { e.preventDefault(); return; }
+      if (fx.pushing()) { if (!e.repeat && !/^(Shift|Control|Alt|Meta|Tab|Escape)$/.test(e.key)) fx.hurry(); }      // a push is not cut short: it hurries, and Esc turns it round
+      else if (fx.running() && !/^(Shift|Control|Alt|Meta|Tab)$/.test(e.key)) { // a key skips a transition
         const f = fx.filming();
         if (f && e.repeat && !inShell && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); return; } // the key that started it, still down
         fx.stop();
@@ -1044,7 +1344,8 @@
         if (varsOpen && (isNarrow() || (panel.isOpen() && panel.clash()))) { e.preventDefault(); e.stopImmediatePropagation(); setVarsOpen(false); const tg = $('#vars-toggle'); if (tg) tg.focus(); return; }
         if (panel.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); panel.close(); return; }
       }
-      if (inShell) e.stopImmediatePropagation(); else sent.add(e.key); // keys typed in the HUD never move the world
+      // keys typed in the HUD never move the world; Escape there still leaves a place of a journey, a room or the hut
+      if (inShell && !(e.key === 'Escape' && (trip(state.view) || roomOf(state) || (state.view === 'games' && !state.game)) && t.closest('.hud') && !card.isOpen())) e.stopImmediatePropagation(); else sent.add(e.key);
     });
     // the matching keyups too: a scene that tracks held keys must never see the
     // release of a key it did not receive (the card's arrows used to stop a walk),
@@ -1057,9 +1358,16 @@
     doc.addEventListener('pointerdown', e => {
       lastInput = performance.now();
       if (!fx.running()) return;
-      const f = fx.filming();
+      if (fx.pushing()) {                                    // a click on the way hurries it, and lands on nothing: what it would hit is not there yet
+        if (e.target.closest && e.target.closest(SHELL)) return;
+        eaten = performance.now(); e.stopImmediatePropagation();
+        if (fx.age() > 400) fx.hurry();
+        return;
+      }
+      const f = fx.filming(), own = f && !(e.target.closest && e.target.closest(SHELL));
+      if (own && fx.age() < 400) { eaten = performance.now(); e.stopImmediatePropagation(); return; }      // the second half of a double-click is not a wish to skip
       fx.stop(); // a click skips a transition (02 notes, T19)
-      if (f && !(e.target.closest && e.target.closest(SHELL))) { eaten = performance.now(); e.stopImmediatePropagation(); }
+      if (own) { eaten = performance.now(); e.stopImmediatePropagation(); }
     }, true);
     doc.addEventListener('click', e => {
       if (performance.now() - eaten < 900) { eaten = -1e9; e.preventDefault(); e.stopImmediatePropagation(); }
@@ -1135,20 +1443,19 @@
   const fx = (function () {
     let cv = null, c2 = null, img = null, g = null, W = 0, H = 0, S = 1;
     let old = null, kind = null, t0 = 0, raf = 0, lastKey = '', lastNow = 0, spray = [], frozen = null;
-    let passT = null, lastRear = 0, lastPass = -1, zoom = null, film = null;
+    let passT = null, lastRear = 0, lastPass = -1, push = null, film = null;
     const DISSOLVE_MS = 320, ZAMBONI_MS = 1400, DRY_MS = 400; // the wet trail dries in 3 steps of DRY_MS
-    /* the zoom into a screen (round three, the Build room): whole-number
-       scales, each held ZOOM_MS, nearest neighbour, so every pixel of the
-       laptop's screen grows into a block until the screen covers the window;
-       out of it, the same steps backwards over the world's live frame */
-    const ZOOM_MS = 55, ZOOM_STEPS = [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128];
     const BAY = V6.BAYER || [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
     function init() {
       cv = $('#fx');
       if (!cv) return;
       c2 = cv.getContext('2d');
-      addEventListener('resize', stop);
+      // the push draws under the scenes' HTML, so what is written over the pond can go, and a room's can come, while it runs
+      pv = doc.createElement('canvas'); pv.id = 'push'; pv.hidden = true; pv.setAttribute('aria-hidden', 'true');
+      pc = pv.getContext('2d');
+      $('#ui').parentNode.insertBefore(pv, $('#ui'));
+      addEventListener('resize', () => { if (kind === 'push' && push && push.R) refit = true; else stop(); });
     }
     function size() {
       const vw = html.clientWidth || innerWidth, vh = innerHeight;
@@ -1177,50 +1484,320 @@
     }
     /** what is on screen now: the stage frame, under any transition still running */
     function grab() {
+      if (kind === 'push' && push && push.R) return pushNow();
       const out = frameNow();
-      if (kind && g && g.buf.length === out.length) { const b = g.buf; for (let i = 0; i < b.length; i++) if (b[i]) out[i] = b[i]; }
+      if (kind && kind !== 'push' && g && g.buf.length === out.length) { const b = g.buf; for (let i = 0; i < b.length; i++) if (b[i]) out[i] = b[i]; }
       return out;
     }
-    /** a zoom's plan: the rect (the scene frame's pixels) in fx pixels, and
-        the scales from 1 up to the one at which the rect covers the window */
-    function zoomPlan(o) {
-      const z = Math.max(1, Math.round((V6.stage.px || S) / S));
-      const r = o.rect && o.rect.w > 0 && o.rect.h > 0 ? o.rect : { x: V6.stage.W / 2 - 8, y: V6.stage.H / 2 - 5, w: 16, h: 10 };
-      const R = { x: Math.round(r.x * z), y: Math.round(r.y * z), w: Math.max(1, Math.round(r.w * z)), h: Math.max(1, Math.round(r.h * z)) };
-      const zmax = Math.max(2, Math.ceil(Math.max(W / R.w, H / R.h)));
-      const steps = ZOOM_STEPS.filter(s => s < zmax).concat([zmax]);
-      return { dir: o.dir === 'out' ? 'out' : 'in', R, zmax, steps: o.dir === 'out' ? steps.slice().reverse() : steps, cx: Math.floor(R.x + R.w / 2), cy: Math.floor(R.y + R.h / 2), live: null };
+    /* ------------------------------------------------------------ the push
+       One camera move for every way between the pond and what he goes into (round
+       ten): the laptop's screen, the page he writes on, the lantern's light, the
+       hut's door. Two pictures: NEAR, the pond, with an opening R in it, and FAR,
+       the room, seen through the opening. e runs from 0 (the pond as it is) to 1
+       (the room as it is):
+         the pond grows round one fixed point, z = zmax ^ e, so the opening goes
+           straight from its own place to the middle and covers the window at 1;
+         the room grows from the size of the opening to its own, always covering
+           the opening, and arrives in the same moment.
+       One picture is live (in: the room; out: the pond), the other is the last frame
+       before the move. Both are drawn at any real scale, nearest neighbour, at the
+       screen's own resolution: the art's pixels grow evenly, and nothing is rounded
+       until the end. R may be a circle (round: true): then its edge is light, dithered
+       in cells of the art. zoomRect may also say how: glow (three colours of that
+       edge, pale to deep) and deep (0: the room is a picture in the opening, as on
+       the laptop's screen; 1: it stands behind it, as beyond a door).
+       A turn half way (Esc on the way in) goes on from the e it has, with the same
+       two pictures. hurry() ends it in PUSH.hurry ms, without a cut.
+       The pan is the same machine with another camera: NEAR and FAR stand side by
+       side (or one over the other) with a wall of PUSH.wall px between them, and the
+       window goes from the first to the second as e runs from 0 to 1. */
+    const PUSH = { in: 1050, out: 860, pan: 780, wall: 22, hurry: 170, land: 190, open: 0.17, band: 26 };
+    let pv = null, pc = null, Q = 1, late = 0, refit = false;
+    const pics = {};
+    /** a canvas the size of the fx frame, with its pixels: 'near', 'far', 'hole', 'rim' */
+    function pic(name) {
+      let p = pics[name];
+      if (!p || p.cv.width !== W || p.cv.height !== H) {
+        const c = p ? p.cv : doc.createElement('canvas');
+        c.width = W; c.height = H;
+        const x = c.getContext('2d'), im = x.createImageData(W, H);
+        p = pics[name] = { cv: c, x, im, buf: new Uint32Array(im.data.buffer), put() { x.putImageData(im, 0, 0); } };
+      }
+      return p;
     }
-    /** src magnified z times round the rect's middle, which slides to the
-        window's middle as z grows (identity at z = 1); outside src is ink */
-    function magnify(src, z, Z) {
-      const b = g.buf, black = 0xFF000000;
-      if (z <= 1) { b.set(src); return; }
-      const k = (z - 1) / (Z.zmax - 1);
-      const offX = Math.round(Z.cx + (W / 2 - Z.cx) * k), offY = Math.round(Z.cy + (H / 2 - Z.cy) * k);
-      for (let Y = 0; Y < H; Y++) {
-        const sy = Math.floor((Y - offY) / z) + Z.cy, o = Y * W;
-        if (sy < 0 || sy >= H) { b.fill(black, o, o + W); continue; }
-        const row = sy * W;
-        for (let X = 0; X < W; X++) {
-          const sx = Math.floor((X - offX) / z) + Z.cx;
-          b[o + X] = sx >= 0 && sx < W ? (src[row + sx] | 0xFF000000) : black;
+    /** a cubic Bezier's ease, as CSS has it */
+    function bezier(x1, y1, x2, y2) {
+      const at = (a, b, t) => ((1 - 3 * b + 3 * a) * t + 3 * b - 6 * a) * t * t + 3 * a * t, slope = (a, b, t) => 3 * (1 - 3 * b + 3 * a) * t * t + 2 * (3 * b - 6 * a) * t + 3 * a;
+      return x => {
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        let t = x, lo = 0, hi = 1;
+        for (let i = 0; i < 12; i++) {
+          const d = at(x1, x2, t) - x;
+          if (Math.abs(d) < 1e-6) break;
+          if (d > 0) hi = t; else lo = t;
+          const m = slope(x1, x2, t), n = t - d / m;
+          t = m > 1e-4 && n > lo && n < hi ? n : (lo + hi) / 2;
+        }
+        return at(y1, y2, t);
+      };
+    }
+    const EASE = { in: bezier(0.5, 0, 0.16, 1), out: bezier(0.42, 0, 0.2, 1), pan: bezier(0.46, 0, 0.2, 1), hurry: bezier(0.2, 0.6, 0.4, 1) };
+    function pushPlan(o) {
+      const was = kind === 'push' && push && push.R && push.way === o.way && push.dir !== o.dir ? push : null;
+      const P = { dir: o.dir, way: o.way, e0: o.dir === 'in' ? 0 : 1, e1: o.dir === 'in' ? 1 : 0, e: 0, t0: 0, T: PUSH[o.pan ? 'pan' : o.dir], ease: EASE[o.pan ? 'pan' : o.dir], pan: o.pan || null, R: null, n: 0, ready: false, u: 0, landed: false, near: null, far: null, plan: null };
+      if (was) {                                                           // a turn: the same pictures from the same place
+        P.e0 = was.e; P.T *= Math.max(0.35, Math.pow(Math.abs(P.e1 - P.e0), 0.7)); P.near = was.near; P.far = was.far; P.R = was.R; P.eye = was.eye; P.plan = was.plan; P.turn = true; P.n = 1;
+      } else {
+        const p = pic(o.dir === 'in' ? 'near' : 'far');
+        p.buf.set(old); p.put(); p.seen = -1;
+        P[o.dir === 'in' ? 'near' : 'far'] = p;
+        P[o.dir === 'in' ? 'far' : 'near'] = pic(o.dir === 'in' ? 'far' : 'near');
+      }
+      P.e = P.e0;
+      return P;
+    }
+    /** where the push goes: a scene's zoomRect, and what to look at in the room, each in its frame's pixels */
+    function aim(r, eye) {
+      if (kind !== 'push' || !push) return;
+      push.ready = true;
+      if (push.pan) ride(V6.active(), push.dir === 'in' ? 'far' : 'near', true);      // what is written over the scene he comes to comes with it
+      if (push.turn) return;
+      if (push.pan) push.R = { x: 0, y: 0, w: W, h: H }; else plan(push, r, eye);
+      paint(performance.now());
+    }
+    function plan(P, r, eye) {
+      const z = Math.max(1, Math.round((V6.stage.px || S) / S));
+      if (!r || !(r.w > 0) || !(r.h > 0)) r = { x: V6.stage.W / 2 - 8, y: V6.stage.H / 2 - 5, w: 16, h: 10 };
+      const R = { x: r.x * z, y: r.y * z, w: r.w * z, h: r.h * z };
+      frameIt(P, R, eye ? { x: eye.x * z - W / 2, y: eye.y * z - H / 2 } : { x: 0, y: 0 }, r);
+    }
+    /** the camera's path into the opening R (fx pixels) */
+    function frameIt(P, R, eye, r) {
+      R.cx = V6.clamp(R.x + R.w / 2, R.w / 2, W - R.w / 2); R.cy = V6.clamp(R.y + R.h / 2, R.h / 2, H - R.h / 2);     // an opening past the edge (a narrow window) is taken at the edge
+      R.round = !!r.round; R.glow0 = r.glow; R.glow = (r.glow || [V6.PAL.flame[4], V6.PAL.flame[3], V6.PAL.flame[2]]).map(c => V6.col(c));
+      const s0 = Math.max(R.w / W, R.h / H), zmax = R.round ? (Math.hypot(W, H) / 2 + PUSH.band) / (R.w / 2) : Math.max(W / R.w, H / R.h);
+      const lz = Math.log(zmax), ec = Math.min(1, -Math.log(s0) / lz);
+      R.deep = r.deep || 0;
+      P.R = R; P.eye = eye;
+      P.plan = { s0, zmax, lz, ec, ls: Math.log(s0), q: 1 + Math.max(R.deep, Math.min(1, (1 - ec) * 4)) };
+    }
+    /** the window changed on the way: the picture that stands still covers the new one from its middle, the live one is
+        drawn again, the opening is found again, and the move goes on */
+    function refitPush(P) {
+      refit = false;
+      const still = P.dir === 'in' ? 'near' : 'far', ow = W, oh = H, was = doc.createElement('canvas');
+      was.width = ow; was.height = oh; was.getContext('2d').drawImage(P[still].cv, 0, 0);
+      size();
+      if (W === ow && H === oh) { sizePush(); return; }
+      P.near = pic('near'); P.far = pic('far'); P.near.seen = P.far.seen = -1;
+      const m = Math.max(W / ow, H / oh), dx = (W - ow * m) / 2, dy = (H - oh * m) / 2, x = P[still].x;
+      x.imageSmoothingEnabled = false; x.drawImage(was, dx, dy, ow * m, oh * m);
+      try { V6.redraw(); } catch (err) { console.error(err); }
+      if (P.pan) P.R = { x: 0, y: 0, w: W, h: H };
+      else if (P.dir === 'out') plan(P, zoomRect(V6.active(), P.way), null);
+      else {
+        const R = P.R, i = V6.active(), f = focusOf(i), z = Math.max(1, Math.round((V6.stage.px || S) / S));
+        frameIt(P, { x: R.x * m + dx, y: R.y * m + dy, w: R.w * m, h: R.h * m }, f ? { x: f.x * z - W / 2, y: f.y * z - H / 2 } : { x: 0, y: 0 }, { round: R.round, deep: R.deep, glow: R.glow0 });
+      }
+      sizePush();
+      frameNow(P[still === 'near' ? 'far' : 'near'].buf); P[still === 'near' ? 'far' : 'near'].put();
+    }
+    /** the two pictures at e: z and s their scales, (cx, cy) the opening's middle, (fx, fy) the room's */
+    function camera(P) {
+      const { s0, zmax, lz, ec, ls, q } = P.plan, R = P.R, e = P.e, z = Math.exp(lz * e), k = (z - 1) / (zmax - 1);
+      const s = e >= ec ? 1 : Math.exp(ls * Math.pow(1 - e / ec, q)), f = s0 < 1 ? (s - s0) / (1 - s0) : 1;
+      const cx = R.cx + (W / 2 - R.cx) * k, cy = R.cy + (H / 2 - R.cy) * k, rw = R.w * z / 2, rh = R.h * z / 2;
+      // what there is to see stays inside the opening, softly, until the opening is as wide as to hold it where it stands
+      const look = (m, c, eye, half) => { const d = m + eye * s - c, r = d / (half * 0.6); return m - d + d / Math.pow(1 + r * r * r * r, 0.25); };
+      const hold = (c, m, half, len) => Math.max(Math.min(m, Math.max(0, c - half) + s * len / 2), Math.min(len, c + half) - s * len / 2);   // it covers the opening
+      return { z, s, cx, cy, rw, rh,
+        fx: hold(cx, look(R.cx + (W / 2 - R.cx) * f, cx, P.eye.x, rw), rw, W),
+        fy: hold(cy, look(R.cy + (H / 2 - R.cy) * f, cy, P.eye.y, rh), rh, H) };
+    }
+    function drawPush(P) {
+      const x = pc, G = pv.width / W, Gy = pv.height / H;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.imageSmoothingEnabled = false;
+      if (!P.R) { x.drawImage((P.dir === 'in' ? P.near : P.far).cv, 0, 0, pv.width, pv.height); return; }
+      if (P.pan) { drawPan(P, x); return; }
+      const c = camera(P), R = P.R, rev = V6.clamp(P.e / PUSH.open, 0, 1);
+      rideNow(P, c, rev);
+      const near = () => { x.setTransform(c.z * G, 0, 0, c.z * Gy, (c.cx - R.cx * c.z) * G, (c.cy - R.cy * c.z) * Gy); x.imageSmoothingEnabled = false; x.drawImage(P.near.cv, 0, 0); };
+      const far = () => { x.setTransform(c.s * G, 0, 0, c.s * Gy, (c.fx - W / 2 * c.s) * G, (c.fy - H / 2 * c.s) * Gy); x.imageSmoothingEnabled = c.s * G < 1; x.drawImage(P.far.cv, 0, 0); };
+      const cells = p => { x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(p.cv, 0, 0, pv.width, pv.height); };
+      if (rev <= 0) { near(); return; }
+      if (P.e >= 1) { far(); return; }
+      if (!R.round && rev >= 1) {
+        const l = Math.round((c.cx - c.rw) * G), t = Math.round((c.cy - c.rh) * Gy), r = Math.round((c.cx + c.rw) * G), b = Math.round((c.cy + c.rh) * Gy);
+        if (l > 0 || t > 0 || r < pv.width || b < pv.height) near();
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath(); x.rect(l, t, r - l, b - t); x.clip(); far(); x.restore();
+        return;
+      }
+      const hole = pic('hole'), rim = R.round ? pic('rim') : null;
+      cut(c, R, rev, hole.buf, rim && rim.buf);
+      hole.put(); if (rim) rim.put();
+      near();
+      x.globalCompositeOperation = 'destination-out'; cells(hole);
+      x.globalCompositeOperation = 'destination-over'; far();
+      x.globalCompositeOperation = 'source-over'; if (rim) cells(rim);
+    }
+    /** the two pictures side by side, or one over the other, the wall between them */
+    function drawPan(P, x) {
+      const across = !!P.pan[0], len = across ? W : H, D = (across ? pv.width : pv.height) / len;
+      const at = -Math.round(P.e * (len + PUSH.wall) * D), next = at + Math.round((len + PUSH.wall) * D);      // whole pixels of the screen
+      const put = (p, o) => { if (o > -len * D && o < len * D) x.drawImage(p.cv, across ? o : 0, across ? 0 : o, pv.width, pv.height); };
+      x.imageSmoothingEnabled = false;
+      put(P.near, at); put(P.far, next);
+      const a = Math.round(at + len * D), w = next - a, e = Math.max(1, Math.round(2 * D)), bar = (o, n) => { if (across) x.fillRect(o, 0, n, pv.height); else x.fillRect(0, o, pv.width, n); };
+      if (w > 0 && a < len * D && next > 0) { x.fillStyle = V6.PAL.ink; bar(a, w); x.fillStyle = V6.PAL.slate[1]; bar(a, e); bar(next - e, e); }
+      const css = S * len / (across ? pv.width : pv.height);
+      for (const r of riders) { const o = (r.who === 'near' ? at : next) * css; r.x = across ? o : 0; r.y = across ? 0 : o; put2(r, r.x, r.y, 1); }
+    }
+    /** what is written over a scene, moved with its picture: riders = [{ el, who: 'near' | 'far', stay, bx, by }], bx and by where it stood when this move began */
+    let riders = [];
+    const put2 = (r, x, y, k) => { r.el.style.transform = 'translate(' + (x + k * r.bx) + 'px,' + (y + k * r.by) + 'px)' + (k !== 1 ? ' scale(' + k + ')' : ''); };
+    function rideNow(P, c, rev) {
+      for (const r of riders) {
+        const far = r.who === 'far', k = far ? c.s : c.z, x = (far ? c.fx - W / 2 * k : c.cx - P.R.cx * k) * S, y = (far ? c.fy - H / 2 * k : c.cy - P.R.cy * k) * S;
+        put2(r, x, y, k);
+        if (!r.stay) continue;                                    // inside the opening, and gone into the pond with it
+        const l = ((c.cx - c.rw) * S - x) / k, t = ((c.cy - c.rh) * S - y) / k, w = 2 * c.rw * S / k, h = 2 * c.rh * S / k;
+        r.el.style.clipPath = P.e >= 1 ? '' : 'inset(' + t + 'px calc(100% - ' + (l + w) + 'px) calc(100% - ' + (t + h) + 'px) ' + l + 'px)';
+        r.el.style.opacity = rev;
+      }
+    }
+    function ride(id, who, stay) {
+      const el = id && $('#ui > .layer--' + id);
+      if (!el || riders.some(r => r.el === el)) return;
+      el.style.transformOrigin = '0 0'; el.style.willChange = 'transform';
+      el.classList.add('riding');
+      riders.push({ el, who, stay, bx: 0, by: 0, x: 0, y: 0 });
+    }
+    function offRide(r) {
+      const s = r.el.style;
+      s.transform = s.transformOrigin = s.willChange = s.clipPath = s.opacity = '';
+      r.el.classList.remove('riding', 'trail', 'trail--stay');
+    }
+    function unride() { riders.forEach(offRide); riders = []; }
+    /** the opening in cells: hole is opaque where the room shows; rim is the light round it. rev (0..1) lets the room in through the dither */
+    function cut(c, R, rev, hole, rim) {
+      hole.fill(0); if (rim) rim.fill(0);
+      const on = 0xFF000000, full = rev >= 1, lim = rev * 16;
+      if (!R.round) {
+        const x0 = Math.max(0, Math.round(c.cx - c.rw)), x1 = Math.min(W, Math.round(c.cx + c.rw)), y0 = Math.max(0, Math.round(c.cy - c.rh)), y1 = Math.min(H, Math.round(c.cy + c.rh));
+        for (let y = y0; y < y1; y++) for (let X = x0, r = (y & 3) << 2, o = y * W; X < x1; X++) if (BAY[(X & 3) | r] < lim) hole[o + X] = on;
+        return;
+      }
+      const rad = c.rw, band = Math.min(PUSH.band, 1.5 + rad * 0.34), r0 = rad - band * 0.45, r1 = r0 + band, G = R.glow;
+      const x0 = Math.max(0, Math.floor(c.cx - r1)), x1 = Math.min(W, Math.ceil(c.cx + r1) + 1), y0 = Math.max(0, Math.floor(c.cy - r1)), y1 = Math.min(H, Math.ceil(c.cy + r1) + 1);
+      const in2 = r0 > 0 ? r0 * r0 : 0, out2 = r1 * r1, dim = (1 - rev) * 2.8;       // the light comes up and goes out with the opening
+      for (let y = y0; y < y1; y++) {
+        const dy = y + 0.5 - c.cy, r = (y & 3) << 2, o = y * W;
+        for (let X = x0; X < x1; X++) {
+          const dx = X + 0.5 - c.cx, d2 = dx * dx + dy * dy, b = BAY[(X & 3) | r];
+          if (d2 >= out2) continue;
+          if (d2 <= in2) { if (full || b < lim) hole[o + X] = on; continue; }
+          const t = (Math.sqrt(d2) - r0) / band, v = t * 4 + (b - 7.5) / 13;             // pale at the opening, deeper outward, gone into the pond at the end
+          if (v < 0.5) { if (full || b < lim) hole[o + X] = on; }
+          else if (v + dim < 1.3) rim[o + X] = G[0];
+          else if (v + dim < 2.1) rim[o + X] = G[1];
+          else if (v + dim < 2.8) rim[o + X] = G[2];
         }
       }
     }
+    /** what the push shows now, at the fx canvas's resolution (another transition starts from it) */
+    function pushNow() {
+      const c = doc.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.imageSmoothingEnabled = false; x.drawImage(pv, 0, 0, W, H);
+      const out = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer);
+      for (let i = 0; i < out.length; i++) out[i] |= 0xFF000000;
+      return out;
+    }
+    function sizePush() {
+      const w = Math.round(W * S * Q), h = Math.round(H * S * Q);
+      if (pv.width !== w || pv.height !== h) { pv.width = w; pv.height = h; pv.style.width = W * S + 'px'; pv.style.height = H * S + 'px'; }
+    }
+    function pushOn(P) {
+      Q = Math.min(2, Math.max(1, dpr())) / (late > 2 ? 2 : 1); if (Q < 1) Q = 1;        // a screen that could not keep up gets plain CSS pixels
+      sizePush();
+      pv.hidden = false;
+      trail(P, V6.active ? V6.active() : null);
+      html.classList.add('pushing'); html.classList.toggle('from-set', P.way === 'set' && P.dir === 'out');
+      late = 0;
+    }
+    /** what was written over the scene he leaves: it goes along with a pan, and with a push where it is the picture; else in three steps as the push starts */
+    function trail(P, id) {
+      const el = id && $('#ui > .layer--' + id), old = riders.find(r => r.el === el), unseen = html.classList.contains('pushing') && !old;      // on his way in still, with nothing written yet
+      const at = old ? [old.x, old.y] : [0, 0];
+      unride();
+      $$('#ui > .layer.trail').forEach(l => l.classList.remove('trail'));
+      if (!el || unseen) return;
+      const inst = V6.instance(id), stay = !!P.pan || !!(inst && inst.rides);
+      el.classList.remove('landing'); el.classList.add('trail'); if (stay) el.classList.add('trail--stay');
+      ride(id, P.dir === 'in' ? 'near' : 'far', stay);
+      const r = riders[0];
+      if (!P.turn) { r.bx = at[0]; r.by = at[1]; put2(r, 0, 0, 1); }
+      if (!stay) setTimeout(() => { if (riders.indexOf(r) >= 0) { riders.splice(riders.indexOf(r), 1); offRide(r); } }, 170);
+    }
+    /** what is written over the scene he comes to, softly, as the move lands */
+    function landing(pan) {
+      if (!html.classList.contains('pushing')) return;
+      html.classList.remove('pushing');
+      if (html.classList.contains('from-set')) { html.classList.remove('from-set'); fadeOn($('#vars')); }      // a game has no variations window: it is back with the hut
+      if (pan) return;                                                               // it came along
+      const l = V6.active ? $('#ui > .layer--' + V6.active()) : null, inst = V6.active ? V6.instance(V6.active()) : null;
+      if (!l || !V6.motion || (inst && inst.rides)) return;                          // words that are the picture come in their own way (the laptop's letters, line by line where their light was)
+      fadeOn(l);
+    }
+    function fadeOn(l) {
+      if (!l || !V6.motion) return;
+      l.classList.remove('landing'); void l.offsetWidth; l.classList.add('landing');
+      setTimeout(() => l.classList.remove('landing'), 260);
+    }
+    function hurry() {
+      const P = push;
+      if (kind !== 'push' || !P || P.fast) return;
+      P.fast = true;
+      const now = performance.now();
+      if (P.t0 && P.T - (now - P.t0) < PUSH.hurry) return;
+      P.e0 = P.e; P.T = PUSH.hurry; P.ease = EASE.hurry; P.t0 = now;
+    }
+    function paintPush(now) {
+      const P = push;
+      if (refit && P.ready) refitPush(P);
+      if (P.R && P.ready && !P.t0) {                                                 // the clock starts once the new scene has drawn and the browser has shown it
+        if (++P.n < 3) { live(P); drawPush(P); return true; }
+        P.t0 = now;
+      }
+      if (!P.t0) { drawPush(P); return true; }
+      const t = Math.max(0, now - P.t0), u = Math.min(1, t / P.T);
+      if (lastNow && now - lastNow > 25 && t > 60) late++;
+      lastNow = now;
+      P.u = u; P.e = P.e0 + (P.e1 - P.e0) * P.ease(u);
+      if (!P.landed && P.T - t <= (P.pan ? PUSH.land / 2 : PUSH.land)) { P.landed = true; landing(P.pan); V6.emit('transition', { kind: 'push', phase: 'land', dir: P.dir, way: P.way }); if (push !== P) return true; }
+      if (u >= 1) return false;
+      live(P);
+      drawPush(P);
+      return true;
+    }
+    /** the live picture: the room on the way in, the pond on the way out */
+    function live(P) { const p = P.dir === 'in' ? P.far : P.near; if (p.seen === V6.frameCount && P.n > 3) return; p.seen = V6.frameCount; frameNow(p.buf); p.put(); }
     function start(k, o) {
       if (!cv || !V6.screen || !V6.motion) return;
+      const was = kind;
       size();
-      old = grab();
-      kind = k; t0 = performance.now(); lastKey = ''; lastNow = t0; spray = [];
+      old = k === 'push' && was === 'push' && push && push.way === o.way && push.dir !== o.dir ? null : grab();      // a push that turns round keeps its own pictures
+      const P = k === 'push' ? pushPlan(o) : null;
+      if (was === 'push' && !P) { pv.hidden = true; unride(); landing(); }
+      refit = false; kind = k; push = P; t0 = performance.now(); lastKey = ''; lastNow = P ? 0 : t0; spray = [];
       passT = new Float32Array(W).fill(-1); lastRear = 0; lastPass = -1;
-      zoom = k === 'zoom' ? zoomPlan(o || {}) : null;
       film = k === 'film' ? filmPlan(o) : null;
-      cv.hidden = false;
-      V6.emit('transition', { kind: k, phase: 'start', dir: zoom ? zoom.dir : null });
+      cv.hidden = !!P;
+      if (P) pushOn(P);
+      V6.emit('transition', { kind: k, phase: 'start', dir: P ? P.dir : null, way: P ? P.way : null });
       const snd = film ? film.def.sound : o && o.sound ? o.sound : null;
       if (film) { if (snd) V6.sound.play(snd); }
-      else V6.sound.play(snd ? snd : k === 'zamboni' ? 'ui.wipe' : k === 'zoom' ? (zoom.dir === 'out' ? 'term.zoomout' : 'term.zoom') : 'ui.dissolve');
+      else V6.sound.play(snd ? snd : k === 'zamboni' ? 'ui.wipe' : P ? (P.dir === 'out' ? 'push.out' : 'push.in') : 'ui.dissolve');
       paint(t0);
       if (!raf) raf = requestAnimationFrame(loop);
     }
@@ -1244,22 +1821,23 @@
     function loop(now) {
       raf = 0;
       if (!kind) return;
-      if (frozen !== null) now = t0 + frozen;
+      if (frozen !== null) now = (push && push.t0 ? push.t0 : t0) + frozen;
       if (!paint(now)) { stop(); return; }
       raf = requestAnimationFrame(loop);
     }
     /** checking aid: hold the running transition at ms milliseconds (null lets it go) */
     function freeze(ms) {
-      if (ms === null || ms === undefined) { if (frozen !== null) t0 = performance.now() - frozen; frozen = null; }
+      if (ms === null || ms === undefined) { if (frozen !== null) { t0 = performance.now() - frozen; if (push && push.t0) push.t0 = t0; } frozen = null; }
       else frozen = ms;
     }
     function stop() {
-      const was = kind, dir = zoom ? zoom.dir : null;
-      kind = null; old = null; spray = []; frozen = null; zoom = null; film = null;
+      const was = kind, dir = push ? push.dir : null, way = push ? push.way : null, pan = push && push.pan;
+      refit = false; kind = null; old = null; spray = []; frozen = null; push = null; film = null;
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       if (cv) cv.hidden = true;
-      if (was) V6.emit('transition', { kind: was, phase: 'end', dir });
+      if (was === 'push') { pv.hidden = true; unride(); landing(pan); if (pan) reseatAll(); }      // a name seated while its scene was still moving
+      if (was) V6.emit('transition', { kind: was, phase: 'end', dir, way });
     }
     function paint(now) {
       const e = now - t0;
@@ -1273,22 +1851,7 @@
         c2.putImageData(img, 0, 0);
         return true;
       }
-      if (kind === 'zoom') {
-        const Z = zoom, i = Math.floor(e / ZOOM_MS);
-        // in: hold the covering step one beat before the room shows; out: done at 1
-        if (i >= Z.steps.length + (Z.dir === 'in' ? 1 : 0)) return false;
-        const z = Z.steps[Math.min(i, Z.steps.length - 1)];
-        if (Z.dir === 'in') {
-          if (lastKey === 'z' + z) return true; // the world's last frame, held: each step is drawn once
-          lastKey = 'z' + z;
-          magnify(old, z, Z);
-        } else {
-          Z.live = frameNow(Z.live); // the world it lands in, live under the zoom
-          magnify(Z.live, z, Z);
-        }
-        c2.putImageData(img, 0, 0);
-        return true;
-      }
+      if (kind === 'push') return paintPush(now);
       if (kind === 'dissolve') {
         const step = Math.floor(e / (DISSOLVE_MS / 8)) + 1; // 1..8: an eighth more of the new frame each step
         if (step >= 8) return false;
@@ -1378,7 +1941,9 @@
       const bottomBase = Math.ceil((s.bottom * px) / S);
       return Math.max(Math.round(H * 0.45), H - bottomBase - 5);
     }
-    return { init, start, stop, freeze, land, filming, running: () => !!kind };
+    /** the push (or the pan) on screen: { dir, way, pan, u, e, landed }, or null */
+    function pushing() { return kind === 'push' && push ? { dir: push.dir, way: push.way, pan: !!push.pan, u: push.u, e: push.e, landed: push.landed } : null; }
+    return { init, start, stop, freeze, land, aim, hurry, pushing, filming, running: () => !!kind, age: () => performance.now() - t0 };
   })();
 
   /* ---------------------------------------------------------- the Zamboni
@@ -1472,10 +2037,12 @@
   }
 
   /* -------------------------------------------------------------- export */
-  V6.ui = { hotspot, move, relabel, release, panel, card, say, safe, marker: null, placeholder, _fx: fx,
+  V6.ui = { hotspot, move, relabel, release, panel, card, say, safe, words, marker: null, placeholder, _fx: fx,
     /** is a screen transition on screen now (a room waits for its own way in) */
     transitioning: () => fx.running(),
     filming: () => fx.filming(),
+    /** the push into or out of a room, or the pan to another: { dir: 'in' | 'out', way, pan, u: 0..1, landed }, or null */
+    pushing: () => fx.pushing(),
     /** did a person click or press a key in the last 1.2 s (move focus only then, never on a link's load) */
     recentInput: () => userRecent() };
   /** go back up, stepping Back when the history entry before is where we go
@@ -1554,10 +2121,9 @@
     panel.init();
     card.init();
     fx.init();
-    const saved = store.get(KEY_OPEN);
-    // first visit: open on desktops so the toggles are seen; folded on phones and
-    // on short windows (a landscape phone), where it would cover most of the scene
-    setVarsOpen(isNarrow() ? false : saved === null ? window.innerHeight >= 700 : !!saved, false);
+    // folded on a first visit; after that as the visitor left it. On a phone, where it covers the shore, always folded
+    const startOpen = () => !isNarrow() && store.get(KEY_OPEN) === true;
+    setVarsOpen(startOpen(), false);
     V6.on('motion', on => {
       html.classList.toggle('motion-on', on);
       if (!on) fx.stop();
@@ -1569,7 +2135,7 @@
     let wasNarrow = isNarrow();
     addEventListener('resize', () => {
       const n = isNarrow();
-      if (n !== wasNarrow) { wasNarrow = n; setVarsOpen(n ? false : store.get(KEY_OPEN) !== false, false); }
+      if (n !== wasNarrow) { wasNarrow = n; setVarsOpen(startOpen(), false); }   // a phone turned on its side too
       if (varsOpen && panel.isOpen() && panel.clash()) { setVarsOpen(false); varsFolded = true; }
       panel.fit();
       measureSafe(); reseatAll(); card.place();
@@ -1584,10 +2150,26 @@
     writeHistory(state, { initial: true });
     remember();
     setInterval(tickSky, 60000);
+    setTimeout(warmHut, 3000);
     measureLabels();
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { measureLabels(); measureSafe(); reseatAll(); card.place(); });
   }
 
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  /** the room in the hut, laid out and painted while nothing happens: a slow phone would hold him at the door for it */
+  function warmHut() {
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 0));
+    idle(() => {
+      if (!V6.prepare || !V6.scenes.arcade || V6.active() !== 'pond' || fx.running() || performance.now() - lastInput < 800) { if (V6.active() !== 'arcade') setTimeout(warmHut, 2000); return; }
+      try { const i = V6.prepare('arcade'); if (i.warm && !i.warm()) setTimeout(warmHut, 60); } catch (e) { console.error(e); }      // a piece at a time
+    });
+  }
+
+  /** a link straight into a journey fetches its files first; without them the pond opens */
+  function start() {
+    const first = initialState(), group = V6.load ? V6.load.group(first) : null;
+    if (!group || V6.load.ready(group)) { boot(); return; }
+    V6.load(group, first).then(ok => { if (!ok) history.replaceState(null, '', location.pathname + location.search + '#home'); boot(); if (!ok) notLoaded(); });
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

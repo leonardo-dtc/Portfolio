@@ -20,6 +20,15 @@
    the bottom and right) with its own variables, so a photo's well, a
    thumbnail, the facts and the plate can each take their colours. */
 
+/* titles in italics: Crease Italic, the same pixels stepped over by whole font
+   pixels (tools/make-crease-italic.py), so a slanted stem stays on the grid */
+@font-face {
+  font-family: Crease;
+  font-style: italic;
+  src: url(../fonts/crease-italic.woff2) format("woff2");
+  font-display: block;
+}
+
 /* the reading measure: Crease's 6 font pixel advance makes 1ch; 60ch holds about
    60 to 70 characters of his sentences a line (narrower letters and spaces) */
 .pg { --measure: 60ch; }
@@ -115,8 +124,11 @@
   max-width: 40ch;
   color: var(--text);
 }
+@media (min-width: 760px) { .pg .card-title { text-wrap: balance; } } /* a long title breaks into even lines, no word left alone */
+@media (max-width: 379px) { .pg .card-title .word { display: inline; } } /* no line of a small phone holds assist-as-needed */
 .pg .card-when { grid-area: when; margin-top: calc(var(--t) * 2); color: var(--sub); }
 .pg .card-title:focus-visible { outline: none; box-shadow: none; }
+.pg-lede, .pg-p, .pg-cap, .pg-note, .pg-more-line { text-wrap: pretty; } /* no word left alone on the last line */
 .pg-lede { max-width: var(--measure); margin-top: calc(var(--t) * 7); color: var(--text); }
 
 /* ------------------------------------------------------------------- reading text */
@@ -129,7 +141,7 @@
   line-height: var(--lh-head);
   color: var(--tc-pale);
 }
-.pg-h + .pg-p, .pg-h + .pg-meta, .pg-h + .pg-ul, .pg-h + .pg-cv, .pg-h + .pg-tbl { margin-top: calc(var(--t) * 4); }
+.pg-h + .pg-p, .pg-h + .pg-meta, .pg-h + .pg-ul, .pg-h + .pg-tl, .pg-h + .pg-tbl { margin-top: calc(var(--t) * 4); }
 .pg-sec:first-child > .pg-h:first-child { margin-top: 0; }
 .pg-sec:first-child > .pg-p:first-child { margin-top: 0; }
 .pg-meta { display: flex; flex-wrap: wrap; column-gap: calc(var(--t) * 6); margin-top: calc(var(--t) * 2); color: var(--sub); }
@@ -158,14 +170,6 @@
   background: var(--tc);
   box-shadow: var(--t) var(--t) 0 var(--deep);
 }
-/* a list of places and years (his teams), as on the résumé */
-.pg-cv { margin-top: calc(var(--t) * 6); }
-.pg-cv li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--t) * 6); padding: calc(var(--t) * 4) 0; }
-.pg-cv li + li { box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
-.pg-cv-t { color: var(--text); }
-.pg-cv-when { color: var(--sub); text-align: right; white-space: nowrap; }
-.pg-cv-sub { grid-column: 1 / -1; color: var(--sub); }
-
 /* the note: a well with the lead in the emphasis colour */
 .pg-note {
   padding: calc(var(--t) * 5) calc(var(--t) * 7) calc(var(--t) * 6);
@@ -193,14 +197,15 @@
   align-items: start;
   margin-top: calc(var(--t) * 14);
 }
-.pg-cols--one { grid-template-columns: minmax(0, var(--measure)); }
+.pg-cols--one { grid-template-columns: minmax(0, 1fr); } /* the text keeps its measure; a timeline takes the whole width */
+.pg-desc .pg-p, .pg-desc .pg-ul, .pg-desc .pg-note, .pg-desc .pg-paper { max-width: var(--measure); }
 .pg-facts { padding: calc(var(--t) * 5) calc(var(--t) * 7) calc(var(--t) * 6); }
 .pg-facts dl { margin: 0; }
 .pg-facts dt { color: var(--sub); }
 .pg-facts dd { margin: 0; color: var(--text); }
 .pg-facts dd + dt { margin-top: calc(var(--t) * 5); }
 @media (max-width: 1179px) {
-  .pg-cols { grid-template-columns: minmax(0, var(--measure)); }
+  .pg-cols:not(.pg-cols--one) { grid-template-columns: minmax(0, var(--measure)); }
   .pg-facts { margin-top: calc(var(--t) * 14); }
   .pg-facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: calc(var(--t) * 8); row-gap: calc(var(--t) * 4); }
   .pg-facts dd + dt { margin-top: 0; }
@@ -245,38 +250,78 @@
 /* the chosen photo: the spark outline (the selected state, BUILD.md) */
 .pg-thumb[aria-pressed="true"] { --fo: var(--cream); }
 
+/* ------------------------------------------------------------------- hung photographs
+   Photographs hang on one line, each in its own frame with its caption under it, the
+   chosen one large (the columns and the sizes are page.js's). One alone has its caption
+   beside it, at its foot, like a label in a museum; one upright photo stands beside the
+   text (.pg-spread). */
+.pg-hung { display: grid; grid-auto-flow: column; justify-content: start; column-gap: calc(var(--t) * 5); }
+.pg-hung .pg-thumb { grid-row: 1; align-self: end; }
+.pg-hung .pg-shot img { object-fit: cover; }
+.pg-hung .pg-cap { grid-row: 2; margin-top: calc(var(--t) * 4); }
+.pg-hung .pg-cap.is-on { color: var(--text); }
+.pg-hang .pg-thumb[aria-pressed="true"] { --fo: var(--outline); }
+.motion-on .pg-hung.is-live { transition: grid-template-columns 0.2s steps(8, end); }
+.motion-on .pg-hung.is-live .pg-shot img { transition: width 0.2s steps(8, end), height 0.2s steps(8, end); }
+.pg-hung--stack { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(var(--t) * 5); }
+.pg-hung--stack .pg-thumb { flex: none; order: 2; }
+.pg-hung--stack .pg-thumb[aria-pressed="true"] { order: 0; }
+.pg-hung--stack .pg-cap { display: none; order: 1; flex: 0 0 100%; margin-top: 0; }
+.pg-hung--stack .pg-cap.is-on { display: block; }
+.pg-hang--one .pg-fig { display: flex; align-items: flex-end; gap: calc(var(--t) * 10); }
+.pg-hang--one .pg-hung { flex: none; }
+.pg-hang--one .pg-cap { flex: 1 1 0; min-width: 0; margin: 0 0 calc(var(--t) * 2); }
+.pg-spread { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--t) * 14); align-items: start; }
+.pg-spread > .pg-photos { grid-area: 1 / 2; }
+.pg-spread > .pg-cols { grid-area: 1 / 1; margin-top: 0; }
+.pg-spread .pg-fig { display: block; }
+.pg-spread .pg-cap { width: min-content; min-width: 100%; margin-top: calc(var(--t) * 5); }
+
+/* a picture is a button: it opens on its own, larger (the viewer). The small magnifying
+   glass says so, in the corner of the photo, or of the mat a figure stands on */
+.pg-zoom { display: block; flex: none; padding: 0; line-height: 0; }
+.pg-glass { position: absolute; right: calc(var(--t) * 4); bottom: calc(var(--t) * 4); padding: calc(var(--t) * 4); line-height: 0; pointer-events: none; --ff: var(--panel); }
+.pg-glass img { width: calc(var(--t) * 9); height: calc(var(--t) * 9); image-rendering: pixelated; image-rendering: crisp-edges; }
+.pg-thumb[aria-pressed="false"] .pg-glass { display: none; }
+.pg-stage { position: relative; }
+.pg-stage--pair .pg-zoom { position: relative; }
+.pg-zoom:hover .pg-glass, .pg-zoom:focus-visible .pg-glass, .pg-thumb:hover .pg-glass, .pg-thumb:focus-visible .pg-glass { --fh: var(--cream); --ff: var(--hi-edge); }
+
+/* ------------------------------------------------------------------- the viewer
+   One picture over the whole window: the bar with its size, its name, and Close; under it
+   the picture on the ink, whole or at full size in a part that scrolls both ways. */
+.pg-view { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ink); color: var(--text); overflow: hidden; }
+.pg-view[open] { display: flex; flex-direction: column; }
+.pg-view::backdrop { background: var(--deep); }
+.motion-on .pg-view.pop .pg-view-in { animation: pg-view-in 0.16s steps(5, end) both; }
+@keyframes pg-view-in { from { transform: scale(0.94); opacity: 0; } }
+.pg-view .pg-bar { margin-bottom: calc(var(--t) * 2); background: var(--panel); padding: max(calc(var(--t) * 5), env(safe-area-inset-top)) max(calc(var(--t) * 7), env(safe-area-inset-right)) calc(var(--t) * 6) max(calc(var(--t) * 7), env(safe-area-inset-left)); }
+.pg-view-t { flex: 1; min-width: 0; text-align: center; color: var(--sub); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pg-view-pan { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; cursor: var(--cur-hand, zoom-in); scrollbar-width: thin; scrollbar-color: var(--hi-edge) var(--ink); user-select: none; -webkit-user-select: none; }
+.pg-view-pan.is-whole { cursor: var(--cur-arrow, default); }
+.pg-view-pan:focus-visible { outline: var(--t) solid var(--cream); outline-offset: calc(var(--t) * -1); box-shadow: none; }
+.pg-view-in { display: grid; place-content: center; min-width: 100%; min-height: 100%; width: max-content; padding: calc(var(--t) * 4); }
+.pg-view-in img { display: block; max-width: none; background: center / 100% 100% no-repeat; box-shadow: 0 0 0 var(--t) var(--deep); }
+@media (pointer: coarse) { .pg-view .btn { padding: calc(var(--t) * 5) calc(var(--t) * 7); } }
+
 /* ------------------------------------------------------------------- the plate
-   No photos: the icon, large, on a plate in the topic's colours: the deep colour
-   above, a dithered band and the floor in the mid colour below, its edge lit
-   (Terraria's Bestiary portraits stand on their biome). */
-.pg-plate { padding: calc(var(--t) * 2); --ff: var(--p0); --fh: var(--p1); --fl: var(--deep); }
+   No photos: the icon, large, on a plate: the wall and the floor of its topic, drawn by
+   page.js (Terraria's Bestiary portraits stand on their biome). */
+.pg-plate { padding: calc(var(--t) * 2); --ff: var(--tc-deep); --fh: var(--tc-mid); --fl: var(--deep); }
 .pg-plate-in {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  height: calc(var(--t) * 112);
+  height: calc(var(--t) * 104);
   padding-bottom: calc(var(--t) * 16);
   overflow: hidden;
-  background: var(--p0);
+  background: var(--tc-deep);
 }
-.pg-plate-in::before, .pg-plate-in::after { content: ""; position: absolute; left: 0; right: 0; }
-.pg-plate-in::before {
-  bottom: 0;
-  height: calc(var(--t) * 22);
-  background:
-    linear-gradient(var(--p2) 0 0) 0 0 / 100% var(--t) no-repeat,
-    var(--p1);
-}
-.pg-plate-in::after {
-  bottom: calc(var(--t) * 22);
-  height: calc(var(--t) * 6);
-  background-image: conic-gradient(var(--p1) 25%, transparent 0 50%, var(--p1) 0 75%, transparent 0);
-  background-size: calc(var(--t) * 2) calc(var(--t) * 2);
-}
+.pg-wall { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
 .pg-shot--icon { z-index: 1; }
 .pg-plate-icon { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-.pg-plate-shadow {
+.pg-plate-shadow, .pg-tl-shade {
   /* the icon's shadow on the floor: a flat pixel ellipse in the deep colour,
      4 font pixels tall, its top and bottom rows inset */
   position: absolute;
@@ -285,9 +330,134 @@
   width: calc(var(--t) * 52);
   height: calc(var(--t) * 4);
   background:
-    linear-gradient(var(--p0) 0 0) calc(var(--t) * 8) 0 / calc(100% - var(--t) * 16) 100% no-repeat,
-    linear-gradient(var(--p0) 0 0) calc(var(--t) * 2) var(--t) / calc(100% - var(--t) * 4) calc(var(--t) * 2) no-repeat;
+    linear-gradient(var(--tc-deep) 0 0) calc(var(--t) * 8) 0 / calc(100% - var(--t) * 16) 100% no-repeat,
+    linear-gradient(var(--tc-deep) 0 0) calc(var(--t) * 2) var(--t) / calc(100% - var(--t) * 4) calc(var(--t) * 2) no-repeat;
 }
+
+/* ------------------------------------------------------------------- the timelines
+   The band: the topic's wall and floor again, a ruler of years under the floor, a light in
+   the floor for each event, and the entry's icon standing at the chosen one. The deck
+   under it: a list of all events, and the chosen one's card beside it (over it in a column,
+   --slim, and in a low window, --short); every card has the height of the tallest, so the
+   page never moves. --fl-t is the floor's height in font pixels (page.js: one row of
+   lights, or two). */
+.pg-tl { --air: 46; --rul: 15; --ic: 36; margin-top: calc(var(--t) * 8); }
+.pg-tl:focus-visible, .pg-tl-win:focus-visible { outline: none; box-shadow: none; } /* a click gives it the keys; the light in focus has the ring */
+.pg-sec > .pg-tl:first-child { margin-top: 0; }
+.pg-tl + .pg-p { margin-top: calc(var(--t) * 12); }
+.pg-tl-band { position: relative; padding: calc(var(--t) * 2); --ff: var(--ink); --fh: var(--tc-mid); --fl: var(--deep); overflow: hidden; cursor: var(--cur-hand, grab); touch-action: pan-y; }
+.pg-tl-win { overflow: hidden; scrollbar-width: none; }
+.pg-tl-win::-webkit-scrollbar { display: none; }
+.pg-tl--tape .pg-tl-band { touch-action: pan-x pan-y; }
+.pg-tl--tape .pg-tl-win { overflow-x: auto; overscroll-behavior-x: contain; }
+.pg-tl-tape { position: relative; height: calc(var(--t) * (var(--air) + var(--fl-t) + var(--rul))); user-select: none; -webkit-user-select: none; }
+.pg-tl-year {
+  position: absolute;
+  bottom: 0;
+  height: calc(var(--t) * (var(--rul) - 1));
+  padding-top: var(--t);
+  text-align: center;
+  white-space: nowrap;
+  color: var(--sub);
+}
+.pg-tl-year.is-on { color: var(--cream); }
+.pg-tl-mark { position: absolute; top: 0; bottom: 0; width: 44px; padding: 0; cursor: var(--cur-hand, pointer); }
+/* the light: a 7 x 4 stud set in the floor, and the bar of an event that lasted */
+.pg-tl-light {
+  --c: var(--tc);
+  position: absolute;
+  left: calc(50% - var(--t) * 3);
+  bottom: calc(var(--t) * (var(--rul) + var(--fl-t) - 6));
+  width: calc(var(--t) * 6);
+  height: calc(var(--t) * 4);
+  background: var(--c);
+  box-shadow: 0 0 0 var(--t) var(--tc-deep);
+}
+.pg-tl-mark--long .pg-tl-light { width: calc(var(--t) * 3 + var(--long)); z-index: 1; } /* a bar is its event's from end to end, over the lights that stand in its years */
+.pg-tl-mark--long .pg-tl-light::before { content: ""; position: absolute; inset: calc(var(--t) * -1.5) 0; }
+.pg-tl-mark--low .pg-tl-light { bottom: calc(var(--t) * (var(--rul) + 1)); }
+.pg-tl-mark.is-hint .pg-tl-light { --c: var(--tc-pale); }
+.pg-tl-mark[aria-current] .pg-tl-light { --c: var(--cream); box-shadow: 0 0 0 var(--t) var(--ink); z-index: 1; }
+.pg-tl-mark:focus-visible { outline: none; box-shadow: none; }
+.pg-tl-mark:focus-visible .pg-tl-light { outline: var(--t) solid var(--cream); outline-offset: calc(var(--t) * 2); }
+.pg-tl-rider { position: absolute; z-index: 2; left: calc(var(--t) * (2 - var(--ic) / 2)); bottom: calc(var(--t) * (var(--rul) + var(--fl-t) + 1)); width: calc(var(--t) * var(--ic)); height: calc(var(--t) * var(--ic)); pointer-events: none; }
+.pg-tl-rider img { position: relative; display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+.pg-tl-shade { left: calc(var(--t) * var(--ic) / 9); bottom: calc(var(--t) * -2); width: calc(var(--t) * var(--ic) * 7 / 9); height: calc(var(--t) * 3); }
+/* where the years run on past the window, its edge fades in three steps of a dither */
+.pg-tl--tape .pg-tl-band::before, .pg-tl--tape .pg-tl-band::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--t) * 2);
+  bottom: calc(var(--t) * 2);
+  width: calc(var(--t) * 16);
+  visibility: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ink) 0 0) 0 0 / calc(var(--t) * 4) 100% no-repeat,
+    repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / calc(var(--t) * 2) calc(var(--t) * 2);
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / calc(var(--t) * 10) 100% no-repeat, conic-gradient(from 270deg at var(--t) var(--t), #000 90deg, transparent 0) 0 0 / calc(var(--t) * 2) calc(var(--t) * 4);
+  mask: linear-gradient(#000 0 0) 0 0 / calc(var(--t) * 10) 100% no-repeat, conic-gradient(from 270deg at var(--t) var(--t), #000 90deg, transparent 0) 0 0 / calc(var(--t) * 2) calc(var(--t) * 4);
+}
+.pg-tl--tape .pg-tl-band::before { left: calc(var(--t) * 2); }
+.pg-tl--tape .pg-tl-band::after { right: calc(var(--t) * 2); transform: scaleX(-1); }
+.pg-tl--l .pg-tl-band::before, .pg-tl--r .pg-tl-band::after { visibility: visible; }
+
+/* the deck: the list of all the events at the left, the chosen one's card at the right */
+.pg-tl-deck { display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); grid-template-rows: 1fr auto; padding: calc(var(--t) * 2); margin-top: calc(var(--t) * -1); }
+.pg-tl-view { grid-area: 1 / 2; overflow: hidden; touch-action: pan-y; }
+.pg-tl-cards { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; }
+.motion-on .pg-tl-cards:not(.is-held) { transition: transform 0.26s cubic-bezier(0.25, 0.75, 0.3, 1); }
+.pg-tl-card { display: flex; align-items: flex-start; gap: calc(var(--t) * 10); padding: calc(var(--t) * 7) calc(var(--t) * 9) calc(var(--t) * 6) calc(var(--t) * 11); }
+.pg-tl-text { flex: 1 1 0; min-width: 0; max-width: var(--measure); }
+.pg-tl-when { color: var(--tc-pale); }
+.pg-tl-t { margin-top: var(--t); font-size: var(--head); line-height: var(--lh-head); color: var(--text); text-wrap: balance; }
+.pg-tl-sub { margin-top: var(--t); color: var(--sub); }
+.pg-tl-p { margin-top: calc(var(--t) * 4); color: var(--text); text-wrap: pretty; }
+.pg-tl-photo { flex: none; order: -1; padding: calc(var(--t) * 3); line-height: 0; }
+.pg-tl-photo img { width: calc(var(--t) * 96); height: auto; }
+.pg-tl-nav { grid-area: 2 / 2; display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--t) * 5); padding: 0 calc(var(--t) * 7) calc(var(--t) * 7); }
+.pg-tl-count { min-width: calc(var(--t) * 42); text-align: center; color: var(--sub); white-space: nowrap; }
+@media (pointer: coarse) { .pg-tl-nav .btn { padding: calc(var(--t) * 5) calc(var(--t) * 7); } } /* 44 px for a finger */
+.pg-tl .btn[aria-disabled="true"] { color: var(--muted); filter: none; --hi-edge: #634b5c; cursor: var(--cur-arrow, default); }
+/* the list: the tape again, standing up: a rail, a light for each event, its date and its name */
+.pg-tl-index { grid-area: 1 / 1 / 3 / 2; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; padding: calc(var(--t) * 5) 0; box-shadow: var(--t) 0 0 var(--deep), calc(var(--t) * 2) 0 0 var(--panel); }
+.pg-tl-row { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; column-gap: calc(var(--t) * 8); padding: calc(var(--t) * 3) calc(var(--t) * 7) calc(var(--t) * 3) calc(var(--t) * 19); text-align: left; line-height: var(--lh); color: var(--text); }
+.pg-tl-row-w { color: var(--sub); white-space: nowrap; }
+.pg-tl-row-t { text-wrap: pretty; }
+.pg-tl--few .pg-tl-row-w { width: min-content; white-space: normal; }
+.pg-tl-row::before { content: ""; position: absolute; left: calc(var(--t) * 9); top: 0; bottom: 0; width: calc(var(--t) * 2); background: var(--tc-mid); }
+.pg-tl-row:first-child::before { top: calc(var(--t) * 9); }
+.pg-tl-row:last-child::before { bottom: auto; height: calc(var(--t) * 9); }
+.pg-tl-row:only-child::before { content: none; }
+.pg-tl-row::after { content: ""; position: absolute; left: calc(var(--t) * 7); top: calc(var(--t) * 7); width: calc(var(--t) * 6); height: calc(var(--t) * 4); background: var(--tc); box-shadow: 0 0 0 var(--t) var(--ink); }
+.pg-tl-row.is-hint::after, .pg-tl-row:hover::after { background: var(--tc-pale); }
+.pg-tl-row.is-hint .pg-tl-row-t, .pg-tl-row:hover .pg-tl-row-t { color: var(--cream); text-decoration: underline; text-decoration-thickness: var(--t); text-underline-offset: calc(var(--t) * 2); }
+.pg-tl-row.is-on { background: linear-gradient(var(--panel) 0 0) 0 0 / 100% 100% no-repeat; }
+.pg-tl-row.is-on::after { background: var(--cream); box-shadow: 0 0 0 var(--t) var(--panel); }
+.pg-tl-row.is-on .pg-tl-row-w { color: var(--tc-pale); }
+@media (pointer: coarse) { .pg-tl-row { padding-top: calc(var(--t) * 5); padding-bottom: calc(var(--t) * 5); } .pg-tl-row::after { top: calc(var(--t) * 9); } .pg-tl-row:first-child::before { top: calc(var(--t) * 11); } .pg-tl-row:last-child::before { height: calc(var(--t) * 11); } }
+/* a column or a phone (760 px and less, page.js): Earlier and Later over the card, at the two ends, so they stay under the finger; the list under it */
+.pg-tl--slim .pg-tl-deck { display: block; }
+.pg-tl--slim .pg-tl-card, .pg-tl--short .pg-tl-card { padding: calc(var(--t) * 5) calc(var(--t) * 9) calc(var(--t) * 8); }
+.pg-tl--slim .pg-tl-card { flex-direction: column; }
+.pg-tl--slim .pg-tl-photo { order: 0; }
+.pg-tl--slim .pg-tl-text { flex: none; }
+.pg-tl--slim .pg-tl-nav { justify-content: space-between; padding: calc(var(--t) * 6) calc(var(--t) * 7) 0; }
+.pg-tl--slim .pg-tl-cards, .pg-tl--short .pg-tl-cards { align-items: start; }
+.pg-tl--slim .pg-tl-index, .pg-tl--short .pg-tl-index { box-shadow: 0 calc(var(--t) * -1) 0 var(--panel), 0 calc(var(--t) * -2) 0 var(--deep); }
+.motion-on .pg-tl--slim:not(.is-now) .pg-tl-view, .motion-on .pg-tl--short:not(.is-now) .pg-tl-view { transition: height 0.2s steps(8, end); }
+/* a window under 480 px high, a phone on its side: a low band, and the buttons beside the card */
+.pg-tl--short { --air: 24; --ic: 18; }
+.pg-tl--short .pg-tl-deck { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; }
+.pg-tl--short .pg-tl-view { grid-area: 1 / 1; }
+.pg-tl--short .pg-tl-nav { grid-area: 1 / 2; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: calc(var(--t) * 2); padding: calc(var(--t) * 5); }
+.pg-tl--short .pg-tl-count { min-width: 0; }
+.pg-tl--short .pg-tl-nav .btn { text-align: center; }
+.pg-tl--short .pg-tl-index { grid-area: 2 / 1 / 3 / 3; }
+.pg-tl--short .pg-tl-card { padding-top: calc(var(--t) * 4); padding-bottom: calc(var(--t) * 6); }
+.pg-tl--short .pg-tl-when { float: left; margin-right: calc(var(--t) * 7); }
+.pg-tl--short .pg-tl-t { margin-top: 0; font-size: var(--body); line-height: var(--lh); }
 
 /* ------------------------------------------------------------------- tables
    Real tables in a well, their caption above. A table wider than the page
@@ -339,6 +509,7 @@
   padding: calc(var(--t) * 3) calc(var(--t) * 2) calc(var(--t) * 3) calc(var(--t) * 6);
 }
 .pg-link::before { left: 0; }
+@media (pointer: coarse) { .pg-link { --mk-top: calc(var(--t) * 9); padding-top: calc(var(--t) * 5); padding-bottom: calc(var(--t) * 5); } }
 .pg-link-t {
   color: var(--tc-pale);
   text-decoration: underline;
@@ -346,7 +517,7 @@
   text-underline-offset: calc(var(--t) * 2);
 }
 .pg-link-host { color: var(--sub); }
-.pg-a::after, .pg-link-t::after, .pg-nb::after {
+.pg-a::after, .pg-nb::after {
   /* a 5 x 5 arrow up and to the right: it opens in a new tab */
   content: "";
   display: inline-block;
@@ -386,13 +557,15 @@
   padding: 0;
 }
 
+.pg-short { max-width: var(--measure); margin-top: calc(var(--t) * 14); }
+.pg-short + .pg-cols { margin-top: calc(var(--t) * 10); }
+
 /* ------------------------------------------------------------------- sound credits
-   "This site" only, the last part of its page: one source a row, the rows parted
-   by the groove. The title (a link to its page) and the licence at the two ends of
+   A page of their own (#log/credits): one source a row, the rows parted by the
+   groove. The title (a link to its page) and the licence at the two ends of
    a line, who made it under them, then the note of a CC BY one, as it was given
    (its addresses are plainly links: no arrow after each). */
-.pg-credits { margin-top: calc(var(--t) * 18); max-width: var(--measure); }
-.pg-crs { margin-top: calc(var(--t) * 4); }
+.pg-crs { max-width: var(--measure); }
 .pg-cr {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -405,8 +578,9 @@
 .pg-cr-l .pg-a:not(:hover) { color: var(--sub); }
 .pg-cr-by { grid-column: 1 / -1; color: var(--sub); }
 .pg-cr-note { grid-column: 1 / -1; margin-top: calc(var(--t) * 3); color: var(--sub); }
-.pg-cr .pg-a::after { content: none; }
+.pg-cr .pg-a::after, .pg-a--w::after { content: none; } /* its last word (.pg-nb) carries the arrow */
 .pg-nb { white-space: nowrap; } /* a title's or a licence's last word and its arrow, on one line */
+.pg-season { white-space: nowrap; } /* 2026-27: no link, so no arrow */
 
 /* ------------------------------------------------------------------- the foot */
 .pg-foot {
@@ -431,6 +605,20 @@
 .pg-step-t { color: var(--text); }
 .pg-step:hover .pg-step-k, .pg-step:hover .pg-step-t, .pg-step:focus-visible .pg-step-t { color: var(--cream); }
 
+/* the way to the sound credits, under everything, in the quiet colour */
+.pg-foot[hidden], .pg-fine[hidden] { display: none; }
+.pg-fine { margin-top: calc(var(--t) * 10); }
+.pg-fine-a {
+  display: inline-block;
+  padding: calc(var(--t) * 3) 0;
+  color: var(--sub);
+  text-decoration: underline;
+  text-decoration-thickness: var(--t);
+  text-underline-offset: calc(var(--t) * 2);
+}
+.pg-fine-a:hover { color: var(--cream); }
+.pg-fine-a:focus-visible { box-shadow: none; }
+
 /* ------------------------------------------------------------------- phones
    The whole screen; the bar stays at the top in reach of the thumb's first
    stretch, under any notch. The count gives way so the three buttons fit. */
@@ -447,7 +635,16 @@
   .pg-head { grid-template-areas: "icon chip" "title title" "when when"; align-items: center; }
   .pg .card-title { margin-top: calc(var(--t) * 5); }
   .pg-h { margin-top: calc(var(--t) * 14); }
-  .pg-plate-in { height: calc(var(--t) * 92); padding-bottom: calc(var(--t) * 15); }
+  .pg-plate-in { height: calc(var(--t) * 84); padding-bottom: calc(var(--t) * 15); }
+  .pg-hang--one .pg-fig, .pg-spread { display: block; }
+  .pg-hang--one .pg-cap, .pg-spread .pg-cap { width: auto; margin: calc(var(--t) * 5) 0 0; }
+  .pg-spread > .pg-cols { margin-top: calc(var(--t) * 12); }
+  .pg-tl--slim .pg-tl-card { padding: calc(var(--t) * 5) calc(var(--t) * 6) calc(var(--t) * 7); }
+  .pg-tl--slim .pg-tl-nav { padding-left: calc(var(--t) * 5); padding-right: calc(var(--t) * 5); }
+  .pg-tl-row { padding-left: calc(var(--t) * 17); padding-right: calc(var(--t) * 5); column-gap: calc(var(--t) * 6); }
+  .pg-tl-row::before { left: calc(var(--t) * 7); }
+  .pg-tl-row::after { left: calc(var(--t) * 5); }
+  .pg-view-t { visibility: hidden; }
   .pg-plate-shadow { left: calc(50% - var(--t) * 20); width: calc(var(--t) * 40); bottom: calc(var(--t) * 11); }
   .pg-cr { display: flex; flex-wrap: wrap; justify-content: space-between; } /* who made it and the licence share a line where both fit */
   .pg-cr-t, .pg-cr-note { flex: 0 0 100%; }
@@ -456,3 +653,4 @@
   .pg-tbl tbody th { min-width: calc(var(--t) * 44); }
   .pg-tbl th, .pg-tbl td { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
 }
+@media (max-height: 480px) { .pg-spread { display: block; } .pg-spread > .pg-photos { margin-bottom: calc(var(--t) * 12); } .pg-spread .pg-fig { display: flex; } .pg-spread .pg-cap { width: auto; min-width: 0; margin: 0 0 calc(var(--t) * 2); } }

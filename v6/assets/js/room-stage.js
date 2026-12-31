@@ -3,10 +3,10 @@
    Contract: v6/BUILD.md, "Round three", "The rooms" and "Round four", "The
    programme on the stage".
 
-   THE ROOM. On the pond, Music walks Leonardo to the viola case; the pond
-   cuts straight here (fxIn 'cut'), so the stage opens dark: everything four
+   THE ROOM. On the pond, Music walks Leonardo to the viola case; the push goes
+   into the case on his back, and the stage in it is dark: everything four
    palette steps under its own colours and he only an ink shape. A beat
-   later (K.beat, once no transition is on screen) the spotlight strikes with
+   after it has landed (K.beat) the spotlight strikes with
    'stage.spot.on', a step brighter for one frame: a beam from high up on the
    left, a stepped pool on the boards, dust drifting in it, and he is in it
    in Concert black (V6.leo outfit 'music', the visitor's body and hair), the
@@ -14,12 +14,14 @@
    The house, two steps down at the strike, comes up a step and then the
    other, the footlights along the lip come on from the spot outwards, he
    starts to play (the piece on the program, below, and the bed 'amb.stage'),
-   and about a second after arrival the topic panel opens (instance.ownsPanel)
+   and half a second after the light the topic panel opens (instance.ownsPanel;
+   by a link, or from another room, at once)
    and the program card beside him.
    A click or Enter during the way in finishes it at once.
    Esc with nothing open goes back to the pond (V6.leave({ topic: null })),
    as does the panel's Close (main.js). Leaving plays 'stage.spot.off' and
-   stops the piece over 0.6 s. Motion off: the spot already on, the house
+   stops the piece over 0.6 s, and the push (fxOut) takes the stage back into
+   the light on the case he carries. Motion off: the spot already on, the house
    up, him on the play still frame with two notes in the air (none while he
    waits or has finished), the panel and the card open at once.
 
@@ -203,7 +205,7 @@
     house: [0.12, 0.34],  // s after the strike: the house comes up a step, then the second
     feet: 0.045,          // s between footlights coming on, from the spot outwards
     play: 0.6,            // s after arrival: the first stroke (the bow waits at the frog before it)
-    panel: 1.0,           // s after arrival: the topic panel (the brief: 0.8 to 1.2)
+    panel: 0.65,          // s after arrival: the topic panel (the push took a second already)
     notes: [1.8, 2.6],    // s between notes on the timer (the pond's K.notes)
     firstNote: 0.35,      // s after the first stroke: the first note on the timer
     noteGap: 0.4,         // s at least between notes lifted by the phrase (calm: about one a beat)
@@ -368,7 +370,7 @@
 
   /* ------------------------------------------------------------ the scene */
   V6.scene('stage', {
-    kind: 'room', topic: 'music', title: 'Stage', zoom: 1, fxIn: 'cut', fxOut: 'dissolve',
+    kind: 'room', topic: 'music', title: 'Stage', zoom: 1, fxIn: 'push', fxOut: 'push',
     create(ctx) { return create(ctx); }
   });
 
@@ -558,7 +560,12 @@
           d.dataset.piece = p.name;
           d.append(el('p', 'stage-cr-t', p.title));
           const rec = p.recording + (p.recording && p.year ? ', ' : '') + p.year;
-          if (rec) { const r = el('p', 'stage-cr-r'); r.append(p.required && p.source ? out(p.source, rec) : doc.createTextNode(rec)); d.append(r); }
+          if (rec) {
+            const r = el('p', 'stage-cr-r');
+            if (p.required && p.source) r.append(out(p.source, rec));
+            else { if (p.recording) r.append(el('span', 'stage-cr-w', p.recording + (p.year ? ', ' : ''))); if (p.year) r.append(p.year); }   // the full program has the player in the row above: only the year here (stage.css)
+            d.append(r);
+          }
           if (p.licence) { const l = el('p', 'stage-cr-l'); l.append(p.required && p.licenceUrl ? out(p.licenceUrl, p.licence) : doc.createTextNode(p.licence)); d.append(l); }
           const cl = p.name === CARNEGIE.piece ? carnegie() : null;
           if (cl) d.append(cl);
@@ -783,10 +790,11 @@
         sec.hidden = false;
         sec.classList.remove('pop'); void sec.offsetWidth; sec.classList.add('pop');
       }
-      function hide() {
+      /** away; stay: as it stands, for the way out (main.js takes the layer along) */
+      function hide(stay) {
         shown = false;
         if (!sec) return;
-        sec.hidden = true;
+        if (!stay) sec.hidden = true;
         openCredit(false);
       }
       return {
@@ -1271,13 +1279,15 @@
     }
     function tick(dt) {
       if (!st.on) return;
+      if (st.soon) { const p = V6.ui.pushing && V6.ui.pushing(); if (!p || p.landed) { st.soon = 0; if (!st.panel) openPanel(); } }
       if (!V6.motion) {
         if (!st.done) finish();
         if (st.playing) { if (ms.phase === 'wait') ms.since += dt; applyMode(); }
         return;
       }
       if (!st.spot) {
-        if (V6.ui && V6.ui.transitioning && V6.ui.transitioning()) { st.wait = 0; return; }
+        const push = V6.ui && V6.ui.pushing && V6.ui.pushing();
+        if (push ? !push.landed : V6.ui && V6.ui.transitioning && V6.ui.transitioning()) { st.wait = 0; return; }
         st.wait += dt;
         if (st.wait >= K.beat) strike();
         return;
@@ -1320,14 +1330,17 @@
     /* ---------------------------------------------------- the route */
     function show(view, params, info) {
       lay();                                   // the HUD may have changed while he was away (its key says)
-      if (info && info.enter) begin();
+      if (!(info && info.enter)) return;
+      begin();
+      const push = V6.ui && V6.ui.pushing && V6.ui.pushing();
+      st.soon = V6.motion && !(push && !push.pan) ? 1 : 0;      // a link, or another room: the panel does not wait for the light
     }
     function hide() {
       if (st.on && st.spot) V6.sound.play('stage.spot.off');
       stopMusic(0.6);
       st.on = false; st.playing = false; nn = 0;
       ms.name = null; ms.phase = 'idle';
-      card.hide();
+      card.hide(V6.motion);
       if (V6.hot && V6.hot.particles) V6.hot.particles.clear();
     }
 
@@ -1352,6 +1365,7 @@
     return {
       ownsPanel: true,
       cardList: () => (V6.data && V6.data.byTopic ? V6.data.byTopic('music').map(e => e.i) : []),
+      focus: () => ({ x: L.x, y: L.y - 22 }),            // what the push keeps in sight while the stage is small: him
       show, hide, frame, key, pointer, resize,
       _st: st, _lo: () => Lo, _leo: L, _ms: ms, _card: card
     };

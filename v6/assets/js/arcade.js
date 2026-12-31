@@ -32,10 +32,30 @@
    stacked: the roof's rafters, the window, the shelf, the set, the floor
    (a squarish stage with room to spare shows the rafters too).
    Motion off: a still room (the frozen t), no channel changes, he is
-   already sitting. Arriving from the hut on the pond (V6.arcade.cameIn),
-   he comes in at the door, steps out to a lane K.lane rows in front of what
+   already sitting. Arriving from the pond the push goes in through the hut's
+   open door (main.js; fxIn, fxOut), and he comes in at the door as it does, steps out to a lane K.lane rows in front of what
    stands along the wall, sits down on the couch from the front and takes the
    mug that waits on its arm. The fire crackles, quiet (V6.sound 'amb.fire').
+
+   THE SHELF (round eight, his pick 10: "An empty shelf in the cabin gains a
+   trinket for each secret found. The gaps tell people there's more to look
+   for."). A small wall case in the room's own boards, a compartment for each of
+   V6.secrets.list, in its order: what has been found stands in its own
+   (V6.secrets.sprite); an empty one is dusty, but for the clean patch where
+   something should stand, the same patch in all. shelfRoom() finds its place:
+     wide     beside the window, over the door, when the wall is broad enough
+              (from about 380 art px); else over the window, in line with the
+              cartridges, the window a little lower (6 x 2, or 4 x 3; 7 x 2 and the like from 13 on)
+              very wide and low (2560 x 1080): between the couch and the door
+     tall     between the window and the cartridges, the window a little shorter
+              (6 x 2), or beside the window (4 x 3)
+     low and narrow (no window either)   none
+   Each compartment is a hotspot in a group named V6.secrets.words.shelf; its card
+   stands beside the case, never over it. A found one leads back to where it was
+   found (a finger's first tap shows the card, the second goes); an empty one
+   gives its hint, and a knock and some dust when it is knocked on. Tab reaches
+   them after the cartridges, the arrow keys move among them. What is new since
+   his last visit here glints once, in turn (V6.secrets.fresh, shown).
 
    Where its look comes from (looked at live on 21 November 2026):
    - Mossmouth, UFO 50's game select (the LaunchBox "Game Select"
@@ -85,13 +105,15 @@
     lift: 2,           // px the chosen cartridge comes up off the shelf
     walk: 30,          // px/s in from the door
     lane: 3,           // rows his feet keep in front of what stands along the wall (its foot is on row FY)
-    door: 0.9,         // s the door stays open behind him (the dissolve takes the first 0.32)
+    go: 0.32,          // how far into the push he sets off from the doorstep
+    door: 0.9,         // s the door stays open behind him
     fire: 0.083,       // s a frame of the hearth's fire (the campfire's own rate)
     seat: 19,          // his feet, px in from the couch's left end
     chill: [7, 13],    // s between two sips
     flakes: [6, 10],   // snowflakes past the window (wide, tall stage), 8 to 12 px/s
     gap: 6,            // px between cartridges on a wide stage
-    screen: [30, 60]   // the set's screen height, the least and the most (4:3)
+    screen: [30, 60],  // the set's screen height, the least and the most (4:3)
+    glint: [0.7, 0.55] // s in the cabin before the first new trinket glints, and between two
   };
 
   /* ------------------------------------------------------------ helpers */
@@ -524,6 +546,46 @@
     });
   }
 
+  /* ------------------------------------------------------------ the shelf
+     The wall case of what has been found. f = { cols, rows, pw, ih, w, h }: pw a
+     compartment and one of its sides, ih the height inside; a board of 2 px
+     under each row, 3 on top. have: which compartments are full. */
+  /** the case of c x r compartments that fits in w x h art px, or null; as wide as a finger where there is room */
+  function caseFor(c, r, w, h, px, most, least) {
+    const pw = Math.min(clamp(Math.ceil(44 / px), 16, 22), Math.floor((w - 3) / c)), ih = Math.min(most || 15, Math.floor((h - 5) / r) - 2);
+    return pw < (least || 13) || ih < 13 ? null : { cols: c, rows: r, pw, ih, w: c * pw + 3, h: r * (ih + 2) + 5 };
+  }
+  /** the inside of compartment k, from the case's own corner */
+  const PATCH = [2, 3, 4, 4, 4, 4, 4, 3, 2];              // half the clean patch's width, from the board up
+  const cellOf = (f, k) => ({ x: 2 + (k % f.cols) * f.pw, y: 4 + Math.floor(k / f.cols) * (f.ih + 2), w: f.pw - 1, h: f.ih });
+  function caseSprite(f, have) {
+    return once('case' + [f.cols, f.rows, f.pw, f.ih].join('x') + have.map(b => (b ? 1 : 0)).join(''), () => V6.make(f.w, f.h, g => {
+      const w0 = col(WD[0]), w1 = col(WD[1]), w2 = col(WD[2]), w3 = col(WD[3]), w4 = col(WD[4]), dust = [col(PL[3]), col(PL[4])];
+      g.r(0, 0, f.w, f.h, col(INK));
+      g.r(1, 1, f.w - 2, f.h - 2, w3);
+      g.hl(1, 1, f.w - 2, w4); g.hl(1, 2, f.w - 2, w3); g.hl(1, 3, f.w - 2, w1);        // the top board, and its shadow line
+      for (let k = 0; k < f.cols * f.rows; k++) {
+        const c = cellOf(f, k), full = have[k], mid = c.x + (c.w >> 1);
+        g.r(c.x, c.y, c.w, c.h, w1);
+        g.hl(c.x, c.y, c.w, w0); g.hl(c.x, c.y + 1, c.w, w0); g.vl(c.x, c.y, c.h, w0);  // the dark up under the board and beside it
+        for (let x = c.x; x < c.x + c.w; x++) if (V6.bay(x, c.y + 2) < 0.5) g.p(x, c.y + 2, w0);
+        g.hl(c.x, c.y + c.h, c.w, w4); g.hl(c.x, c.y + c.h + 1, c.w, w2);               // the board it stands on
+        if (full) { for (let x = -4; x <= 5; x++) if ((mid + x + c.y) & 1) g.p(mid + x, c.y + c.h, w2); continue; }   // its shadow on the board
+        /* nothing here: dust on the back and along the board, but for a clean round patch where a thing would stand */
+        const patch = (dx, up) => k < have.length && up >= 0 && up < 9 && dx <= PATCH[up];       // past the last one nothing is missing: dust all over
+        for (let y = c.y + 2; y < c.y + c.h; y++) for (let x = c.x + 1; x < c.x + c.w; x++) {
+          const dx = Math.abs(x - mid), up = c.y + c.h - 1 - y;
+          if (!patch(dx, up)) { if (y > c.y + 2 && V6.bay(x, y) < 0.44) g.p(x, y, w2); }
+          else if ((!patch(dx + 1, up) || !patch(dx, up + 1) || !patch(dx, up - 1)) && (dx + up) & 1) g.p(x, y, dust[1]);
+        }
+        for (let x = c.x; x < c.x + c.w; x++) if (k >= have.length || Math.abs(x - mid) > 4) g.p(x, c.y + c.h, hash(x, k, 91) < 0.55 ? dust[1] : dust[0]);
+      }
+      for (let i = 1; i < f.cols; i++) for (let y = 4; y < f.h - 1; y++) if ((y - 4) % (f.ih + 2) < f.ih) g.p(1 + i * f.pw, y, w3);
+      g.vl(1, 1, f.h - 2, w4); g.vl(f.w - 2, 2, f.h - 3, w2);                           // its two sides
+      for (const x of [0, f.w - 1]) { g.p(x, 0, 0); g.p(x, f.h - 1, 0); }
+    }));
+  }
+
   /* ------------------------------------------------------------ his cocoa
      Seated as leo.js's sit, both hands round the mug: a hold that breathes,
      a sip (up, two swallows with his eyes shut, down), and the first reach to
@@ -558,7 +620,7 @@
 
   /* ------------------------------------------------------------ the scene */
   V6.scene('arcade', {
-    kind: 'arcade', title: 'Games', zoom: 1,
+    kind: 'arcade', title: 'Games', zoom: 1, fxIn: 'push', fxOut: 'push',      // through the hut's door and back out of it (main.js)
     create(ctx) { return create(ctx); }
   });
 
@@ -569,6 +631,9 @@
     let list = [];                              // the game definitions, in order
     let spots = [];                             // { id, def, btn, desc }
     let sel = -1, shown = 0, cutAt = -9, nextCh = 0;
+    let group = null, finds = [], pick = -1;    // the shelf: { id, e, btn, spr }, and the one pointed at
+    let held = null, glints = [], glintT = 0;   // a finger's choice; the new ones still to glint
+    let puff = null, puffs = 0;                 // the dust off a gap that was knocked on
     const broken = new Set();                   // previews that threw once are not asked again
     const L = V6.leo.make({ outfit: 'base', x: 0, y: 0, facing: -1, surface: 'wood' });   // his steps on the planks (sound.js)
     L.set('cocoa');
@@ -619,7 +684,146 @@
     function fmt(def, b) { try { return String(def.format(b)); } catch (e) { return String(b); } }
     function play(k) {
       const s = spots[k];
-      if (s) V6.go({ view: 'games', game: s.id });   // the press itself squashes the cartridge (hot.track)
+      if (s) { tune(k); V6.go({ view: 'games', game: s.id }); }   // the press itself squashes the cartridge (hot.track)
+    }
+    /** the set on a game's channel at once, without the static: the camera goes into its picture, or has just come out of it */
+    const tune = k => { shown = k; cutAt = -9; nextCh = V6.t + K.attract; };
+    const parting = () => {};      // that it is here has the shell draw one more frame before the way in, with the set tuned
+
+    /* ---------------------------------------------------- the shelf's compartments */
+    const SEC = V6.secrets || null;
+    /* a finger has no hover: its first tap on what leads away shows the card (as in journey.js) */
+    let finger = !!(window.matchMedia && matchMedia('(hover: none)').matches);
+    document.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' || e.pointerType === 'pen'; }, true);
+    document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') finger = false; }, true);
+    function syncFinds() {
+      if (!SEC || !SEC.sprite) return;
+      if (!group) {
+        group = document.createElement('div');
+        group.className = 'finds'; group.setAttribute('role', 'group'); group.setAttribute('aria-label', SEC.words.shelf);
+        layer.appendChild(group);
+        finds = SEC.list.map((e, k) => {
+          const s = { id: e.id, e, k, spr: SEC.sprite(e.id), key: 'find:' + e.id };
+          const b = s.btn = V6.ui.hotspot(group, { x: 0, y: 0, w: 8, h: 8, label: SEC.words.empty, plate: 'bottom',
+            onEnter: () => { pick = k; for (const q of finds) if (q !== s) q.btn.classList.remove('on'); s.btn.classList.add('on'); fill(s); seatCard(s); }, onLeave: () => { if (pick === k) pick = -1; }, onActivate: ev => press(s, ev) });
+          b.dataset.find = e.id;
+          V6.hot.track(b, s.key);
+          const part = c => { const p = document.createElement('span'); p.className = c; b._plate.appendChild(p); return p; };
+          b._plate.textContent = '';
+          s.t = part('card-t'); s.l = part('card-l'); s.a = part('card-a');
+          s.desc = document.createElement('span'); s.desc.id = 'find-desc-' + e.id; s.desc.hidden = true;
+          group.appendChild(s.desc); b.setAttribute('aria-describedby', s.desc.id);
+          return s;
+        });
+      }
+      finds.forEach(fill);
+    }
+    /** a compartment's card and its name: what is there, or a hint */
+    function fill(s) {
+      const W0 = SEC.words, is = s.there = SEC.found(s.id), act = is ? (finger ? W0.tap : W0.act) : '';
+      s.t.textContent = is ? s.e.name : W0.empty; s.l.textContent = is ? s.e.line : s.e.hint; s.a.textContent = act; s.a.hidden = !act;
+      s.btn.setAttribute('aria-label', s.t.textContent);
+      s.desc.textContent = s.l.textContent + (is ? ' ' + W0.act + '.' : '');
+    }
+    /** its card, beside the case and never over it: the tail points at the compartment's column, or its row */
+    function seatCard(s) {
+      const f = Lo && Lo.finds, pl = s.btn._plate;
+      if (!f || !pl) return;
+      const px = V6.stage.px, T = V6.stage.T || 2, d = V6.stage.dpr || 1, c = boxOf(f, s.k), w = pl.offsetWidth, h = pl.offsetHeight;
+      if (!w) return;
+      const vw = document.documentElement.clientWidth || innerWidth, vh = innerHeight, gap = 3 * px, m = 4 * px, top = (Lo.top + 1) * px;
+      const cx = (c.x + c.w / 2) * px, cy = (c.y + c.h / 2) * px, y1 = f.y * px - gap - h, y2 = (f.y + f.h) * px + gap;
+      let side = f.side === 'rows' ? (s.k < f.cols ? 'top' : 'bottom') : f.side;
+      if (side === 'top' && y1 < top) side = 'bottom'; else if (side === 'bottom' && y2 + h > vh - m && y1 >= top) side = 'top';
+      let x = cx - w / 2, y = side === 'top' ? y1 : y2;
+      if (side === 'left') { x = f.x * px - gap - w; y = cy - h / 2; }
+      x = Math.max(m, Math.min(x, vw - m - w)); y = Math.max(top, Math.min(y, vh - m - h));
+      for (const k of ['top', 'bottom', 'left', 'right']) pl.classList.toggle('plate--' + k, k === side);
+      pl.dataset.side = side;
+      if (side === 'left') pl.style.setProperty('--ty', clamp(Math.round((cy - y) / T - 1.5), 2, Math.round(h / T) - 5) * T + 'px');
+      else pl.style.setProperty('--tx', clamp(Math.round((cx - x) / T - 1.5), 2, Math.round(w / T) - 5) * T + 'px');
+      const at = v => Math.round(v * d) / d + 'px';
+      pl.style.left = at(x - c.x * px); pl.style.top = at(y - c.y * px);
+      s.left = pl.style.left; s.top = pl.style.top;
+    }
+    /** where compartment k is on the stage: its inside and the board under it */
+    function boxOf(f, k) { const c = cellOf(f, k); return { x: f.x + c.x, y: f.y + c.y, w: c.w, h: c.h + 1 }; }
+    function hold(s) {
+      if (held && held !== s) held.btn.dispatchEvent(new Event('pointerleave'));
+      held = s;
+      if (s) s.btn.dispatchEvent(new Event('pointerenter'));
+    }
+    /** fingers are wider than a compartment: the nearest middle is the one meant */
+    function nearest(ev, s) {
+      let best = s, bd = 1e9;
+      for (const q of finds) {
+        const r = q.btn.getBoundingClientRect(), v = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
+        if (v < bd) { bd = v; best = q; }
+      }
+      return best;
+    }
+    function press(s, ev) {
+      const tap = finger && ev && ev.detail > 0;
+      if (tap) {
+        s = nearest(ev, s);
+        const first = held !== s;
+        hold(s);
+        if (s.there && first) { V6.ui.say(s.e.name + '. ' + s.e.line + ' ' + SEC.words.tap + '.'); return; }
+      }
+      if (s.there) { V6.go(s.e.go); return; }
+      /* nobody home: a knock on the back of it, and the dust comes off the board */
+      V6.sound.play('step.wood', { rate: 1.35 });
+      puff = V6.motion ? { k: s.k, age: 0, n: ++puffs } : null;
+      if (tap) V6.ui.say(SEC.words.empty + '. ' + s.e.hint);
+    }
+    /** the dust off an empty board: a low cloud that opens to both sides, thins to motes and settles (0.6 s) */
+    function drawPuff(g, f, dt) {
+      const u = puff.age / 0.6, c = boxOf(f, puff.k), mid = c.x + (c.w >> 1), low = c.y + c.h - 2;
+      puff.age += dt;
+      if (u >= 1) { puff = null; return; }
+      const o = 1 - (1 - u) * (1 - u), C = [PL[6], PL[5], PL[5], PL[4], PL[3]].map(col);
+      for (let i = 0; i < 15; i++) {
+        const a = i / 7 - 1, r = hash(i, puff.n, 17), q = hash(i, puff.n, 23);
+        if (u > 0.55 + r * 0.45) continue;
+        const x = Math.round(mid + a * (2 + o * (3 + r * 3))), y = Math.round(low - (1 - a * a) * 5 * o - q * 5 * Math.sin(u * Math.PI));
+        const tone = C[Math.min(4, Math.floor(u * 5 + r * 0.9))];
+        put(g, x, y, tone);
+        if (u < 0.4 && q < 0.6) { put(g, x + 1, y, tone); put(g, x, y - 1, tone); }
+      }
+    }
+    function drawFinds(g, t, dt) {
+      const f = Lo.finds;
+      if (!f) return;
+      /* the fire is across the room: what faces it takes a little of its light, breathing with it */
+      const lv = 0.34 + 0.26 * V6.fx.flicker(t, 7), warm = col(WD[4]), rose = col('#a8707e');
+      for (let y = f.y + 2; y < f.y + f.h - 2; y++) {
+        if (bt(f.x + 1, y) < lv) put(g, f.x + 1, y, rose);
+        if ((y - f.y - 4) % (f.ih + 2) < f.ih) for (let i = 1; i < f.cols; i++) if (bt(f.x + 1 + i * f.pw, y) < lv) put(g, f.x + 1 + i * f.pw, y, warm);
+      }
+      /* the new ones glint once, one after the other, from when the room can be seen */
+      if (glints.length && V6.motion && !st.walking && !(V6.ui.transitioning && V6.ui.transitioning()) && !document.querySelector('dialog[open]')) glintT += dt;
+      let glow = null, age = 0;
+      if (glints.length && glintT >= K.glint[0]) {
+        age = glintT - K.glint[0]; glow = glints[0];
+        const c = boxOf(f, glow.k);
+        if (!glow.lit) { glow.lit = true; SEC.shown(glow.id); V6.hot.burst(c.x + (c.w >> 1) + 4, c.y + c.h - glow.spr.H + 1, { kind: 'sparkle', col: PAL.white }); }
+        if (age > 0.32) { glints.shift(); glintT = K.glint[0] - K.glint[1]; }
+      }
+      const order = pick < 0 ? finds : finds.filter(s => s.k !== pick).concat(finds[pick]);     // the one pointed at last: its outline is over its neighbours
+      for (const s of order) {
+        const c = boxOf(f, s.k), x = c.x + (c.w >> 1), y = c.y + c.h - 1, lit = V6.hot.state(s.key).lit, focus = V6.hot.state(s.key).focus;
+        if (s.there) {
+          V6.hot.object(g, s.spr, x, y, t, { key: s.key, glint: false });
+          if (s === glow) V6.hot.shine(g, s.spr, x, y, t, 0, { frame: Math.floor(age / 0.08) });
+        } else if (lit) {
+          g.box(c.x, c.y, c.w, c.h - 1, PAL.cream, true);
+          if (focus) V6.hot.brackets(g, c.x, c.y, c.w, c.h - 1, t);
+        }
+      }
+      if (puff) drawPuff(g, f, dt);
+      /* somebody moved the card (a resize, the shell's own seat): put it back beside the case */
+      const s = finds[pick];
+      if (s && (s.btn._plate.style.left !== s.left || s.btn._plate.style.top !== s.top)) seatCard(s);
     }
 
     /* ---------------------------------------------------- layout
@@ -660,6 +864,7 @@
       let cx = Math.round(W / 2);
       if (!narrow) cx = clamp(Math.round(W / 2 - 6), left + (clusterW >> 1), W - right - (clusterW >> 1));
       else if (!tall) cx = Math.round((HEARTH.w + 4 + W - COUCH.w - 4) / 2);
+      if (!narrow && finds.length > 12) cx -= clamp(cx + (clusterW >> 1) - (W - 93), 0, 6);      // seven compartments beside the cartridges need 87 px (shelfRoom)
       lo.cx = cx;
       const tvFoot = foot - 1;
       lo.crate = tall ? null : { x: cx - (crateW >> 1), y: FY, w: crateW, h: 9 };
@@ -688,7 +893,7 @@
       lo.basket = free >= 26 ? { x: hx + HEARTH.w + 3, y: FY + 1 } : null;
       lo.skates = null;
       const rugW = clamp((tall ? 74 : 104), 40, W - 24);
-      lo.rug = { x: tall ? W - rugW - 12 : clamp(Math.round((lo.crate.x + lo.couch.x + 20) / 2 - rugW / 2 + 14), 14, W - rugW - 14), y: FY + 7, w: rugW };
+      lo.rug = { x: tall ? W - rugW - 17 : clamp(Math.round((lo.crate.x + lo.couch.x + 20) / 2 - rugW / 2 + 14), 14, W - rugW - 14), y: FY + 7, w: rugW };
       if (tall) {
         /* the window just above the cartridges' plates, the tie beam over it,
            the rafters of the gable up from the side walls */
@@ -711,21 +916,74 @@
         const gapL = cl - (lo.chimney.x + lo.chimney.w);
         if (gapL >= 30) lo.skates = { x: lo.chimney.x + lo.chimney.w + (gapL >> 1), y: Math.round((s.top + FY) / 2) - 22 };
       }
+      lo.ceil = lo.gable ? 0 : Math.max(3, s.top - 4);
+      lo.lights = lo.gable ? lo.gable.tie + 3 : lo.ceil + 6;
+      lo.finds = finds.length ? shelfRoom(lo, px, plateH, cr) : null;
       /* the crossed sticks and his mask on the chimney: over the mantel, or on a tall stage up beside the window */
       const cx0 = lo.chimney.x + (lo.chimney.w >> 1);
       lo.crest = tall ? (lo.win && lo.win.h >= 36 ? { x: cx0, y: lo.win.y + Math.round((lo.win.h - 35) / 2) } : null)
         : mantel - (lo.gable ? lo.gable.tie : s.top) >= 60 && lo.shelf.x > lo.chimney.x + lo.chimney.w - 4 ? { x: cx0, y: mantel - 50 } : null;
-      lo.ceil = lo.gable ? 0 : Math.max(3, s.top - 4);
-      lo.lights = lo.gable ? lo.gable.tie + 3 : lo.ceil + 6;
       lo.key = [W, H, s.top, s.bottom, sw, list.map(d => d.id).join('.')].join(',');
       Lo = lo;
-      bgKey = '';
-      placeSpots();
+      placeSpots();                          // the room's picture is made again only when lo.key says so (buildBg)
       /* on his way in: the HUD settling moves the room a few rows, and he walks
          on to where the couch is now; another window, and he is on it already */
-      if (st.walking && st.W === W) { if (st.to !== lo.seat.x) toSeat(); return; }
-      if (st.walking) { st.walking = false; st.doorUntil = -1; L.set('cocoa'); }
+      if (st.walking && st.W === W) { if (!st.enter && st.to !== lo.seat.x) toSeat(); return; }
+      if (st.walking) { st.walking = st.enter = false; st.doorUntil = -1; L.set('cocoa'); }
       seatHim();
+    }
+    /** the wall case's place (the header, THE SHELF): { x, y, side, ...caseFor }, or null.
+        It may lower, shorten or shift the window (lo.win); nothing else moves for it */
+    function shelfRoom(lo, px, plateH, cr) {
+      const n = finds.length, w = lo.win, hang = lo.lights + 11, head = lo.FY - 30;      // under the lights' lowest glow; over his hair on the couch
+      const at = (c, x, y, side) => Object.assign(c, { x: Math.round(x), y: Math.round(y), side });
+      const more = n > 12;                                                             // 13 to 15 of them: a wider or a taller case, its last compartments bare
+      const grid = (list, rw, rh, most) => {                                            // a px narrower a compartment before there is no case at all
+        for (const least of more ? [13, 12] : [13]) for (const [c, r] of list) { const k = c * r >= n ? caseFor(c, r, rw, rh, px, most, least) : null; if (k) return k; }
+        return null;
+      };
+      if (!w) return null;
+      if (lo.tall) {
+        /* between the window and the cartridges, in line with their shelf */
+        const c = grid(more ? [[7, 2], [8, 2]] : [[6, 2]], W - 16, 99, 14), y = c ? lo.cartTop - 4 - c.h : 0, room = c ? y - 3 - 3 - w.y : 0;   // the window's rows, its sill off
+        if (c && room >= 30) { w.h = Math.min(w.h, room); return at(c, (W - c.w) / 2, y, 'rows'); }
+        /* or beside the window, where the skates would hang */
+        const list = more ? [[5, 3], [3, 5], [4, 4]] : [[4, 3], [3, 4]], high = lo.cartTop - 4 - hang;
+        let x = w.x + w.w + 10, b = grid(list, W - 3 - x, high);
+        if (!b && more) {                                                                // the window moves towards the chimney for it
+          const wl = lo.chimney.x + lo.chimney.w + 10;
+          b = grid(list, W - 3 - (wl + w.w + 10), high);
+          if (b) { w.x = Math.max(wl, Math.min(w.x, W - 3 - b.w - 10 - w.w)); x = w.x + w.w + 10; }
+        }
+        if (!b) return null;
+        lo.skates = null;
+        return at(b, (x + W - 3 - b.w) / 2, (hang + lo.cartTop - 4 - b.h) / 2, 'left');
+      }
+      const end = lo.door ? lo.door.y - DOOR.h - 5 : lo.couch.y - 27;
+      /* beside the window, over the door: the window makes room to the left when it has to */
+      for (const [a, b, m] of [[7, 5, 4], [2, 2, 3]]) {                    // px of air: before the window, after it, by the edge
+        const x0 = cr + 1 + a + 6, c = grid(more ? [[3, 5], [4, 4], [5, 3], [7, 2]] : [[3, 4], [4, 3], [6, 2]], W - m - (x0 + w.w + 6 + b), end - hang);
+        if (!c || (m === 3 && c.rows > (more ? 3 : 2))) continue;
+        w.x = Math.max(x0, Math.min(w.x, W - m - c.w - b - 6 - w.w));
+        const from = w.x + w.w + 6 + b;
+        return at(c, Math.min(W - m - c.w, (from + W - m - c.w) / 2 + 1), (hang + end - c.h) / 2, 'left');
+      }
+      /* a very wide, low window: no height over the door, but a bare wall between the couch and the door */
+      if (lo.door) {
+        const air = more ? 2 : 4, x0 = Math.max(w.x + w.w + 6, lo.couch.x + COUCH.w) + air, x1 = lo.door.x - air - 1, c = grid(more ? [[3, 5], [4, 4], [5, 3]] : [[3, 4], [4, 3]], x1 - x0, lo.FY - 16 - hang);
+        if (c) return at(c, (x0 + x1 - c.w) / 2, hang + 1, 'left');
+      }
+      /* over the window, in line with the cartridges; the window comes down behind the couch */
+      const rw = W - 3 - (cr + 3);
+      for (const [most, list] of more ? [[14, [[7, 2]]], [13, [[7, 2]]], [14, [[5, 3]]], [13, [[5, 3]]]] : [[14, [[6, 2], [4, 3]]], [13, [[6, 2], [4, 3]]]]) {
+        const c = grid(list, rw, 60, most);
+        if (!c) continue;
+        const y = Math.max(hang, Math.min(lo.cartTop, head - 32 - 7 - c.h)), wy = y + c.h + 6, wh = Math.min(30, head + 2 - 3 - wy);
+        if (wh < 24) continue;
+        w.y = wy; w.h = wh;
+        return at(c, cr + 3 + (rw - c.w) / 2, y, 'bottom');
+      }
+      return null;
     }
     /* the rows the HUD covers. In a low window (a phone held sideways) the
        variation window, open, would leave no room for the room: it opens over
@@ -745,6 +1003,11 @@
         const b = V6.hot.box(cartSprite(s.def, k, ''), c.x, c.y, 2);
         V6.ui.move(s.btn, b.x, b.y, b.w, b.h);
       });
+      const f = Lo.finds;
+      if (!group) return;
+      group.hidden = !f;
+      if (!f) { hold(null); return; }
+      finds.forEach(s => { const c = boxOf(f, s.k); V6.ui.move(s.btn, c.x, c.y, c.w, c.h); if (s.btn.v6on) seatCard(s); });
     }
     function seatHim() {
       L.x = Lo.seat.x; L.y = Lo.seat.y; L.facing = -1;
@@ -754,7 +1017,7 @@
     /* ---------------------------------------------------- the cached room */
     function buildBg() {
       const lo = Lo, sky = V6.sky;
-      const key = lo.key + '|' + sky;
+      const key = lo.key + '|' + sky + '|' + finds.map(s => (s.there ? 1 : 0)).join('');
       if (bg && bgKey === key) return;
       bgKey = key;
       if (!bg || bg.W !== W || bg.H !== H) bg = new V6.Surface(W, H);
@@ -828,6 +1091,12 @@
       if (lo.door) g.spr(doorSprite(false, sky), lo.door.x, lo.FY);
       g.spr(couchSprite(), lo.couch.x, lo.couch.y);
       g.dim(lo.couch.x + 2, lo.couch.y + 1, lo.couch.w - 4, 1, w0);        // its shadow on the boards
+      /* the wall case and its shadow on the boards */
+      if (lo.finds) {
+        const f = lo.finds;
+        for (let y = f.y + 3; y < f.y + f.h + 2; y++) for (let x = f.x + 2; x < f.x + f.w + 2; x++) if (x >= f.x + f.w || y >= f.y + f.h) g.p(x, y, w0);
+        g.blit(caseSprite(f, finds.map(s => s.there)), f.x, f.y);
+      }
       /* the shelf, the set and its crate; the string the lights hang on */
       g.spr(plankSprite(lo.shelf.w), lo.shelf.x, lo.shelf.y);
       if (lo.crate) g.spr(crateSprite(lo.crate.w, lo.crate.h), lo.crate.x, lo.crate.y);
@@ -1087,8 +1356,10 @@
         else if (V6.motion && t >= nextCh) { change((shown + 1) % list.length); nextCh = t + K.attract; }
       }
       /* he looks at what is pointed at, or at the set */
+      if (st.enter) comeIn();
       if (!st.walking) {
-        if (sel >= 0 && Lo.carts[sel]) L.lookAt(Lo.carts[sel].x, Lo.carts[sel].y - 20);
+        if (pick >= 0 && Lo.finds) { const c = boxOf(Lo.finds, pick); L.lookAt(c.x + (c.w >> 1), c.y + (c.h >> 1)); }
+        else if (sel >= 0 && Lo.carts[sel]) L.lookAt(Lo.carts[sel].x, Lo.carts[sel].y - 20);
         else L.lookAt(Lo.tv.x + (Lo.tv.w >> 1), Lo.tv.sy + (Lo.tv.sh >> 1));
       }
       L.update(dt, t);
@@ -1101,6 +1372,7 @@
       windowSnow(g, t);
       drawSet(g, t);
       crateLabel(g);
+      drawFinds(g, t, dt);
       /* the door, open for a moment behind him when he comes in */
       if (Lo.door && performance.now() < st.doorUntil) g.spr(doorSprite(true, V6.sky), Lo.door.x, Lo.FY);
       /* the cartridges: the chosen one pulled up off the shelf, ring, lift, glint, press (hot.js) */
@@ -1122,18 +1394,38 @@
       V6.hot.particles.draw(g);
     }
 
+    /** before anybody comes (main.js): the games on the shelf, the room laid out and painted */
+    const WARM = [
+      () => { sync(); syncFinds(); lay(); }, buildBg, () => { for (let k = 0; k < FIRE_N; k++) fireFrame(k); },
+      () => { const g = new V6.Surface(W, H); g.buf.set(bg.buf); hearthLight(g, 0); drawFire(g, 0); lights(g, 0); drawSet(g, 0); }];
+    let warmed = 0;
+    /** one piece of the room, made while nothing happens; true when there is nothing left to make */
+    function warm() {
+      if ((group && !warmed) || V6.stage.zoom > 1 || warmed >= WARM.length) return true;
+      WARM[warmed++]();
+      return warmed >= WARM.length;
+    }
+
     /* ---------------------------------------------------- the route */
     function show(view, params, info) {
-      const fresh = sync();
-      if (!Lo || fresh) lay();
+      const fresh = sync(), first = !group;
+      syncFinds();
+      if (!Lo || fresh || first) lay();
       if (info && info.enter) {
         sel = -1; nextCh = V6.t + K.attract;
-        const came = V6.motion && V6.arcade && V6.arcade.cameIn > 0 && performance.now() - V6.arcade.cameIn < 2500;
-        V6.arcade.cameIn = 0;
+        const came = V6.motion && (info.from === 'pond' || (V6.arcade.cameIn > 0 && performance.now() - V6.arcade.cameIn < 2500));
+        V6.arcade.cameIn = 0; st.enter = false;
+        const back = spots.findIndex(s => 'game-' + s.id === info.from);      // out of a game: the set is on it still, and its cartridge has the focus
+        if (back >= 0) tune(back);
         if (came) walkIn(); else { st.walking = false; L.set('cocoa'); seatHim(); }
         st.sipAt = V6.t + 3;
+        const now = SEC && Lo.finds ? SEC.fresh() : [];
+        glints = finds.filter(s => now.indexOf(s.id) >= 0); glintT = 0; glints.forEach(s => { s.lit = false; });
         if (!st.bed) st.bed = V6.sound.loop('amb.fire', { gain: 0.8 });   // the fire, quiet (sound.js)
         placeSpots();
+        // he came by a click or a key, and what had the focus stayed outside: the first game (or the one he played) has it, so the arrows and Enter go on from there
+        const a = document.activeElement, r = a && a.closest && a.closest('.layer');
+        if (spots.length && V6.ui.recentInput && V6.ui.recentInput() && (!a || a === document.body || (r && r.hidden))) spots[Math.max(0, back)].btn.focus({ preventScroll: true });
       }
     }
     /** in from the cold: over the doorstep (or from the edge on a tall stage),
@@ -1145,7 +1437,14 @@
       L.lookAt(null);
       L.x = from; L.y = laneY(from); L.facing = -1;
       if (Lo.door) st.doorUntil = performance.now() + K.door * 1000;
-      toSeat();
+      st.enter = !!(V6.ui.pushing && V6.ui.pushing());                   // he waits on the doorstep until the push is far enough in to see him
+      if (st.enter) L.set('idle'); else toSeat();
+    }
+    function comeIn() {
+      const p = V6.ui.pushing();
+      if (Lo.door) st.doorUntil = performance.now() + K.door * 1000;
+      if (p && p.u < K.go) return;
+      st.enter = false; toSeat();
     }
     function toSeat() {
       st.to = Lo.seat.x;
@@ -1160,27 +1459,48 @@
       return Lo.FY + Math.min(K.lane, 1 + out);
     }
     function hide() {
-      spots.forEach(s => { if (V6.ui.release) V6.ui.release(s.btn); });
+      spots.concat(finds).forEach(s => { if (V6.ui.release) V6.ui.release(s.btn); });
+      held = null; pick = -1; glints = []; puff = null;
       V6.hot.particles.clear();
-      sel = -1; st.walking = false; st.doorUntil = -1;
+      sel = -1; st.walking = st.enter = false; st.doorUntil = -1;
       if (st.bed) { st.bed.stop(0.6); st.bed = null; }
     }
 
     /* ---------------------------------------------------- input */
     function key(ev) {
-      if (ev.key === 'Escape') { V6.go({ view: 'home' }); return true; }
+      if (ev.key === 'Escape') { V6.leave({ view: 'home' }); return true; }
       const moves = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, Home: -99, End: 99 };
       if (!(ev.key in moves) || !spots.length) return false;
-      const a = document.activeElement, i = spots.findIndex(s => s.btn === a);
+      const a = document.activeElement, i = spots.findIndex(s => s.btn === a), f = finds.findIndex(s => s.btn === a);
+      if (f >= 0 && Lo.finds) {                 // on the shelf: along a row and on to the next, up and down by one
+        const c = Lo.finds.cols, n = finds.length, d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -c, ArrowDown: c, Home: -f, End: n - 1 - f }[ev.key];
+        if (f + d >= 0 && f + d < n) finds[f + d].btn.focus();
+        return true;
+      }
       const j = i < 0 ? shown : clamp(i + moves[ev.key], 0, spots.length - 1);
       spots[j].btn.focus();
       return true;
     }
+    /** a finger on anything but the shelf lets go of the card it was showing */
+    function pointer(e) { if (e.type === 'down' && !e.ui) hold(null); }
     function resize() { lay(); }
     V6.on('safe', () => { if (!layer.hidden) lay(); });
     V6.on('sky', () => { bgKey = ''; });
+    /* found with the cabin on screen (his own page opens over any view): it is on the shelf when he looks up */
+    V6.on('secret', id => {
+      if (layer.hidden || !finds.length) return;
+      const s = finds.find(q => q.id === id);
+      if (!s) return;
+      fill(s);
+      if (Lo && Lo.finds && glints.indexOf(s) < 0) { s.lit = false; glints.push(s); }
+    });
     V6.on('look', () => { bgKey = ''; });     // the mask over the mantel is the one he wears
 
-    return { show, hide, frame, key, resize, _lo: () => Lo, _leo: L, _st: st };
+    /** what the push keeps in sight while the room is small: him */
+    const focus = () => ({ x: L.x, y: L.y - 20 });
+    /** the way into a game: the picture on the set, which shows it already */
+    const zoomRect = way => (way === 'set' && Lo ? { x: Lo.tv.sx, y: Lo.tv.sy, w: Lo.tv.sw, h: Lo.tv.sh } : null);
+
+    return { focus, zoomRect, parting, show, hide, warm, frame, pointer, key, resize, _lo: () => Lo, _leo: L, _st: st };
   }
 })();

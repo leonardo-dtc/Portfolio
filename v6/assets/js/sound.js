@@ -130,7 +130,7 @@
      Space: a film's sound (film.*, started by main.js) ends with the film: a
      click that skips it fades it in 0.25 s, a film over it in 0.1 s. A place's
      own one-shots (PLACE) fade in 0.4 s as he leaves it; the Tesseract's may
-     ring on into the way home. The three pins' animals take turns: one fades
+     ring on into the way home. The three stars' animals take turns: one fades
      as the next is woken.
      The graph: each voice -> its group's bus -> the master -> a 9 kHz
      lowpass (nothing stings up there) -> a gentle compressor (-18 dB, 3:1,
@@ -228,6 +228,8 @@
                     climbs a step (E6, F#6, G#6, B6), so a photo's four steps shimmer up
                     (recorded: four bell-tree notes, C5 D5 E5 F#5, by step)
      ui.dissolve [R] a very quiet hush, 0.3 s of falling filtered noise
+     push.in, push.out  into a room and back out of it: air rising past, and falling
+                    away, as long as the move (1.05 s, 0.86 s)
      ui.wipe    [R] the Zamboni: a low two-oscillator motor that chugs, a wet hiss
                     under it, panned left to right with the machine, 1.5 s
      ui.toggle  [R] a keycap pressed and let go: two small clicks with a low thock
@@ -275,8 +277,6 @@
      fire.pop   [R] one bigger pop and its crackle
      fire.log   [R] a log settling: a low thud, a burst of crackle, a hiss of sparks
    terminal (bus ui)
-     term.zoom      a short rising sweep (triangle, 300 Hz to 1.1 kHz) with a whoosh
-     term.zoomout   the same, falling
      term.on        the laptop wakes: a soft thunk, a smooth rising tone, a faint chime
      term.off       a falling tone and a click
      term.key       a key on the laptop: a small clean tick, 15 ms (a tick: 6 dB under)
@@ -313,7 +313,8 @@
      pin.dragon     a cymbal's swell, a small gong that bends up, wooden blocks and
                     a small drum in a figure of their own, the gong once more
      pin.geese      seven honks a long way off, left to right, wings, and an echo
-     pin.gator      drops, a splash, a low growl, the jaws at 3.07 s, under again
+     pin.gator      drops, a splash, a low growl, the jaws at 3.07 s, under again (not played since round nine: the
+                    small alligator uses lab.bubble and puck.hit)
      voyager.ping   a thin tone sent; 1.2 s after its end a fainter one comes back
      voyager.record the cover off, the needle down at 2.4 s, crackle, and G and D
                     bowed plainly together on the phrase's viola (no vibrato), 6.9 s
@@ -449,7 +450,7 @@
     /* interface: RMS -42.5 (the hover) to -37 (the wipe); the press, hover, hush and resolve the quietest */
     'ui.press': -21.7, 'ui.hover': -22.1, 'ui.open': -20.8, 'ui.close': -22, 'ui.page': -16, 'ui.resolve': -19.8,
     'ui.dissolve': -16.5, 'ui.wipe': -26.9, 'ui.toggle': -15,
-    'term.zoom': -25.8, 'term.zoomout': -25.8, 'term.on': -22.4, 'term.off': -23.7, 'term.key': -20.9, 'term.move': -20.7,
+    'push.in': -22, 'push.out': -22, 'term.on': -22.4, 'term.off': -23.7, 'term.key': -20.9, 'term.move': -20.7,
     'term.select': -26.2, 'arcade.channel': -20.3,
     'egg.1': -19.5, 'egg.2': -19.5, 'egg.3': -19.5, 'egg.4': -19.5, 'egg.5': -19.5,
     /* him and the world: RMS -41 (snow) to -35 (the spotlight); steps the quietest, they come often */
@@ -520,14 +521,14 @@
 
   /* ---------------------------------------------------------- the catalogue */
   const CATALOGUE = [
-    ['interface', ['ui.press', 'ui.hover', 'ui.open', 'ui.close', 'ui.page', 'ui.resolve', 'ui.dissolve', 'ui.wipe', 'ui.toggle']],
+    ['interface', ['ui.press', 'ui.hover', 'ui.open', 'ui.close', 'ui.page', 'ui.resolve', 'ui.dissolve', 'ui.wipe', 'push.in', 'push.out', 'ui.toggle']],
     ['him', ['step.snow', 'step.ice', 'step.wood', 'step.tile', 'step.stone', 'skate.stride', 'skate.stop', 'poof', 'sit',
       'pad.save', 'glove.save', 'puck.hit', 'write', 'type', 'page.flip', 'case.open', 'lantern.lift', 'emote']],
     ['pond', ['amb.wind', 'amb.lantern', 'hut.door.open', 'hut.door.close', 'ice.crack', 'puck.slide']],
     ['stage', ['stage.spot.on', 'stage.spot.off', 'amb.stage', 'music:summer']],
     ['lab', ['lab.knob', 'lab.slide', 'lab.bubble', 'amb.lab']],
     ['camp', ['amb.fire', 'fire.pop', 'fire.log']],
-    ['terminal', ['term.zoom', 'term.zoomout', 'term.on', 'term.off', 'term.key', 'term.move', 'term.select', 'amb.term']],
+    ['terminal', ['term.on', 'term.off', 'term.key', 'term.move', 'term.select', 'amb.term']],
     ['space', ['space.in', 'space.out', 'space.pick', 'space.fall', 'amb.space', 'amb.hole', 'sun.flare', 'ship.lift', 'suit.step', 'suit.jump', 'suit.land']],
     ['the films', ['film.launch', 'film.reentry', 'film.moon', 'film.pull', 'film.dive', 'film.approach', 'film.ascent', 'film.hyper', 'film.spiral', 'film.fall', 'film.light', 'film.home']],
     ['the Earth and the Voyagers', ['pin.dragon', 'pin.geese', 'pin.gator', 'voyager.ping', 'voyager.record']],
@@ -697,7 +698,7 @@
   function onRoute() {
     const id = V6.active ? V6.active() : null;
     duckTo(filming ? 'film' : duckOf(id));
-    const here = id === 'space' && V6.state ? V6.state.place : null;
+    const here = V6.state ? V6.state.place : null;
     fadeOut(n => { const p = placeOf(n); return !!p && p !== here; }, 0.4, 0.1);
     if (id === 'terminal') { if (sceneWas === 'pond' && !behind) behind = loop('amb.wind'); }
     else if (behind) { if (id !== 'pond') behind.stop(0.6); behind = null; }
@@ -711,7 +712,7 @@
     duckTo(filming ? 'film' : duckOf(V6.active ? V6.active() : null));
   }
   if (typeof V6.on === 'function') { V6.on('route', onRoute); V6.on('transition', onTransition); }
-  /* the place in space a sound belongs to: what still sounds of it as he leaves goes with it (the
+  /* the place of a journey a sound belongs to: what still sounds of it as he leaves goes with it (the
      Tesseract's bell may ring on into the way home) */
   const PLACE = { pin: 'earth', voyager: 'solar', flag: 'moon', umbrella: 'venus' };
   ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].forEach(p => { PLACE[p] = p; });
@@ -1023,12 +1024,13 @@
     N(c, v, t, { f0: 3200 * r, q: 1, a: 0.02, p: 0.08, d: 0.35, dt: 0.05 })));
 
   /* terminal: the laptop's screen, on the ui bus */
-  def('term.zoom', 'ui', 1, 0.36, (c, v, t, o, r) => M(
-    T(c, v, t, { w: 'triangle', f0: 300 * r, f1: 1100 * r, g: 0.28, lin: true, a: 0.03, h: 0.15, p: 0.3, d: 0.12 }),
-    N(c, v, t, { f0: 500 * r, f1: 2400 * r, q: 1, a: 0.05, p: 0.12, d: 0.3 })));
-  def('term.zoomout', 'ui', 1, 0.36, (c, v, t, o, r) => M(
-    T(c, v, t, { w: 'triangle', f0: 1100 * r, f1: 300 * r, g: 0.28, lin: true, a: 0.03, h: 0.15, p: 0.3, d: 0.12 }),
-    N(c, v, t, { f0: 2400 * r, f1: 500 * r, q: 1, a: 0.05, p: 0.12, d: 0.3 })));
+  /* the push into a room and back out of it (main.js): air going past, rising into it and falling away from it, as long as the move */
+  def('push.in', 'ui', 1, 1.15, (c, v, t, o, r) => M(
+    N(c, v, t, { k: 'pink', f0: 260 * r, f1: 1500 * r, q: 0.9, a: 0.42, h: 0.12, p: 0.34, d: 0.55 }),
+    T(c, v, t, { f0: 147 * r, f1: 294 * r, g: 0.7, a: 0.3, h: 0.2, p: 0.12, d: 0.55 })));
+  def('push.out', 'ui', 1, 0.95, (c, v, t, o, r) => M(
+    N(c, v, t, { k: 'pink', f0: 1500 * r, f1: 240 * r, q: 0.9, a: 0.24, h: 0.1, p: 0.34, d: 0.55 }),
+    T(c, v, t, { f0: 294 * r, f1: 147 * r, g: 0.55, a: 0.18, h: 0.15, p: 0.12, d: 0.5 })));
   /* space (round six): a soft swoop out and in, a small glass note, a long fall */
   def('space.in', 'ui', 1, 0.8, (c, v, t, o, r) => M(
     N(c, v, t, { k: 'pink', f0: 380 * r, f1: 1700 * r, q: 0.8, a: 0.12, h: 0.2, p: 0.34, d: 0.32 }),
@@ -1239,7 +1241,7 @@
       T(c, v, t, { w: 'triangle', f0: 587.3 * r, a: 0.008, p: 0.12, d: 0.44, dt: 0.66 }));
   });
 
-  /* the pins wake their animals about .5 s after the click (space-creatures.js) */
+  /* the stars wake their animals about .5 s after the click (space-creatures.js) */
   const block = (c, v, t, f, p, dt) => M(T(c, v, t, { f0: f * 1.06, f1: f, g: 0.02, a: 0.001, p, d: 0.1, dt }), T(c, v, t, { f0: f * 2.7, a: 0.001, p: p * 0.2, d: 0.04, dt }), N(c, v, t, { f0: f * 2, q: 2, a: 0.0008, p: p * 0.4, d: 0.014, dt }));
   const skin = (c, v, t, f, p, dt) => M(T(c, v, t, { f0: f * 1.5, f1: f, g: 0.06, a: 0.002, p, d: 0.24, dt }), N(c, v, t, { k: 'pink', f: 'lowpass', f0: 900, q: 0.7, a: 0.002, p: p * 0.5, d: 0.06, dt }));
   def('pin.dragon', 'him', 1, 6.3, (c, v, t, o, r) => {                // a swell, a small gong that bends up, then wood and a small drum while it swims
@@ -1897,7 +1899,7 @@
   /* ---------------------------------------------------------- state */
   const stats = { started: {}, recorded: {}, synth: {}, skipped: 0 };
   const count = (m, name) => { m[name] = (m[name] || 0) + 1; };
-  let ctx = null, G = null, resumingAt = -1e9, offTimer = 0, gestured = false;
+  let ctx = null, G = null, resumingAt = -1e9, offTimer = 0, gestured = false, plain = !(AC && 'setSinkId' in AC.prototype);
   let on = (function () { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } })();
   const live = () => !!(ctx && on && !document.hidden && (ctx.state === 'running' || performance.now() - resumingAt < 500));
   const allowed = () => (navigator.userActivation ? navigator.userActivation.hasBeenActive : gestured);
@@ -1907,13 +1909,30 @@
     resumingAt = performance.now();
     try { const p = ctx.resume(); if (p && p.then) p.then(wake, noop); } catch (e) { /* not allowed yet */ }
   }
+  /* Opening the speakers takes a new context 0.3 to 1.4 s, and the page stands
+     still for it: on the first click, as he sets off. Where the browser can
+     (AudioContext.setSinkId), the context is made with no speakers and runs
+     unheard while they open in the background. */
+  function speakers() {
+    const c = ctx;
+    let p; try { p = c.setSinkId(''); } catch (e) { p = Promise.reject(e); }
+    p.catch(() => {                                     // refused: made the plain way, as elsewhere
+      if (c !== ctx) return;
+      plain = true; ctx = G = null;
+      try { c.close().catch(noop); } catch (e) { /* closed */ }
+      start();
+    });
+  }
   /** make the context (inside a gesture, or once the page has had one) and wake it */
   function start() {
     if (!AC) return false;
     if (!ctx) {
       if (!on || !allowed()) return false;
-      try { ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { try { ctx = new AC(); } catch (e2) { ctx = null; return false; } }
+      const how = { latencyHint: 'interactive' };
+      if (!plain) how.sinkId = { type: 'none' };
+      try { ctx = new AC(how); } catch (e) { plain = true; try { ctx = new AC(); } catch (e2) { ctx = null; return false; } }
       G = graph(ctx);
+      if (!plain) speakers();
       ctx.onstatechange = () => { if (ctx.state === 'running') wake(); };
       try {   // iOS: a silent sample inside the gesture unlocks the output
         const b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource();
@@ -2787,6 +2806,13 @@
   S.pieces = pieces;
   S.credits = credits;
   S.set = set;
+  /** more sounds, from a file that comes with a journey or the hidden game (sound-micro.js, sound-dive.js,
+      sound-night.js): fn(kit) adds its own with the blocks above. LEVEL and NORM as in this file;
+      CATALOGUE.push([group, names]); PLACE[prefix] = the place of a journey its names belong to */
+  S.extend = fn => {
+    fn({ def, bed, M, T, N, Gr, Ch, Sw, Rg, osc, amp, bq, shape, noise, crackle, flicker, gusts, band, hiss, drive, lfo, loopSrc, hz, dB, clamp,
+      rand: () => rand(), LEVEL, NORM, CATALOGUE, GAP, TICKS, PLACE });
+  };
   S.on = on;
   S.stub = false;
   S._render = render;

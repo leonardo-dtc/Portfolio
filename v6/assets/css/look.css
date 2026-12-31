@@ -245,7 +245,34 @@
   .look-status { order: 5; flex-basis: 100%; }
 }
 
+/* a low, wide window (a phone on its side): he, his moves and the outfits are
+   taller than it is, so their column scrolls by itself, as the rows do */
+@media (min-width: 760px) and (max-height: 620px) {
+  .look-stage { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .look-stage::-webkit-scrollbar { display: none; }
+}
+/* a tall phone: he stays in view while the clothes scroll by under him */
+@media (max-width: 759px) and (min-height: 700px) {
+  .look-stage { position: sticky; top: 0; z-index: 1; background: var(--panel); padding-bottom: calc(var(--t) * 3); }
+}
+
 /* a 320 px phone: the longest choices take two lines in their box */
 @media (max-width: 349px) { .look-opt { white-space: normal; } }
+
+/* a finger: the row arrows are 20 font pixels each way, 22 from row to row (44 CSS px on a phone) */
+@media (pointer: coarse) {
+  .look { width: min(calc(var(--t) * 324), calc(100vw - var(--gut) * 2)); }
+  .look-row { min-height: calc(var(--t) * 20); }
+  .look-row + .look-row { margin-top: calc(var(--t) * 2); }
+  .look-key { width: calc(var(--t) * 20); height: calc(var(--t) * 20); }
+  .look-key::after { left: calc(var(--t) * 8); top: calc(var(--t) * 9 - var(--d)); }
+  .look-val { min-height: calc(var(--t) * 18); }
+}
+@media (pointer: coarse) and (max-width: 759px) { .look { width: 100vw; } }
+/* a 320 px phone: the name stands over its row */
+@media (pointer: coarse) and (max-width: 349px) {
+  .look-row { flex-wrap: wrap; row-gap: 0; }
+  .look-label { width: 100%; }
+}
 
 @media print { .look { display: none !important; } }

@@ -281,7 +281,7 @@
     { key: 'outline', code: 'o', group: 'body', label: 'Outline', choices: [
       C('ink', 'Ink'), C('soft', 'Soft')] },
     { key: 'hair', code: 'h', group: 'hair', label: 'Style', choices: [
-      C('fringe', 'Fringe'), C('crop', 'Crop'), C('curtains', 'Curtains'), C('quiff', 'Quiff'),
+      C('fringe', 'Bangs'), C('crop', 'Crop'), C('curtains', 'Curtains'), C('quiff', 'Quiff'),
       C('buzz', 'Buzz cut'), C('flow', 'Flow'), C('messy', 'Messy')] },
     { key: 'hairColour', code: 'c', group: 'hair', label: 'Color', choices: [
       C('black', 'Black', LR.hair.black[2]), C('brown', 'Brown', LR.hair.brown[2]),
@@ -291,7 +291,7 @@
     { key: 'topColour', code: 'k', group: 'clothes', label: 'Color', choices: [
       C('plum', 'Plum', LR.top.plum[3]), C('red', 'Groton red', LR.top.red[2]), C('navy', 'Navy', LR.top.navy[3]),
       C('green', 'Green', LR.top.green[3]), C('grey', 'Gray', LR.top.grey[3]), C('black', 'Black', LR.top.black[2])] },
-    { key: 'trousers', code: 'p', group: 'clothes', label: 'Trousers', choices: [
+    { key: 'trousers', code: 'p', group: 'clothes', label: 'Pants', choices: [
       C('grey', 'Gray', LR.legs.grey[1]), C('blue', 'Blue', LR.legs.blue[1]), C('black', 'Black', LR.legs.black[1]), C('khaki', 'Khaki', LR.legs.khaki[1])] },
     { key: 'shoes', code: 'f', group: 'clothes', label: 'Shoes', choices: [
       C('boots', 'Boots'), C('sneakers', 'Sneakers')] },

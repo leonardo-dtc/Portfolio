@@ -6,3 +6,27 @@
    breathing a pixel), so the shell's HTML ring, its fallback, would only
    double it here. */
 .layer--lab .hot:focus-visible { outline: none; box-shadow: none; }
+
+/* Round eight: the door into the microscope. The microscope and the inset over
+   it are two buttons with one card, laid out as the journeys' cards are
+   (journey.css: a title, a line, what a click does) and seated by room-lab.js,
+   which knows where the panel and he are. The inset's button is as round as the
+   inset. */
+.layer--lab .hot--eye, .layer--lab .hot--eye::after { border-radius: 50%; }
+.layer--lab .lab-card { white-space: normal; width: max-content; text-align: left; z-index: 4; }
+.layer--lab .lab-card.on { display: block; --pe: var(--cream); color: var(--text); }
+.layer--lab .lab-card.on .card-t { color: #ade2cc; }              /* the microscope's own color (journey.css) */
+.layer--lab .lab-card.on .card-a { color: var(--sub); }
+/* one card at a time: the monitor or the knee, focused, keeps its ring while the
+   door is pointed at, and its label comes back after */
+.layer--lab:has(.lab-card.on) .hot.on .plate:not(.lab-card) { display: none; }
+/* a finger needs 44 px */
+@media (pointer: coarse) {
+  .layer--lab .hot::after {
+    left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+    top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  }
+}
+/* it opens as a plate does (v6.css) */
+.motion-on .lab-card.on::before { animation: pop-box 0.1s steps(1, end) both; }
+.motion-on .lab-card.on::after { animation: pop-tail 0.1s steps(1, end) both; }

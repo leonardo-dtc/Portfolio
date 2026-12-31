@@ -94,10 +94,11 @@
     /** his ship on its way round, there for the size of things: behind the hole it is bent up over it */
     function ship(g, t, front) {
       const Q = lo.hole, a = t * 0.16 + 2.2, wide = Math.min(hol.R * 3.1, lo.W / 2 - 12), z = Math.sin(a), at = q => { const u = Math.cos(q) * wide, v = Math.sin(q) * wide * 0.34; let x = u * CR + v * SR, y = v * CR - u * SR * 0.4; const s = Math.sin(q); if (s < 0) { const b = Math.max(1, Math.hypot(x, y)), d = (b + Math.sqrt(b * b + 4 * E * E * Math.min(1, -s * 1.6))) / 2 / b; x *= d; y *= d; } return [Q.x + x, Q.y + y]; };
-      if ((z >= 0) !== front) return;
+      if (alone || (z >= 0) !== front) return;
       const p = at(a), q = at(a + 0.03);
       N.ship.mini(g, p[0], p[1], Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 8 / Math.PI) * Math.PI / 8, { flame: 0.25, t });
     }
+    let alone = false;                                              // the films home ask for the picture without his ship: they bring it closer
     function frame(g, t, dt) {
       age += dt;
       const Q = lo.hole, want = Q.R0 + grown();
@@ -132,6 +133,6 @@
       }
       S.hole.seat(Q.x, Q.y, Q.R * 2, Q.R * 2);
     }
-    return { layout, frame, leave: () => { age = 0; }, rect: () => (lo ? { x: lo.hole.x - lo.hole.R, y: lo.hole.y - lo.hole.R, w: lo.hole.R * 2, h: lo.hole.R * 2 } : null) };
+    return { layout, frame, leave: () => { age = 0; }, empty: (g, t) => { alone = true; try { frame(g, t, 0); } finally { alone = false; } }, rect: () => (lo ? { x: lo.hole.x - lo.hole.R, y: lo.hole.y - lo.hole.R, w: lo.hole.R * 2, h: lo.hole.R * 2 } : null) };
   } });
 })();

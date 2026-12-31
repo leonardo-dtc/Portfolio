@@ -95,7 +95,7 @@
     idle: [9, 15],
     sig: { music: ['play', 2.6], research: ['write', 2.2], build: ['type', 2.2], shared: ['wave', 0], rink: ['butterfly', 0], base: ['hop', 0] }
   };
-  const ALL_LINE = 'Each item is an entry in my record. Choose one to read it.';
+  const ALL_LINE = 'Each item is something I\'ve done. Choose one to read about it.';
 
   /* -------------------------------------------------------------- colours */
   let C = null;
@@ -833,7 +833,7 @@
           box.dataset.topic = e.d;
           box.style.setProperty('--tc', r[2]); box.style.setProperty('--tc-pale', r[3]);
           bIcon.src = iconURL(e.icon); bIcon.hidden = false;
-          bTitle.textContent = e.t;
+          V6.ui.words(bTitle, e.t);
           bChip.textContent = tp ? tp.name : e.d; bWhen.textContent = e.when; bMeta.hidden = false;
           bNote.textContent = e.note || ''; bNote.hidden = !e.note;
           box.classList.add('is-item');

@@ -28,3 +28,8 @@
    shell's HTML ring, its fallback, would only double it here. The warming
    hut's button (.hot--hut, plate "Games") is one of them. */
 .layer--pond .hot:focus-visible { outline: none; box-shadow: none; }
+
+/* The thin spot of the ice (round eight): a button for the keyboard and for
+   screen readers only. A pointer goes through it to the ice, which is what is
+   knocked on; its focus is drawn on the canvas with the others'. */
+.layer--pond .hot--ice { pointer-events: none; }

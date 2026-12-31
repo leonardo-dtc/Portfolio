@@ -1,0 +1,113 @@
+/* v6 · journey.css: the hidden journeys (journey.js): up from the moon, through
+   the microscope, under the ice. html[data-trip] is the one on screen. Nothing sits over the picture but a card beside what the pointer or
+   the focus is on, and the name of the place for a few seconds on arrival. The
+   variations step aside; on a phone the views fold to Home and the sound key,
+   so there is always a way home. */
+html[data-trip] #vars { display: none; }
+@media (max-width: 759px) {
+  html[data-trip] .tabs { left: auto; right: var(--gut); top: calc(var(--gut) - var(--t)); bottom: auto; gap: calc(var(--t) * 2); }
+  html[data-trip] .tab { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  html[data-trip] .tabs .tab[data-view]:not([data-view="home"]) { display: none; }
+}
+.trip-box { position: absolute; inset: 0; }
+.layer--trip > .trip-box { pointer-events: none; }
+.trip-box > * { pointer-events: auto; }
+html[data-trip] #stage { touch-action: pinch-zoom; }          /* one finger is ours, two are the visitor's */
+html[data-trip] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* where he is: light type with an outline, like his name */
+.trip-cap {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--y, 0) * var(--px) * 1px);
+  padding: calc(var(--t) * 4) calc(var(--gut) + var(--t) * 2);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  line-height: var(--lh);
+  color: var(--text);
+  text-shadow: var(--t) 0 #070712, calc(var(--t) * -1) 0 #070712, 0 var(--t) #070712, 0 calc(var(--t) * -1) #070712,
+    var(--t) var(--t) #070712, calc(var(--t) * -1) var(--t) #070712, var(--t) calc(var(--t) * -1) #070712, calc(var(--t) * -1) calc(var(--t) * -1) #070712;
+}
+.trip-cap.on { opacity: 1; }
+.trip-cap:has(.trip-title:focus-visible) { opacity: 1; }              /* a rule of its own: a browser without :has drops only this */
+.motion-on .trip-cap { transition: opacity 0.4s steps(4, end); }
+@media (max-width: 900px) { html[data-trip="micro"] .trip-cap { padding-left: calc(var(--gut) + 44px); } }       /* the lens stands at its left */
+.trip-title { color: var(--em); font-size: var(--head); line-height: var(--lh-head); }
+.trip-title:focus, .trip-title:focus-visible { outline: none; box-shadow: none; }
+.trip-line { max-width: calc(var(--t) * 250); margin: 0 auto; text-wrap: balance; }
+/* where the picture is narrow or low there is no empty place for it: a dark strip behind each row, as subtitles have */
+@media (max-width: 900px), (max-height: 520px) {
+  html:is([data-trip="micro"], [data-trip="dive"]) .trip-cap { text-wrap: balance; }
+  html:is([data-trip="micro"], [data-trip="dive"]) .trip-line { display: inline; background: #070712; padding: var(--t) calc(var(--t) * 3); -webkit-box-decoration-break: clone; box-decoration-break: clone; text-shadow: none; }
+  html:is([data-trip="micro"], [data-trip="dive"]) .trip-line:empty { display: none; }
+}
+
+/* a low window in space: the name and its line in one row (two at most), so that they stay off the picture */
+@media (max-height: 520px) {
+  html[data-trip="space"] .trip-cap { padding-top: 0; text-wrap: balance; }
+  html[data-trip="space"] .trip-title { display: inline; font-size: var(--body); line-height: var(--lh); margin-right: calc(var(--t) * 5); }
+  html[data-trip="space"] .trip-line { display: inline; }
+  .layer--trip .hot--wide .plate { max-width: clamp(calc(var(--t) * 140), calc(50vw - 36px), calc(var(--t) * 192)); }      /* beside the black hole, which is in the middle, not over it */
+}
+/* two rows over the solar system would end on Uranus, right of the middle: they stand at the left there, under his name */
+@media (max-height: 520px) and (max-width: 930px) {
+  .trip-cap:has(~ [data-place="solar"]:not([hidden])) { text-align: left; padding-left: calc(var(--gut) + var(--t) * 4); }
+  @media (max-width: 759px) { .trip-cap:has(~ [data-place="solar"]:not([hidden])) { padding-left: var(--gut); } }
+}
+
+/* over a pale or busy picture an outline is not enough: a dark strip stands behind each row there, at every size */
+.trip-cap:has(~ :is([data-place="mercury"], [data-place="venus"], [data-place="mars"], [data-place="jupiter"], [data-place="saturn"], [data-place="uranus"], [data-place="tesseract"]):not([hidden])) {
+  text-wrap: balance;
+  > .trip-title { width: max-content; max-width: 100%; margin: 0 auto; padding: 0 calc(var(--t) * 3); background: #070712; text-shadow: none; }
+  > .trip-line { display: inline; padding: var(--t) calc(var(--t) * 3); background: #070712; -webkit-box-decoration-break: clone; box-decoration-break: clone; text-shadow: none; }
+  > .trip-line:empty { display: none; }
+}
+/* in a low window the name and its line share a row: a colon, and one strip, so that they don't read as one sentence */
+@media (max-height: 520px) {
+  html[data-trip="space"] .trip-title { margin-right: calc(var(--t) * 3); }
+  html[data-trip="space"] .trip-title::after { content: ':'; }
+  .trip-cap:has(~ :is([data-place="mercury"], [data-place="venus"], [data-place="mars"], [data-place="jupiter"], [data-place="saturn"], [data-place="uranus"], [data-place="tesseract"]):not([hidden])) > .trip-title { margin: 0; padding: var(--t) 0 var(--t) calc(var(--t) * 3); }
+}
+
+/* hardly any height: only the name of the place, in one small row; the picture is all there is room for */
+@media (max-height: 260px) {
+  html:is([data-trip="micro"], [data-trip="dive"]) .trip-title { display: inline; font-size: var(--body); line-height: var(--lh); background: #070712; padding: var(--t) calc(var(--t) * 3); text-shadow: none; }
+  html:is([data-trip="micro"], [data-trip="dive"]) .trip-line { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* a card: what it is, in the color of the journey, a line about it, and, quieter, what a click does.
+   On the card's plum: ice blue 7.6 to 1, mint 7.8, lilac 6.6, the last line 6.2 */
+html { --name: #fdb5b2; }
+html[data-trip="space"] { --name: #dabae4; }
+html[data-trip="micro"] { --name: #ade2cc; }
+html[data-trip="dive"] { --name: #a4dce8; }
+.layer--trip .plate { white-space: normal; width: max-content; max-width: min(calc(var(--t) * 150), calc(100vw - 24px)); text-align: left; }
+.card-t, .card-l, .card-a { display: block; }
+.card-l, .card-a { text-wrap: pretty; }                      /* no single word in a last row */
+.card-t[hidden], .card-l[hidden], .card-a[hidden] { display: none; }
+/* it opens a moment after the thing has lit, and closes a moment after it (.hot--told: hotspot(), main.js) */
+.layer--trip .hot .plate { display: none; }
+.layer--trip .hot.hot--told .plate { display: block; --pe: var(--cream); color: var(--text); }
+.layer--trip .hot .card-t { color: var(--name); }
+.layer--trip .hot .card-a { color: var(--sub); }
+.card-l + .card-a:not([hidden]) { margin-top: calc(var(--t) * 2); }
+/* two frames, as every plate: the box small, then whole with its words. By .hot--told, not .on: a thing that lights again under an open card changes nothing */
+.motion-on .layer--trip .hot.on .plate { animation: none; }
+.motion-on .layer--trip .hot.hot--told .plate::before { animation: pop-box 0.1s steps(1, end) both; }
+.motion-on .layer--trip .hot.hot--told .plate::after { animation: pop-tail 0.1s steps(1, end) both; }
+.motion-on .layer--trip .hot.hot--told .plate > span { animation: card-words 0.1s steps(1, end) both; }
+@keyframes card-words { 0% { visibility: hidden; } 50%, 100% { visibility: visible; } }
+.layer--trip .hot.under .plate { visibility: hidden; }
+/* a finger needs 44 px */
+@media (pointer: coarse) {
+  html[data-trip] .tabs .tab::after { content: ''; position: absolute; inset: -4px -2px; }
+  @media (min-width: 760px) { html[data-trip] .tabs .tab--sound::after { inset: -4px -5px; } }
+  .layer--trip .hot::after {
+    left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2));
+    top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+/* a journey's files are on their way (fetchFirst, main.js) */
+html.fetching, html.fetching * { cursor: progress; }

@@ -93,7 +93,7 @@ html.js .record { display: none; }
 html:not(.js) #hud, html:not(.js) #stage, html:not(.js) #fx, html:not(.js) #panel,
 html:not(.js) #vars, html:not(.js) #card { display: none !important; }
 
-#stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; background: var(--ink); touch-action: manipulation; }
+#stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; overflow: clip; background: var(--ink); touch-action: manipulation; }
 #screen { position: absolute; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 #ui { position: absolute; left: 0; top: 0; pointer-events: none; }
 .layer { position: absolute; inset: 0; pointer-events: none; }
@@ -109,6 +109,25 @@ html:not(.js) #vars, html:not(.js) #card { display: none !important; }
   position: fixed; left: 0; top: 0; z-index: 2; display: block;
   pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges;
 }
+/* the push and the pan (main.js): over the picture, under what the scenes write on
+   it. What was written over the scene he leaves rides on its picture; in a push it
+   goes in three steps as the move starts (all the way for the laptop's menu), and
+   what is written over the one he comes to waits, and comes as it lands. In a pan
+   both ride all the way */
+#push {
+  position: absolute; left: 0; top: 0; display: block;
+  pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges;
+}
+html.pushing .layer { opacity: 0; }
+html.pushing #ui > .layer { pointer-events: none; }
+html .layer.trail { display: block !important; visibility: visible; animation: push-off 0.15s steps(3, end) both; }
+html .layer.trail--stay { animation: none; }
+html.pushing .layer.riding { opacity: 1; }
+html .layer.trail, html .layer.trail * { pointer-events: none !important; }
+.landing { animation: push-on 0.24s steps(4, end) both; }
+html.from-set #vars { visibility: hidden; }                           /* back out of a game: the window comes with the hut */
+@keyframes push-off { from { opacity: 1; } to { opacity: 0; } }
+@keyframes push-on { from { opacity: 0; } to { opacity: 1; } }
 
 /* ------------------------------------------------------------------------ the frame
    Plates, windows, panels and the card (BUILD.md): fill #493441, an outline in
@@ -297,14 +316,19 @@ h2:focus-visible, [tabindex="-1"]:focus-visible { outline: none; box-shadow: non
   clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--t) 100%, var(--t) calc(var(--t) * 2), 0 calc(var(--t) * 2), 0 var(--t), var(--t) var(--t));
 }
 .hot.on .plate, .hot--always .plate { display: block; }
+.plate.hop { opacity: 0; }                                    /* on its way to another side (seat, main.js) */
 .hot--always .plate { pointer-events: auto; }
 .hot.on .plate { --pe: var(--cream); color: var(--cream); }
-.motion-on .hot.on .plate { animation: pop-text 0.1s steps(1, end) both; }
-.motion-on .hot.on .plate::before { animation: pop-box 0.1s steps(1, end) both; }
-.motion-on .hot.on .plate::after { animation: pop-tail 0.1s steps(1, end) both; }
+/* a name that always stands is open already: it only takes the color */
+.motion-on .hot.on:not(.hot--always) .plate { animation: pop-text 0.1s steps(1, end) both; }
+.motion-on .hot.on:not(.hot--always) .plate::before { animation: pop-box 0.1s steps(1, end) both; }
+.motion-on .hot.on:not(.hot--always) .plate::after { animation: pop-tail 0.1s steps(1, end) both; }
 @keyframes pop-box { 0% { inset: calc(var(--t) * 4) calc(var(--t) * 3); } 50%, 100% { inset: 0; } }
 @keyframes pop-text { 0% { color: transparent; } 50%, 100% { color: var(--cream); } }
 @keyframes pop-tail { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+/* a part of the site that didn't come (main.js, notLoaded) */
+.not-loaded { position: fixed; left: 50%; bottom: calc(var(--gut) * 3 + var(--t) * 18); z-index: 9; transform: translateX(-50%); width: max-content; max-width: calc(100vw - var(--gut) * 2); margin: 0; padding: calc(var(--t) * 5) calc(var(--t) * 8) calc(var(--t) * 6); color: var(--text); text-wrap: balance; pointer-events: none; }
 
 /* ------------------------------------------------------------------------ HUD, top
    The name, small, as the home link: light type with a one-pixel outline
@@ -348,9 +372,9 @@ html[data-view="home"] .hud-name { visibility: hidden; }
 }
 
 /* ------------------------------------------------------------------------ variations
-   A window at the bottom left: four rows of keycaps under their labels, the
+   A window at the bottom left: five rows of keycaps under their labels, the
    chosen one pressed, the marker beside the hovered or focused one. The button
-   under it folds the window away; it starts open on a first visit. */
+   under it folds the window away; it starts folded on a first visit. */
 .vars {
   position: fixed;
   left: var(--gut);
@@ -465,15 +489,52 @@ html.vars-open .vars { z-index: 6; }
 .row-text { display: flex; flex-direction: column; min-width: 0; }
 .row-title { color: var(--text); }
 .row-when { color: var(--sub); }
+.word { display: inline-block; } /* a title's hyphenated word stays whole (words in main.js) */
 .row:hover .row-title, .row:focus-visible .row-title { color: var(--cream); }
 .row:focus-visible { outline-offset: calc(var(--t) * -1); box-shadow: none; }
 .row--all { --mk-top: calc(var(--t) * 5); color: var(--sub); padding-top: calc(var(--t) * 4); }
 .row--all::after { content: " \2192"; }
 .row--all:hover, .row--all:focus-visible { color: var(--cream); }
-/* windows open from their middle in four steps of about 33 ms, a smaller
-   whole frame each time, contents on the last (RPG Maker's 8-tick open; 02 notes, T16) */
-.motion-on .panel.pop::before, .motion-on .card.pop::before { animation: open-frame 0.133s steps(1, end) both; }
-.motion-on .panel.pop > *, .motion-on .card.pop .card-in { animation: open-content 0.133s steps(1, end) both; }
+/* a window comes up a few font pixels as it appears and goes back down as it
+   leaves: whole font pixels, one at a time, along an ease, so it is smooth and
+   its type never lands between two pixels. What is inside moves, not the box,
+   which main.js measures. .bye keeps it on screen, dead to every pointer, while
+   it goes: by then it is closed, and the keyboard is back where it was */
+.motion-on .panel.pop::before, .motion-on .panel.pop > *, .motion-on .card.pop::before, .motion-on .card.pop > .card-in { animation: win-in 0.22s steps(1, end) both; }
+.motion-on .card.pop::backdrop { animation: dim-in 0.22s steps(4, end) both; }
+html .panel.bye { display: flex !important; }
+html .card.bye:not([open]) { display: block; z-index: 8; }
+html .panel.bye, html .panel.bye *, html .card.bye, html .card.bye * { pointer-events: none !important; }
+.panel.bye::before, .panel.bye > *, .card.bye::before, .card.bye > .card-in { animation: win-out 0.13s steps(1, end) both; }
+.card.bye::before, .card.bye > .card-in { animation-duration: 0.16s; }
+.card.bye::after {        /* the dimmed page behind, which the closed dialog has no ::backdrop for */
+  content: ""; position: fixed; inset: 0; z-index: -2;
+  background-image: conic-gradient(#170f15 25%, transparent 0 50%, #170f15 0 75%, transparent 0);
+  background-size: 4px 4px;
+  animation: dim-out 0.16s steps(4, end) both;
+}
+@keyframes win-in {
+  0% { opacity: 0; transform: translateY(calc(var(--t) * 10)); }
+  2.5% { opacity: 0.14; transform: translateY(calc(var(--t) * 9)); }
+  7.8% { opacity: 0.27; transform: translateY(calc(var(--t) * 8)); }
+  13.4% { opacity: 0.41; transform: translateY(calc(var(--t) * 7)); }
+  19.4% { opacity: 0.54; transform: translateY(calc(var(--t) * 6)); }
+  25.8% { opacity: 0.68; transform: translateY(calc(var(--t) * 5)); }
+  32.9% { opacity: 0.81; transform: translateY(calc(var(--t) * 4)); }
+  40.8% { opacity: 0.94; transform: translateY(calc(var(--t) * 3)); }
+  50% { opacity: 1; transform: translateY(calc(var(--t) * 2)); }
+  61.3% { opacity: 1; transform: translateY(calc(var(--t) * 1)); }
+  77.6%, 100% { opacity: 1; transform: none; }
+}
+@keyframes win-out {
+  0% { opacity: 1; transform: translateY(calc(var(--t) * 0)); }
+  31.6% { opacity: 0.8; transform: translateY(calc(var(--t) * 1)); }
+  54.8% { opacity: 0.6; transform: translateY(calc(var(--t) * 2)); }
+  70.7% { opacity: 0.4; transform: translateY(calc(var(--t) * 3)); }
+  83.7% { opacity: 0.2; transform: translateY(calc(var(--t) * 4)); }
+  94.9%, 100% { opacity: 0; transform: translateY(calc(var(--t) * 5)); }
+}
+/* the older way: a frame from its middle in four steps (the chest's note, a game's window) */
 @keyframes open-frame {
   0% { inset: 37.5% 0; }
   25% { inset: 25% 0; }
@@ -481,6 +542,13 @@ html.vars-open .vars { z-index: 6; }
   75%, 100% { inset: 0; }
 }
 @keyframes open-content { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+@keyframes dim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dim-out { from { opacity: 1; } to { opacity: 0; } }
+/* Previous and Next: the page he leaves goes to one side, the next comes from the other (--way: 1 next, -1 previous) */
+.turn-out { animation: turn-out 0.08s steps(4, end) both; }
+.turn-in { animation: turn-in 0.18s steps(6, end) both; }
+@keyframes turn-out { to { opacity: 0; transform: translateX(calc(var(--t) * -8 * var(--way, 1))); } }
+@keyframes turn-in { from { opacity: 0; transform: translateX(calc(var(--t) * 12 * var(--way, 1))); } }
 
 /* ------------------------------------------------------------------------ the entry card */
 .card {
@@ -611,8 +679,39 @@ html.vars-open .vars { z-index: 6; }
   .panel-line { margin-top: calc(var(--t) * 2); }
   .rows { margin-top: calc(var(--t) * 2); }
 }
+/* a wide window that is low (a phone on its side): a smaller head, so that the rows have room under his two sentences */
+@media (min-width: 760px) and (max-height: 520px) {
+  .panel-icon .icon { width: calc(var(--t) * 18); height: calc(var(--t) * 18); }
+  .panel-title { padding-top: 0; }
+  .panel-line { margin-top: calc(var(--t) * 2); }
+  .rows { margin-top: calc(var(--t) * 2); }
+}
 @media (min-width: 560px) and (max-width: 759px) and (max-height: 419px) {
   .panel-line { display: none; } /* room for the rows */
+  /* a small phone on its side has no height for a bar over the shore, where he
+     sits: the views stand at the top right and the variations at the bottom
+     left, as they do from 760 px up, with the phone's narrower keys */
+  .tabs { left: auto; right: var(--gut); top: var(--gut); bottom: auto; gap: calc(var(--t) * 4); padding: calc(var(--t) * 4); }
+  /* low and narrow in its corner: clear of the intro's last line, and of the topics' names beside it */
+  .vars { left: var(--gut); right: auto; top: auto; bottom: calc(var(--t) * 4); }
+  .vars-toggle { padding-left: calc(var(--t) * 4); padding-right: calc(var(--t) * 11); }
+  .vars-toggle::after { right: calc(var(--t) * 4); }
+  .vars-body {
+    bottom: calc(var(--t) * 26);
+    max-height: calc(100vh - var(--gut) - var(--t) * 56);
+    max-height: calc(100dvh - var(--gut) - var(--t) * 56);
+  }
+  .panel {
+    top: calc(var(--gut) + var(--t) * 30);
+    max-height: calc(100vh - var(--gut) * 2 - var(--t) * 32);
+    max-height: calc(100dvh - var(--gut) * 2 - var(--t) * 32);
+  }
+}
+@media (min-width: 560px) and (max-width: 666px) and (max-height: 419px) {
+  .vars, .vars-body { left: calc(var(--t) * 4); }
+}
+@media (min-width: 560px) and (max-width: 599px) and (max-height: 419px) {
+  .tabs { gap: calc(var(--t) * 2); padding: calc(var(--t) * 4) calc(var(--t) * 3); } /* clear of his name */
 }
 
 /* ------------------------------------------------------------------------ no script

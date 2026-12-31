@@ -15,7 +15,7 @@
    the build green, and a menu you move through, like a game's.
 
    SCENE   V6.scene('terminal', { kind: 'room', topic: 'build', title: 'Laptop screen',
-                                  fxIn: 'zoom', fxOut: 'zoom', create })
+                                  fxIn: 'push', fxOut: 'push', create })
      instance.ownsPanel = true; the topic panel never opens here (the screen is the list).
      instance.cardList() -> the Build entries in data order (data.js).
 
@@ -33,20 +33,20 @@
      #144322, day tree[2] #235a33, build[1] #357e3b, build[2] #77b868, build[3]
      #c2e3b1. The day trees' darkest steps extend the build ramp downward (they
      share #144322 and #357e3b); the pond's lit laptop screen uses the same
-     rows (#0d2a24 and #144322), so the zoom lands on the same glass.
+     rows (#0d2a24 and #144322), so the push goes into the same glass.
 
    THE WAY IN
-     Through the zoom from the pond (info.from 'pond' while main.js's zoom
-     runs): the pond lights its laptop screen with these same scanline rows
-     before the zoom, so the zoom's last step is lit and the glass here is lit
-     from its first frame (drawn under the zoom too); after one tick of bare
-     glass the menu comes up a line at a time, 40 ms apart, term.key each.
-     Any other way in (a deep link #topics/build, Back from the archive after
-     its dissolve, no zoom at all) powers on: a bright line across the middle
+     Through the push from the pond (main.js; V6.ui.pushing()): this picture is
+     in the laptop's screen from the start of it and grows with it, lit, with the
+     icon and the whole menu on it as light: every word a short run of phosphor
+     where its letters will stand (light(), measured from the HTML). As the push
+     lands the letters come, a line at a time, 26 ms apart, each in the place of
+     its own light, term.key each.
+     A pan from another room, or up from the archive, is the same. Any other way
+     in (a deep link #topics/build) powers on: a bright line across the middle
      opens to the whole picture in four steps of 50 ms (a line, a sixth, a
      half, the whole picture one step overexposed), term.on, then the lines.
-     A key or a click during it finishes it (the key that ends the zoom only
-     ends the zoom). Motion off: the menu at once.
+     A key or a click during it finishes it. Motion off: the menu at once.
 
    THE MENU (HTML in this scene's layer, inside .term-ui, which main.js keeps
      from passing keys to scenes; terminal.css)
@@ -61,8 +61,7 @@
      V6.go({ entry }, { list }) (term.select); the focus returns to the row when
      the page closes (main.js gives it back to the opener; a page that came with
      the link, which has none, hands it to its row here). Esc, or the back row,
-     powers the screen off and then V6.leave({ topic: null }); main.js zooms
-     back out over the pond. When the visitor clicked or pressed a key to get
+     leaves, V6.leave({ topic: null }), and the push goes back out over the pond. When the visitor clicked or pressed a key to get
      here, the first row takes the focus once the menu is up; never on a deep
      link. With the focus outside the menu (nothing focused), the arrows, Enter
      and Esc still work through the scene's key().
@@ -74,17 +73,41 @@
      under the title) when a column is too narrow for both, and on phones; when
      nothing fits, the page's size, tighter gaps, and the list scrolls.
 
-   THE WAY OUT: the picture collapses toward the middle (60 ms a step: the
-     picture overexposed, a band a third high with the text as bright dashes, a
-     line, a short line, a dot), about 300 ms, term.off; then V6.leave. Motion
-     off: no collapse, straight out.
+   THE LINE AFTER THE LAST ONE (round eight; night.js). While the sky is night
+     (V6.sky, Groton's own or the visitor's choice) one more row stands at the foot,
+     under the line of keys and apart from it, laid out as the entries are (title,
+     leader, hours; V6.night.words.door). It is a bad line. Its strip of glass is a
+     ramp step darker than the rest, its type is the research teal, a colder and
+     darker green than the menu's (#50b39b on #0d2a24 at the brightest, 6.0:1), and
+     now and then it fails (BAD): the whole row out for one or two frames, or a scan
+     line up or down for three to five, or one letter off for a while. Each failure
+     is two changes and they start at least 1.1 s apart, so there are never more
+     than three changes in any second; nothing gets brighter. Chosen (pointer,
+     arrows, focus) it stands still and looks like any chosen row. Motion off: it is
+     there, dim, and still.
+     Fitting: the menu is laid out as it was without it, then the row is added
+     under it, the rest standing where it stood; where that does not fit, beside
+     "Back to the pond" (term-ui--beside), else the menu goes tight, else the
+     list gives up the height and scrolls (and phones, whose list scrolls already).
+     Enter or a click: every other line drops, this one stands alone on the dead
+     glass (180 ms), then it collapses to a line, a short line, a dot, and dark
+     (520 ms in all), and V6.go({ view: 'games', game: 'night' }). If its files do
+     not come, the menu powers on again. Coming back, the menu powers on as from a
+     link.
+
+   THE WAY OUT: at once. The lit screen shrinks back into the laptop on the pond
+     with its menu on it (instance.rides: main.js moves the letters with the
+     picture), and the laptop goes dark when he gets up.
 
    SOUND (calls only): a bed V6.sound.loop('amb.term') while on screen (stop(0.4)
-     on hide); term.on, term.key, term.move, term.select, term.off. main.js plays
-     term.zoom and term.zoomout with its zoom.
+     on hide); term.on, term.key, term.move, term.select, term.off (into the night).
+     main.js plays push.in and push.out with the push.
 
    CHECKING AIDS (for tools/v6-capture.mjs plans): V6.instance('terminal')
-     ._replay('on' | 'off') runs the way in again, or starts the way out;
+     ._replay('on' | 'off' | 'lost') runs the way in again, or starts the way out,
+     or the way into the night;
+     ._bad(kind, on) puts the night row's failure on or off ('out' | 'up' | 'down' | n,
+     the letter), and holds it there;
      ._hold(ms) holds either at ms (._hold(null) lets it go).
 
    REFERENCES, looked at on 22 November 2026, with the numbers taken:
@@ -140,8 +163,12 @@
   const STEP_ON = 50;                       // power-on: four steps
   const ON = [0, 1 / 6, 1 / 2, 1];          // the band's height per step (0: the line)
   const LINE_MS = 40;                       // the menu, a line at a time
-  const STEP_OFF = 60;                      // power-off: five steps, 300 ms
+  const LAND_MS = 26;                       // and as the push lands
   const GLOW_MS = 80;                       // the afterglow on the row the marker leaves
+  const LOST = [40, 220, 280, 340, 400, 520];   // into the night, ends of: the drop, its row alone, a band, a line, a short line, the dot; then dark
+  /* the night row's bad line: seconds from one failure to the next (a run of them, then
+     quiet), frames of the page a failure lasts */
+  const BAD = { near: [1.1, 1.7], far: [3, 6.5], run: [1, 3], out: [1, 2], shift: [3, 5], letter: [12, 40] };
   const ROLL = { speed: 13, core: 8, gap: 70 };   // rows a second, the band's rows, rows of pause
 
   /* the user just clicked or pressed a key (focus moves only then) */
@@ -149,7 +176,7 @@
   doc.addEventListener('pointerdown', () => { lastInput = performance.now(); }, true);
   doc.addEventListener('keydown', () => { lastInput = performance.now(); }, true);
 
-  V6.scene('terminal', { kind: 'room', topic: TOPIC, title: 'Laptop screen', fxIn: 'zoom', fxOut: 'zoom', create });
+  V6.scene('terminal', { kind: 'room', topic: TOPIC, title: 'Laptop screen', fxIn: 'push', fxOut: 'push', create });
 
   function create(ctx) {
     const layer = ctx.layer;
@@ -157,7 +184,7 @@
     /* the ramp, dark to light (see the header) */
     const HEX = [P.slate[0], DT[0], B[0], DT[2], B[1], B[2], B[3]];
     const C = HEX.map(h => V6.col(h));
-    const D = V6.data, tp = D.topic(TOPIC) || { name: 'Build', line: '', icon: 'bubble' };
+    const D = V6.data, tp = D.topic(TOPIC) || { name: 'Projects', line: '', icon: 'bubble' };
     const entries = D.byTopic(TOPIC), list = entries.map(e => e.i);
 
     /* ------------------------------------------------------------ the menu */
@@ -166,6 +193,7 @@
     const ui = el('div', 'term-ui');
     HEX.forEach((h, k) => ui.style.setProperty('--g' + k, h));
     ui.style.setProperty('--spark', P.cream);
+    ui.style.setProperty('--bad', P.topic.research[2]);   // the night row's type
     const inner = el('div', 'term-in');
     const head = el('div', 'term-head term-ln');
     const iconBox = el('span', 'term-icon');
@@ -189,7 +217,7 @@
       li.appendChild(b); rowsEl.appendChild(li);
       buttons.push(b); lines.push(li);
     });
-    const N = buttons.length;
+    const N = buttons.length, BACK = N + 1, NIGHT = N + 2;   // the rows after the entries, by index
     /* the archive and the way back stay in view below the list, which scrolls
        when the room is short */
     const foot = el('div', 'term-foot');
@@ -206,6 +234,20 @@
     keys.appendChild(ink('↑ ↓ Choose · Enter Open · Esc Back'));
     lines.push(keys);
     foot.appendChild(keys);
+    /* the line after the last one (night.js), there while the sky is night */
+    const night = nightRow();
+    function nightRow() {
+      const w = V6.night && V6.night.words && V6.night.words.door;
+      if (!w) return null;
+      const b = el('button', 'term-row term-ln term-row--night'), t = ink('', 'term-t'), d = ink(w.when, 'term-d'), letters = [];
+      b.type = 'button'; b.dataset.door = 'night'; b.hidden = true;
+      b.setAttribute('aria-label', w.title + ', ' + w.when);
+      for (const ch of w.title) { const c = el('span', 'term-ch', ch); t.appendChild(c); if (ch.trim()) letters.push(c); }
+      b.append(t, el('span', 'term-lead'), d, el('span', 'term-hit'));
+      foot.appendChild(b);
+      return { b, w, letters, strip: null, bad: null, next: 0, run: 0, hold: false };
+    }
+    const nightOn = () => !!night && !night.b.hidden;
     inner.append(head, line, rowsEl, foot);
     ui.appendChild(inner);
     layer.appendChild(ui);
@@ -214,8 +256,8 @@
     let W = V6.stage.W, H = V6.stage.H;
     let onScreen = false, phase = 'idle', t0 = 0, revealed = 0, wantFocus = false, leaving = false;
     let held = null;   // checking aid: inst._hold(ms) holds the way in or out at ms (null lets it go)
-    let arrival = 'power';   // 'zoom': came in through the pond's zoom, the glass already lit; 'power': it powers on
-    let lead = 0;            // ms of bare glass before the first menu line
+    let arrival = 'power';   // 'push': came in through the laptop's screen, the glass already lit; 'power': it powers on
+    let pace = LINE_MS;      // ms from one line of the menu to the next
     let shownEntry = null;   // the entry whose page is open over the screen (the route's)
     let chosen = 0, bed = null, exitTimer = 0, lastPX = -1, lastPY = -1;
     const glowTimers = new Map();
@@ -241,6 +283,7 @@
        the titles and the two ways on share a row, so the list has the height. */
     let iconAt = null;   // where the canvas draws the icon (art px)
     const fm = s => (V6.font && V6.font.measure ? V6.font.measure(s) : s.length * 6);
+    const NIGHT_W = night ? fm(night.w.title) + fm(night.w.when) + 10 + 6 + 6 + 5 : 0;   // the night row in one line
     const ROW_W = Math.max.apply(null, entries.map(e => fm(e.t) + fm(e.when))) + 10 + 6 + 6 + 5;   // lane, leader, margins, pad (font px)
     const MAX_W = 340;   // the column at most, font px
     function layout() {
@@ -264,6 +307,9 @@
       }
       ui.classList.toggle('term-ui--narrow', narrow && !short);
       ui.classList.toggle('term-ui--short', short);
+      ui.classList.remove('term-ui--line');
+      if (night) night.b.style.display = 'none';   // first the menu as it is without the night row
+      ui.classList.remove('term-ui--beside');
       const fit = (R, u, tight) => {
         ui.style.setProperty('--u', u + 'px');
         const w = Math.min(Math.floor(R.w / u) * u, MAX_W * u);
@@ -285,24 +331,57 @@
       if (!best) {   // nothing fits whole: the page's size, tighter, the region that leaves least to scroll
         const a = fit(A, T, true), b = B && B.w >= 200 * T ? fit(B, T, true) : null;
         best = b && b.h - B.h < a.h - A.h ? b : a;
+        if (!narrow && innerHeight <= 520 && best.h > best.R.h) {   // a phone on its side, wider than 759 px: as a narrow one, so no entry hides under the edge of the list
+          const R = best.R, u = best.u;
+          ui.classList.add('term-ui--short', 'term-ui--line');   // his sentence stays while there is room for it
+          best = fit(R, u, true);
+          if (best.h > R.h) { ui.classList.remove('term-ui--line'); best = fit(R, u, true); }
+        }
       }
       const R = best.R, u = best.u;
       fit(R, u, best.tight);   // the chosen one, on the page
+      const bare = Math.min(best.h, R.h);   // its height without the night row: the rest stays where that puts it
+      if (nightOn()) best = addNight(best, fit, narrow);
       const onGrid = v => snap(Math.ceil(v / u - 0.001) * u);
-      const ch = Math.min(best.h, R.h);
       inner.style.left = onGrid(R.x + (R.w - best.w) / 2) + 'px';
       // a little above the middle (the optical centre) when there is room; at the top on phones
-      inner.style.top = onGrid(narrow || best.h >= R.h ? R.y : R.y + (R.h - ch) * 0.42) + 'px';
+      const at = R.y + (R.h - bare) * 0.42;
+      inner.style.top = onGrid(narrow || best.h >= R.h ? R.y : Math.max(R.y, Math.min(at, R.y + R.h - best.h - u))) + 'px';
       inner.style.maxHeight = Math.max(u * 60, Math.floor(R.h / u) * u) + 'px';
       placeIcon();
     }
-    /** the icon's art position: over its placeholder in the heading */
+    /** the night row under a menu that is laid out already, at the same font pixel and
+        in the same place: under it, else beside the way back, else with the tight
+        gaps, else the list gives it the height */
+    function addNight(best, fit, narrow) {
+      const { R, u } = best, w = best.w / u, short = ui.classList.contains('term-ui--short');
+      night.b.style.display = '';
+      ui.classList.toggle('term-ui--night2', w < NIGHT_W);   // its hours under its title
+      let f = fit(R, u, best.tight);
+      if (f.h <= R.h) return f;
+      if (ui.classList.contains('term-ui--line')) { ui.classList.remove('term-ui--line'); return fit(R, u, best.tight); }
+      if (!short && w >= NIGHT_W + fm('Back to the pond') + 10 + 5 + 6) {
+        ui.classList.add('term-ui--beside');
+        const g = fit(R, u, best.tight);
+        if (g.h <= R.h || best.h > R.h) return g;
+        ui.classList.remove('term-ui--beside');
+      }
+      return best.tight || narrow ? fit(R, u, best.tight) : fit(R, u, true);
+    }
+    /** the icon's art position: over its placeholder in the heading (from the glass's own corner: in a pan the whole layer is on its way) */
     function placeIcon() {
-      const cv = doc.getElementById('screen');
-      if (!cv || ui.hidden) { iconAt = null; return; }
-      const r = iconBox.getBoundingClientRect(), c = cv.getBoundingClientRect(), px = V6.stage.px || 2;
+      if (ui.hidden) { iconAt = null; return; }
+      const r = iconBox.getBoundingClientRect(), c = ui.getBoundingClientRect(), px = V6.stage.px || 2;
       if (!r.width) { iconAt = null; return; }
       iconAt = { x: Math.round((r.left - c.left) / px), y: Math.round((r.top - c.top) / px) };
+      placeStrip(c, px);
+    }
+    /** the night row's strip of glass, in art px */
+    function placeStrip(c, px) {
+      if (!night) return;
+      const r = nightOn() ? night.b.getBoundingClientRect() : null;
+      night.strip = r && r.height ? { x0: Math.floor((r.left - c.left) / px), x1: Math.ceil((r.right - c.left) / px), y0: Math.floor((r.top - c.top) / px), y1: Math.ceil((r.bottom - c.top) / px),
+        f0: ui.classList.contains('term-ui--beside') ? 3 : 14, f1: 14 } : null;   // how far its two ends thin out: "Back to the pond" is next to it when they share a line
     }
 
     /* --------------------------------------------------- the glass, cached
@@ -382,6 +461,7 @@
       if (!boost) b.set(base);
       else for (let k = 0; k < b.length; k++) b[k] = C[Math.min(6, idx[k] + boost)];
       if (!boost && V6.motion && (phase === 'menu' || phase === 'reveal')) roll(b, t);
+      if (!boost && nightOn() && night.strip && (phase === 'menu' || phase === 'parting') && chosen !== NIGHT) strip(b);
       if (iconOn && iconAt) drawIcon(g, iconAt.x, iconAt.y, boost);
     }
     /** the band that fills the dark scanlines as it rolls down (never over build[0],
@@ -393,6 +473,16 @@
         if (y < 0 || y >= H || !(y & 1)) continue;   // the dark rows only: a flat band, no dither
         const o = y * W;
         for (let x = 0; x < W; x++) if (idx[o + x] < 2) b[o + x] = C[idx[o + x] + 1];
+      }
+    }
+    /** the glass behind the night row: a step darker, thinning out through the
+        dither at its two ends */
+    function strip(b) {
+      const S = night.strip, y1 = Math.min(H, S.y1);
+      for (let y = Math.max(0, S.y0); y < y1; y++) for (let x = Math.max(0, S.x0 - S.f0); x < Math.min(W, S.x1 + S.f1); x++) {
+        const v = Math.min((x - S.x0 + S.f0) / S.f0, (S.x1 + S.f1 - 1 - x) / S.f1), k = y * W + x;
+        if (v < 1 && v <= V6.bay(x, y)) continue;
+        b[k] = b[k] === C[2] ? C[1] : C[0];
       }
     }
     /** a bright row across [x0, x1) with its checkered halo above and below */
@@ -407,6 +497,12 @@
       // the ends of the beam take the halo too
       [x0 - 1, x1].forEach(hx => { if (hx >= 0 && hx < W) for (let r = 0; r < rows; r++) if (y + r >= 0 && y + r < H && !((hx + y + r) & 1)) b[(y + r) * W + hx] = C[4]; });
     }
+    /** the spot: one lit pixel, its halo the four round it */
+    function spot(g, x, y) {
+      const b = g.buf;
+      b[y * W + x] = C[6];
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { if (y + dy >= 0 && y + dy < H) b[(y + dy) * W + x + dx] = C[4]; });
+    }
     /** the band of picture between rows y0 and y1 (the rest of the glass off), its edges lit */
     function band(g, t, y0, y1, boost) {
       picture(g, t, boost, false);
@@ -418,20 +514,48 @@
     }
     /* the menu's text as bright dashes, measured when the collapse starts */
     let dashes = [];
-    function measureDashes() {
+    function measureDashes(root) {
       dashes = [];
-      const cv = doc.getElementById('screen');
-      if (!cv) return;
-      const c = cv.getBoundingClientRect(), px = V6.stage.px || 2;
-      ui.querySelectorAll('.term-ink').forEach(e => {
+      const c = ui.getBoundingClientRect(), px = V6.stage.px || 2;
+      (root || ui).querySelectorAll('.term-ink').forEach(e => {
         const hi = e.classList.contains('term-hi') || (e.parentNode && e.parentNode.classList && e.parentNode.classList.contains('is-on'));
         for (const r of e.getClientRects()) {
           if (r.width < 1 || r.height < 1) continue;
           dashes.push({ x: Math.round((r.left - c.left) / px), w: Math.max(1, Math.round(r.width / px)), y: (r.top + r.height * 0.55 - c.top) / px, h: (r.height * 0.58) / px, hi });
         }
       });
-      if (iconAt) { const I = icon(); dashes.push({ x: iconAt.x, w: I.w, y: iconAt.y + I.h / 2, h: I.h * 0.8, hi: true }); }
+      if (iconAt && !root) { const I = icon(); dashes.push({ x: iconAt.x, w: I.w, y: iconAt.y + I.h / 2, h: I.h * 0.8, hi: true }); }
     }
+    /** the menu as light: a run of phosphor for every word, where its letters stand (the push shows it small, and the letters
+        take its place a line at a time). words[k]: the runs of lines[k], [x, w, y, colour] in art px */
+    let words = [];
+    function measureLight() {
+      words = [];
+      const c = ui.getBoundingClientRect(), px = V6.stage.px || 2, r = doc.createRange(), box = rowsEl.getBoundingClientRect();
+      lines.forEach((l, k) => {
+        const out = words[k] = [];
+        if (l.hidden || l.style.display === 'none') return;
+        const inside = rowsEl.contains(l), walk = doc.createTreeWalker(l, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentNode, ci = l.classList.contains('term-title') || el.closest('.term-t') ? 5 : 4;
+          for (const m of n.data.matchAll(/\S+/g)) {
+            r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+            for (const q of r.getClientRects()) {
+              if (q.width < 1 || inside && (q.bottom > box.bottom || q.top < box.top)) continue;
+              const h = Math.max(1, Math.round(q.height * 0.42 / px));
+              out.push([Math.round((q.left - c.left) / px), Math.max(1, Math.round(q.width / px) - 1), Math.round((q.top + q.height * 0.56 - c.top) / px - h / 2), h, ci]);
+            }
+          }
+        }
+      });
+    }
+    function light(g, from) {
+      const b = g.buf;
+      for (let k = from; k < words.length; k++) for (const [x, w, y, h, ci] of words[k]) {
+        for (let j = Math.max(0, y); j < Math.min(H, y + h); j++) for (let i = Math.max(0, x); i < Math.min(W, x + w); i++) if (h < 3 || j < y + h - 1 || hash(i, k) < 0.55) b[j * W + i] = C[ci];
+      }
+    }
+    const hash = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
     function drawDashes(g, s, cy) {
       const b = g.buf;
       dashes.forEach(d => {
@@ -453,6 +577,7 @@
       const prev = chosen;
       chosen = k;
       buttons.forEach((b, j) => b.classList.toggle('is-on', j === k));
+      if (k === NIGHT && night.bad) mend();
       if (prev !== k && prev >= 0 && prev < buttons.length && V6.motion && !o.still) afterglow(buttons[prev]);
       if (o.sound) V6.sound.play('term.move');
     }
@@ -461,6 +586,83 @@
       clearTimeout(glowTimers.get(b));
       b.classList.add('was-on');
       glowTimers.set(b, setTimeout(() => { b.classList.remove('was-on'); glowTimers.delete(b); }, GLOW_MS));
+    }
+    /* ------------------------------------------------------- the night row */
+    /** it comes and goes with the sky; the rest of the menu stays where it is */
+    function syncNight() {
+      if (!night) return;
+      const want = V6.sky === 'night';
+      if (want === !night.b.hidden) return;
+      if (want) {
+        night.b.hidden = false;
+        buttons.push(night.b); lines.push(night.b);
+        night.b.classList.toggle('term-off', phase !== 'menu');
+        night.next = now() + 700; night.run = 1;
+        if (V6.load) V6.load.soon('night');
+      } else {
+        const had = doc.activeElement === night.b;
+        mend();
+        if (chosen === NIGHT) choose(BACK, { still: true });
+        if (had) buttons[BACK].focus({ preventScroll: true });
+        night.b.hidden = true; night.strip = null;
+        buttons.pop(); lines.pop();
+        revealed = Math.min(revealed, lines.length);
+      }
+    }
+    /** the row as it should be */
+    function mend() {
+      const B = night.bad;
+      night.b.classList.remove('is-out', 'is-shift');
+      if (B && B.letter) B.letter.classList.remove('is-out');
+      night.bad = null;
+    }
+    function fail(kind, frames) {
+      mend();
+      const B = night.bad = { left: frames, letter: null };
+      if (kind === 'out') night.b.classList.add('is-out');
+      else if (kind === 'up' || kind === 'down') { night.b.style.setProperty('--sh', kind === 'up' ? -1 : 1); night.b.classList.add('is-shift'); }
+      else { B.letter = night.letters[kind % night.letters.length]; B.letter.classList.add('is-out'); }
+    }
+    /** the bad line, once a frame: at most one failure at a time, one change to break and
+        one to mend, and at least BAD.near[0] s from the start of one to the next */
+    function badLine() {
+      if (!nightOn() || night.hold) return;
+      const steady = !V6.motion || phase !== 'menu' || chosen === NIGHT;
+      if (night.bad) { if (steady || --night.bad.left < 0) mend(); return; }
+      if (steady) { night.next = Math.max(night.next, now() + 900); return; }
+      if (now() < night.next) return;
+      const rnd = Math.random, of = r => r[0] + rnd() * (r[1] - r[0]), whole = r => Math.round(of(r)), k = rnd();
+      if (k < 0.5) fail('out', whole(BAD.out)); else if (k < 0.78) fail(rnd() < 0.5 ? 'up' : 'down', whole(BAD.shift)); else fail(Math.floor(rnd() * 99), whole(BAD.letter));
+      if (--night.run < 0) night.run = whole(BAD.run);
+      night.next = now() + of(night.run ? BAD.near : BAD.far) * 1000;
+    }
+    /** into the night: the picture is lost, and then the page changes */
+    function goNight() {
+      if (!onScreen || leaving) return;
+      leaving = true;
+      V6.sound.play('term.select');
+      if (!V6.motion) { toNight(); return; }
+      V6.sound.play('term.off', { delay: 0.2 });
+      mend(); measureDashes(night.b);
+      phase = 'lost'; t0 = now();
+      V6.fps = 60;
+      ui.classList.add('term-ui--lost');
+      clearTimeout(exitTimer);
+      const safety = () => { if (held !== null) exitTimer = setTimeout(safety, 200); else toNight(); };
+      exitTimer = setTimeout(safety, LOST[5] + 400);
+    }
+    function toNight() {
+      clearTimeout(exitTimer);
+      if (!onScreen || V6.active() !== 'terminal') return;
+      if (V6.motion) { phase = 'dark'; ui.classList.add('term-ui--gone'); }
+      const ready = !V6.load || V6.load.ready('night');
+      V6.go({ view: 'games', game: 'night' });
+      /* its files did not come (main.js says so): the menu again */
+      if (!ready) V6.load('night').then(ok => {
+        if (ok || !onScreen || V6.active() !== 'terminal') return;
+        leaving = false; wantFocus = true; ui.classList.remove('term-ui--lost', 'term-ui--gone');
+        startPower();
+      });
     }
     function step(key) {
       const n = buttons.length;
@@ -475,7 +677,8 @@
       const b = buttons[k];
       if (!b) return;
       choose(k, { still: true });
-      if (k === buttons.length - 1) { powerOff(); return; }
+      if (k === BACK) { goBack(); return; }
+      if (k === NIGHT) { goNight(); return; }
       if (doc.activeElement !== b) b.focus({ preventScroll: true });   // the entry page returns focus here
       V6.sound.play('term.select');
       if (k === N) V6.go({ view: 'archive', topic: TOPIC });
@@ -489,7 +692,7 @@
       buttons[chosen].focus({ preventScroll: true });
     }
 
-    buttons.forEach((b, k) => {
+    buttons.concat(night ? [night.b] : []).forEach((b, k) => {
       b.addEventListener('click', () => activate(k));
       b.addEventListener('focus', () => { if (k !== chosen) choose(k, { sound: phase === 'menu' && performance.now() - lastInput < 300 }); });
       // hover moves the marker; synthetic moves after a scroll (same point) do not
@@ -508,13 +711,13 @@
         if (phase === 'menu') step(k);
       } else if (k === 'Escape') {
         ev.preventDefault(); ev.stopPropagation();
-        powerOff();
+        goBack();
       }
     });
 
     /* ------------------------------------------------------- the phases */
-    /** the way in once no transition runs: lit at once after the zoom, else the power-on */
-    function wayIn() { if (arrival === 'zoom') startLit(); else startPower(); }
+    /** the way in: the letters as the push lands, else the power-on once no transition runs */
+    function wayIn() { if (arrival === 'push') startLit(); else startPower(); }
     function startPower() {
       if (!onScreen) return;
       layout();
@@ -524,19 +727,18 @@
       V6.fps = 60;
       V6.sound.play('term.on');
     }
-    /** through the zoom the pond's screen was already lit: no power-on, the
-        same lit glass at once, then the menu a line at a time after one tick */
+    /** through the push the glass was lit all along: the menu's letters, a line at a time, in the place of their light */
     function startLit() {
       if (!onScreen) return;
       layout();
       setLines(0);
       if (!V6.motion) { finish(); return; }
       V6.fps = 60;
-      startReveal(LINE_MS);
+      startReveal(LAND_MS);
     }
-    function startReveal(wait) {
-      phase = 'reveal'; t0 = now(); lead = wait || 0;
-      if (!lead) showLine(0);
+    function startReveal(ms) {
+      phase = 'reveal'; t0 = now(); pace = ms || LINE_MS;
+      showLine(0);
     }
     function showLine(k) {
       setLines(k + 1);
@@ -552,51 +754,40 @@
       placeIcon();
       focusChosen();
     }
-    function powerOff() {
+    /** back to the pond; the glass stays lit for the push (parting) */
+    function goBack() {
       if (!onScreen || leaving) return;
       leaving = true;
-      V6.sound.play('term.off');
-      if (!V6.motion) { exit(); return; }
-      measureDashes();
-      phase = 'down'; t0 = now();
-      V6.fps = 60;
-      ui.classList.add('term-ui--flash');
-      clearTimeout(exitTimer);
-      // in case frames stop (a hidden tab), leave anyway (not while a check holds the step)
-      const safety = () => { if (held !== null) exitTimer = setTimeout(safety, 200); else exit(); };
-      exitTimer = setTimeout(safety, STEP_OFF * 5 + 400);
-    }
-    function exit() {
-      clearTimeout(exitTimer);
-      if (!onScreen || V6.active() !== 'terminal') return;
-      phase = 'dark';
-      ui.classList.add('term-ui--gone');
       V6.leave({ topic: null });
     }
 
     /* ------------------------------------------------------- the instance */
     const inst = {
       ownsPanel: true,
+      rides: true,                            // the menu is the picture: it goes with it (main.js, the push)
       cardList: () => list.slice(),
       /* checking aids (tools/v6-capture.mjs plans): replay the way in, or start
          the way out, and hold either at ms */
       _hold(ms) { if (ms === null || ms === undefined) { if (held !== null) t0 = now() - held; held = null; } else held = +ms; },
-      _replay(which) { if (!onScreen) return; if (which === 'off') { leaving = false; powerOff(); } else { leaving = false; ui.classList.remove('term-ui--flash', 'term-ui--gone'); startPower(); } },
+      _replay(which) { if (!onScreen) return; leaving = false; if (which === 'off') goBack(); else if (which === 'lost') goNight(); else { ui.classList.remove('term-ui--gone', 'term-ui--lost'); startPower(); } },
+      _bad(kind, on) { if (!nightOn()) return; night.hold = on !== null && on !== undefined; if (on) fail(kind, 1e9); else mend(); },
       show(view, params, info) {
         if (info && info.enter) {
           onScreen = true; leaving = false;
           clearTimeout(exitTimer);
-          ui.classList.remove('term-ui--flash', 'term-ui--gone');
+          ui.classList.remove('term-ui--gone', 'term-ui--lost');
+          syncNight();
           wantFocus = !!info.from || recentInput();
-          // through the zoom from the pond (its laptop screen lit): the glass is on already
-          arrival = V6.motion && busy() && info.from === 'pond' ? 'zoom' : 'power';
-          chosen = 0;
-          buttons.forEach((b, j) => b.classList.toggle('is-on', j === 0));
+          // through the laptop's screen on the pond: the glass is on already
+          arrival = V6.motion && V6.ui.pushing && V6.ui.pushing() ? 'push' : 'power';
+          chosen = info.from === 'game-night' && nightOn() ? NIGHT : 0;                // back from the night: at its own line
+          buttons.forEach((b, j) => b.classList.toggle('is-on', j === chosen));
           if (bed) bed.stop(0);
           bed = V6.sound.loop('amb.term');
           rowsEl.scrollTop = 0;
           setLines(0);
           layout();
+          if (arrival === 'push') measureLight();
           if (!V6.motion) finish();
           else if (busy()) { phase = 'wait'; t0 = now(); }
           else startPower();
@@ -623,10 +814,17 @@
         clearTimeout(exitTimer);
         glowTimers.forEach(id => clearTimeout(id)); glowTimers.clear();
         buttons.forEach(b => b.classList.remove('was-on'));
+        if (night) mend();
         if (bed) { bed.stop(0.4); bed = null; }
         V6.fps = 30;
       },
       resize() { if (onScreen) layout(); },
+      /** the frame it goes with (main.js, before the push): lit, the menu as it stands on it, and nothing in it outlined */
+      parting() {
+        const a = doc.activeElement;
+        if (a && a !== ui && ui.contains(a)) a.blur();
+        if (onScreen && phase !== 'lost' && phase !== 'dark') phase = 'parting';
+      },
       pointer(e) {
         if (!onScreen) return;
         // a click on the glass finishes the power-on (not the click that ended the zoom)
@@ -635,27 +833,29 @@
       key(ev) {
         if (!onScreen) return false;
         const k = ev.key;
-        if (phase === 'wait' || phase === 'idle') return false;
+        if (phase === 'wait' || phase === 'idle' || phase === 'parting') { if (k === 'Escape' && phase === 'wait') { goBack(); return true; } return false; }
         if (phase === 'power' || phase === 'reveal') {
-          if (k === 'Escape') { powerOff(); return true; }
+          if (k === 'Escape') { goBack(); return true; }
           if (/^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(k) || now() - t0 < 40) return false;
           finish();
           return true;
         }
+        if (phase === 'dark' && leaving && k === 'Escape') { V6.leave({ topic: null }); return true; }   // dark while the night is fetched: the way back still works
         if (phase !== 'menu') return k === 'Escape';
         if (/^(Arrow(Up|Down)|Home|End)$/.test(k)) { step(k); return true; }
         if (k === 'Enter' || k === ' ') { activate(chosen); return true; }
-        if (k === 'Escape') { powerOff(); return true; }
+        if (k === 'Escape') { goBack(); return true; }
         return false;
       },
       frame(g, t) {
         if (g.W !== W || g.H !== H) { W = g.W; H = g.H; }
         glass();
-        const ms = held !== null && (phase === 'power' || phase === 'down') ? held : now() - t0, cy = H >> 1;
+        const ms = held !== null && (phase === 'power' || phase === 'lost') ? held : now() - t0, cy = H >> 1;
+        badLine();
         if (phase === 'wait' && !busy()) wayIn();
         if (phase === 'power' && ms >= STEP_ON * ON.length) startReveal();
         if (phase === 'reveal') {
-          const e = now() - t0 - lead, n = e < 0 ? 0 : Math.min(lines.length, 1 + Math.floor(e / LINE_MS));
+          const n = Math.min(lines.length, 1 + Math.floor((now() - t0) / pace));
           while (revealed < n) showLine(revealed);
           if (revealed >= lines.length) finish();
         }
@@ -668,39 +868,39 @@
             band(g, t, cy - hh, cy + hh, 2);
             break;
           }
-          case 'down': {
-            const k = Math.floor(ms / STEP_OFF);
-            if (k === 0) { picture(g, t, 1, true); break; }   // the picture overexposed (the HTML flashed)
-            ui.classList.add('term-ui--gone');
-            if (k === 1) {
-              const hh = Math.max(2, Math.round(H / 6));
-              band(g, t, cy - hh, cy + hh, 2);
-              drawDashes(g, hh / (H / 2), cy);
-              break;
-            }
+          case 'lost': {   // into the night: its own row is the last of the picture
+            const S = night.strip || { y0: cy, y1: cy + 1 }, my = Math.min(H - 2, (S.y0 + S.y1) >> 1);
+            let k = 0;
+            while (k < LOST.length && ms >= LOST[k]) k++;
+            if (k === 0) { picture(g, t, 0, false); break; }   // the other rows are gone, the glass still lit
             off(g);
-            if (k === 2) beam(g, 0, W, cy, 1);
-            else if (k === 3) { const hw = Math.max(3, Math.round(W / 6)); beam(g, (W >> 1) - hw, (W >> 1) + hw, cy, 1); }
-            else if (k === 4) {   // the spot: one lit pixel, its halo the four round it
-              const x = W >> 1, b = g.buf;
-              b[cy * W + x] = C[6];
-              [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { if (cy + dy >= 0 && cy + dy < H) b[(cy + dy) * W + x + dx] = C[4]; });
-            } else { phase = 'dark'; setTimeout(exit, 0); }   // leave outside the frame being drawn
+            if (k === 1) break;                                 // its row alone (the HTML)
+            ui.classList.add('term-ui--gone');
+            const mid = (S.x0 + S.x1) >> 1;
+            if (k === 2) drawDashes(g, 0.5, my);
+            else if (k === 3) beam(g, S.x0, S.x1, my, 1);
+            else if (k === 4) beam(g, mid - Math.round((S.x1 - S.x0) / 8), mid + Math.round((S.x1 - S.x0) / 8), my, 1);
+            else if (k === 5) { if (ms < LOST[4] + 60) spot(g, mid, my); }
+            else { phase = 'dark'; setTimeout(toNight, 0); }
             break;
           }
           case 'reveal': case 'menu':
             picture(g, t, 0, revealed > 0);
+            if (phase === 'reveal' && arrival === 'push') light(g, revealed);
+            break;
+          case 'parting':
+            picture(g, t, 0, true); if (arrival === 'push' && revealed < lines.length) light(g, revealed);
             break;
           default:
-            // while the zoom runs: the lit glass when it came through the zoom (its last
-            // step is the pond's lit screen), else off; off after the way out
-            if (phase === 'wait' && arrival === 'zoom') picture(g, t, 0, false); else off(g);
+            // while the push runs in: the whole picture, its menu as light; else off
+            if (phase === 'wait' && arrival === 'push') { picture(g, t, 0, true); light(g, 0); } else off(g);
         }
       }
     };
-    V6.on('transition', e => { if (e && e.phase === 'end' && onScreen && phase === 'wait') wayIn(); });
+    V6.on('transition', e => { if (e && onScreen && phase === 'wait' && (e.phase === 'end' || (e.phase === 'land' && arrival === 'push'))) wayIn(); });
     V6.on('safe', () => { if (onScreen) layout(); });
-    V6.on('motion', on => { if (!on && onScreen) { if (phase === 'down') exit(); else if (phase === 'power' || phase === 'reveal' || phase === 'wait') finish(); } });
+    V6.on('sky', () => { if (onScreen) { syncNight(); layout(); } });
+    V6.on('motion', on => { if (!on && onScreen) { if (night) mend(); if (phase === 'lost') setTimeout(toNight, 0); /* after main.js is done with this change */ else if (phase === 'power' || phase === 'reveal' || phase === 'wait') finish(); } });
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => { if (onScreen) layout(); });
     return inst;
   }

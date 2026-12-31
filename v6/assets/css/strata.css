@@ -68,6 +68,9 @@
 }
 .layer--strata .st-pt { display: flex; flex-direction: column; min-width: 0; }
 .layer--strata .st-pw { color: var(--sub); }
+/* what a second tap does, only while a finger holds the name */
+.layer--strata .st-pg { display: none; margin-top: calc(var(--t) * 2); color: var(--em); }
+.layer--strata.st-held .st-pg { display: block; }
 .motion-on .layer--strata .hot.on .st-pi,
 .motion-on .layer--strata .hot.on .st-pw { animation: pop-tail 0.1s steps(1, end) both; }
 /* while he digs, the plate steps aside so the gem's pop can be seen */

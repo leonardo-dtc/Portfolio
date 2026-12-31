@@ -321,7 +321,7 @@
     if (q > 0.004) for (const p of list) { const dx = p[0] - C.x, dy = p[1] - C.y, d = Math.hypot(dx, dy) || 1; ray(g, C.x, C.y, dx / d, dy / d, d * (1 - q), d, p[0] * 7 % 5 < 1 ? ROSE : p[0] % 3 ? COOL : VIOLET, 3 + p[2] / 40 + q * 2, 120); }
   }
 
-  /* out: the ship leaves the Earth's side, and the galaxy lies there at the end */
+  /* out: the ship leaves the Earth's side, and the galaxy lies there at the end; the ship goes in where we came from, the star cluster */
   N.film('solar>galaxy', { ms: 2800, open: DROP, sound: 'film.hyper', draw(g, u, F) {
     const { W, H, S } = F, tall = H > W;
     if (!S.stars) { S.from = mid(F.rect, W * 0.1, H * 0.88); S.home = mid(rectOf('earth'), W * 0.58, H * 0.6); S.stars = stars(F.old, W, H, 300); }
@@ -335,7 +335,7 @@
       if (u < 0.95) halo(g, C.x, C.y, out(seg(u, DROP, 0.95), 1.8) * W * 0.62, 26 + 30 * seg(u, DROP, 0.95), 1.05 * (1 - seg(u, 0.82, 0.95)), RINGR, tall ? 0.62 : 0.44, 0.5);
     }
     drive(g, u, F, {
-      from: S.from, to: C, away: C, home: S.home, at0: 0.12, rest: { x: W * 0.62, y: H * (tall ? 0.6 : 0.64) }, near: 0.66, nose: [0.7, -0.6, -0.4],
+      from: S.from, to: C, away: mid(F.dest && rectOf('solar'), C.x, C.y), home: S.home, at0: 0.12, rest: { x: W * 0.62, y: H * (tall ? 0.6 : 0.64) }, near: 0.66, nose: [0.7, -0.6, -0.4],
       seat: [0.11, tall ? 0.12 : 0.2], view: [-0.42, -0.56, 0.72], side: 1, curl: 0, warm: q => 0.3 + 0.6 * seg(q, 0.4, 0.78),
       ahead: (x, y, k) => small(g, F.live(), C, x, y, 0.07 + 0.09 * k * k, reach)
     });
@@ -692,7 +692,7 @@
     if (u < 0.55) {
       const s = expo(0.17, Math.min(0.95, 0.2 + H / 260), near) * (1 - 0.86 * dive), x = lerp(sx, q.x + 6, dive) + shake, y = lerp(sy, Math.min(H * 0.9, q.y + 26), dive) + (shake ? buzz & 1 : 0), long = 1 + 0.55 * soft(seg(u, 0.16, 0.42)) + dive * 1.2;
       if (s < 0.22 && u < 0.2) SH.mini(g, x, y, way, { flame: 0.25 + near, t: S.t + t });
-      else rocket(g, x, y, s, dx, dy, 0.18 * near, { flame: 0.55 * (1 - gone), t, roll: 0.5 + p * 1.6, long, dim: seg(u, 0.36, 0.53), face: s > 0.86 && gone === 0 ? FACE : null });
+      else rocket(g, x, y, s, dx, dy, 0.18 * near, { flame: 0.55 * (1 - gone), t, roll: 0.5 + p * 1.6, long, dim: seg(u, 0.36, 0.53), face: s > 0.86 && u < OUT ? FACE : null });
       if (p > 0.32 && gone < 0.5) for (let i = 0; i < 30; i++) {                      // what flies up strikes the hull, and glances off
         const w = t * (2.6 + hash(i, 1, 71)) + hash(i, 2, 71), m = Math.floor(w), f = w - m, o = (hash(i, m, 72) * 2 - 1) * 30 * s * long, sd = hash(i, m, 73) < 0.5 ? -1 : 1, m0 = Math.hypot(dx, dy), ux = dx / m0, uy = dy / m0;
         if (hash(i, m, 74) > seg(p, 0.32, 0.7)) continue;

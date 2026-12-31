@@ -30,11 +30,17 @@
        format: n => String(n),       how a score is written
        lowerIsBetter: false,         true for times
        zoom: 1 | 2 | (vw, vh) => 1 | 2,
+       quiet: true,                  the frame plays none of its own sounds (the start, the pause, the end): Night Shift
+       hush: true,                   notes of the site ('New item') wait until the game is left, not only while it is played: Night Shift
        icon: { rows, pal },          optional 16 x 16 sprite rows for the choice screen
        preview(g, x, y, w, h, t),    optional: a small looping picture of the game for
                                      the choice screen, drawn only inside the box (it
                                      runs without an instance of the game)
        pointerOnTitle: false,        true: pointer events reach the game on its title screen
+       hidden: false,                true: not among the games to choose from (night.js)
+       mods: true,                   key(ev) also gets the keys that go down while Ctrl does, and Ctrl itself: Night Shift (its lantern). The
+                                     game takes only its own and leaves Ctrl with a letter to the browser. Never those with Cmd or Alt
+       out: { go, word, label },     where its way back leads instead of the games
        create(api) -> game
      }
      game = {
@@ -51,6 +57,12 @@
                                      over windows leave in view where there is room (him), or
                                      a list of them, the first choice first
        resize(area, W, H)            optional: after the stage or the frame changed
+       enter() leave()               optional: the game comes on screen (its title window is about to open), and leaves it
+       key(ev) keyup(ev)             optional, only while playing: every key before the frame looks at it. true: it is the
+                                     game's (Esc and P, too), and nothing else happens with it
+       window(win, mode, o)          optional: the frame has filled its window (title, pause, over) and is about to show it:
+                                     the game may write its own things into it. Gives back what gets the focus, or nothing
+       escape()                      optional: Esc in one of the windows. true: the game has closed a page of its own
      }
      api = {
        area           { x, y, w, h } in art px: the stage minus the HUD, the bar and the buttons
@@ -69,6 +81,8 @@
        shake(px, ms)  hitstop(ms)   ignored when calm
        sx, sy         this frame's shake offset in art px (add it to the playfield)
        say(text)      a polite screen-reader announcement
+       start() title() pause()       what Play, a way back to the title window, and Pause do
+       window()       fills the open window again (a game with pages of its own in it)
        layer          the scene's overlay <div>, for any hotspot the game needs
      }
    Esc or P pauses and resumes; R restarts from the pause or game over
@@ -130,17 +144,20 @@
     defs[id] = Object.assign({ id, order: 99, keys: [], touch: {}, scoreLabel: 'Score', format: n => String(n), lowerIsBetter: false }, def);
     V6.scene('game-' + id, { kind: 'game', title: def.title, zoom: def.zoom, create: ctx => runner(id, defs[id], ctx) });
   }
-  const ids = () => Object.keys(defs).sort((a, b) => (defs[a].order - defs[b].order) || (a < b ? -1 : 1));
+  /* a hidden game (Night Shift, round eight) is not among the games to choose from: its door is elsewhere (def.out) */
+  const ids = () => Object.keys(defs).filter(k => !defs[k].hidden).sort((a, b) => (defs[a].order - defs[b].order) || (a < b ? -1 : 1));
 
   /* ------------------------------------------------------------ runner */
+  const runs = [];                                      // each game's own word on whether it is being played now
   function runner(id, def, ctx) {
     const layer = ctx.layer;
     layer.classList.add('game-layer');
     let mode = 'title', acc = 0, stopUntil = 0, shakeA = 0, shakeT = 0, shakeDur = 1;
     let score = 0, shownScore = null, runT = 0, shown = false, broken = false, createFailed = false;
     let area = { x: 0, y: 0, w: V6.stage.W, h: V6.stage.H };
-    let clearBoxes = []; // art px a window keeps clear of, the first choice first: a point (w and h 0) or a box
+    let lastWin = null, clearBoxes = []; // art px a window keeps clear of, the first choice first: a point (w and h 0) or a box
     let overAt = -1e9;
+    runs.push(() => shown && (mode === 'play' || !!def.hush));
 
     /* input: held keys, and presses and releases seen by exactly one update */
     const held = {}, pressedQ = {}, releasedQ = {}, latched = {};
@@ -160,9 +177,10 @@
     const bar = el('div', 'game-ui game-bar frame');
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', def.title);
-    const back = button('btn game-back', '←', () => V6.go({ view: 'games', game: null }));
-    back.setAttribute('aria-label', 'Back to the games');
-    back.append(el('span', 'game-back-word', ' Games'));
+    const out = () => V6.go(def.out ? def.out.go : { view: 'games', game: null }), outWord = def.out ? def.out.word : 'Games';
+    const back = button('btn game-back', '←', () => { if (mode === 'play' && def.out) pause(); else out(); });      // a night is long: a press on the way out in the middle of one asks first (the pause window has the same way out)
+    back.setAttribute('aria-label', def.out ? def.out.label : 'Back to the games');
+    back.append(el('span', 'game-back-word', ' ' + outWord));
     const titleEl = el('span', 'game-name', def.title);
     const scoreEl = el('span', 'game-score');
     scoreEl.setAttribute('aria-live', 'off');
@@ -244,10 +262,13 @@
       time: () => runT,
       shake(px, ms) { if (!V6.motion) return; shakeA = Math.max(shakeA, px); shakeDur = Math.max(0.03, (ms || 160) / 1000); shakeT = shakeDur; },
       hitstop(ms) { if (!V6.motion) return; stopUntil = Math.max(stopUntil, performance.now() + (ms || 60)); },
-      say: t => { if (V6.ui && V6.ui.say) V6.ui.say(t); }
+      say: t => { if (V6.ui && V6.ui.say) V6.ui.say(t); },
+      start: () => start(), pause: () => pause(), title: () => title(),
+      window: () => { if (!win.hidden) showWin(lastWin); }
     };
     let game = null;
     try { game = def.create(api); } catch (e) { console.error(e); createFailed = broken = true; game = { reset() {}, update() {}, draw(g) { g.clear('#170f15'); } }; }
+    const sfx = (name, o) => { if (!def.quiet) V6.sound.play(name, o); };
     const call = (fn, ...a) => {
       if (broken || !game || typeof game[fn] !== 'function') return;
       try { return game[fn](...a); }
@@ -290,6 +311,7 @@
       area = next;
       if (changed) call('resize', area, W, H);
       fitBar();
+      if (changed && !win.hidden && lastWin) clearBoxes = wantClear(lastWin);      // what it keeps clear of has moved too
       placeWin();
     }
     /* over the middle of the play area; when that would cover the box the game
@@ -298,7 +320,10 @@
        the least */
     function placeWin() {
       if (win.hidden) return;
-      const px = V6.stage.px || 1, r = win.getBoundingClientRect(), w = r.width, h = r.height;
+      const px = V6.stage.px || 1;
+      /* never taller than the room between the site's bar and this one: what is too long scrolls in it, and its last button is always in reach */
+      const room = Math.floor(area.h * px) - 4; win.style.setProperty('--room', Math.max(120, room) + 'px');
+      const r = win.getBoundingClientRect(), w = r.width, h = r.height;
       const top = area.y * px, bot = (area.y + area.h) * px, left = area.x * px, right = (area.x + area.w) * px;
       const mx = (left + right) / 2, my = (top + bot) / 2;
       let cx = mx, cy = my, last = null;
@@ -359,8 +384,7 @@
       return mode === 'pause' ? [] : [].concat(call('clear') || []);
     }
     function showWin(o) {
-      o = o || {};
-      clearBoxes = wantClear(o);
+      o = lastWin = o || {};
       winActs.textContent = '';
       winKeys.textContent = '';
       winKeys.hidden = true;
@@ -378,13 +402,13 @@
         const b = bestOf(id);
         if (b) { winScore.textContent = 'Best ' + def.format(b); winScore.hidden = false; }
         first = act('Play', start, true);
-        winActs.append(first, act('Games', () => V6.go({ view: 'games', game: null })));
+        winActs.append(first, act(outWord, out));
       } else if (mode === 'pause') {
         winH.textContent = broken ? 'Stopped' : 'Paused';
-        winLine.textContent = broken ? 'Something in this game went wrong.' : '';
+        winLine.textContent = broken ? 'Something in this game broke. Sorry about that.' : '';
         winLine.hidden = !broken;
         if (!broken) { first = act('Resume', resume, true); winActs.append(first, act('Restart', start)); }
-        winActs.append(act('Games', () => V6.go({ view: 'games', game: null })));
+        winActs.append(act(outWord, out));
       } else if (mode === 'over') {
         winH.textContent = o.title || (o.won ? 'Done' : 'Game over');
         winLine.textContent = o.note || '';
@@ -394,9 +418,11 @@
         winScore.textContent = lines.join(' · ');
         winScore.hidden = false;
         first = act('Play again', start, true);
-        winActs.append(first, act('Games', () => V6.go({ view: 'games', game: null })));
+        winActs.append(first, act(outWord, out));
       }
+      if (!broken) first = call('window', win, mode, o) || first;
       win.hidden = false;
+      clearBoxes = wantClear(o);                                 // now that it's filled: what it keeps clear of can depend on its size
       win.classList.remove('pop'); void win.offsetWidth; win.classList.add('pop');
       pauseBtn.textContent = mode === 'pause' ? 'Resume' : 'Pause';
       pauseBtn.disabled = mode === 'title' || mode === 'over';
@@ -408,7 +434,7 @@
 
     /* ------------------------------------------------------------ states */
     function start() {
-      if (broken) return;
+      if (broken || game && game.cant) return;
       releaseAll(); flush(); dropPress();
       call('reset');
       score = 0; runT = 0; acc = 0; stopUntil = 0; shakeT = 0;
@@ -419,16 +445,22 @@
       fitBar();
       focusEl.focus({ preventScroll: true });
       api.say(def.title + ', playing');
-      V6.sound.play('game.start');
+      sfx('game.start');
+    }
+    /** back to the title window, from any other */
+    function title() {
+      if (mode === 'title') { showWin(); return; }
+      mode = 'title'; releaseAll(); flush(); dropPress(); call('reset');
+      score = 0; showScore(); showWin();
     }
     function pause(quiet) {
       if (mode !== 'play') return;
       mode = 'pause'; releaseAll(); dropPress(); showWin({ quiet: quiet === true });
-      V6.sound.play('game.pause');
+      sfx('game.pause');
     }
     function resume() {
       if (mode !== 'pause' || broken) return;
-      V6.sound.play('game.pause', { rate: 1.335 });   // the same two notes, a fourth higher
+      sfx('game.pause', { rate: 1.335 });   // the same two notes, a fourth higher
       mode = 'play'; acc = 0; hideWin();
       pauseBtn.textContent = 'Pause';
       fitBar();
@@ -446,8 +478,8 @@
       showBest();
       mode = 'over'; overAt = performance.now(); releaseAll(); dropPress();
       const best = bestOf(id);
-      V6.sound.play(o.won ? 'game.win' : 'game.over');
-      if (better && counts && had && best === s) V6.sound.play('game.best', { delay: o.won ? 0.62 : 0.66 });   // "New best", after the jingle
+      sfx(o.won ? 'game.win' : 'game.over');
+      if (better && counts && had && best === s) sfx('game.best', { delay: o.won ? 0.62 : 0.66 });   // "New best", after the jingle
       showWin({ title: o.title, note: o.note, won: o.won, score: s, best: best || null, isBest: better && counts && best === s, had: !!had, avoid: o.avoid });
       api.say((o.title || 'Game over') + '. ' + def.scoreLabel + ' ' + def.format(s));
     }
@@ -459,9 +491,10 @@
       if (e.repeat) { if (/^(Enter|NumpadEnter|Space)$/.test(e.code)) e.preventDefault(); return; }
       if (e.key === 'Escape' || e.code === 'KeyP') {
         e.preventDefault();
+        if (e.key === 'Escape' && call('escape') === true) { e.stopPropagation(); return; }      // the button it came from is gone by now, and the shell would not know it for one of its own
         if (mode === 'pause') resume();
         else if (mode === 'play') pause();
-        else if (e.key === 'Escape') V6.go({ view: 'games', game: null });
+        else if (e.key === 'Escape') out();
       } else if (e.code === 'KeyR' && (mode === 'pause' || mode === 'over')) { e.preventDefault(); if (!early()) start(); }
     }
     win.addEventListener('keydown', windowKeys);
@@ -492,7 +525,7 @@
           V6.fps = 60;
           mode = 'title'; broken = createFailed; acc = 0;
           releaseAll(); flush();
-          call('reset');
+          call('reset'); call('enter');
           score = 0; showScore(); showBest();
           showWin();
           requestAnimationFrame(layout);
@@ -504,6 +537,7 @@
         V6.fps = 30;
         releaseAll(); dropPress();
         if (mode === 'play') mode = 'pause';
+        call('leave');
       },
       resize() { layout(); },
       frame(g, t, dt) {
@@ -531,13 +565,16 @@
         if (mode === 'play' || (mode === 'title' && def.pointerOnTitle)) call('pointer', e);
       },
       key(ev) {
+        if (def.mods && ev.ctrlKey && !ev.metaKey && !ev.altKey && mode === 'play') return call('key', ev) === true;
         if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;
         const code = ev.code;
+        if (mode === 'play' && call('key', ev) === true) return true;
         if (code === 'Escape' || code === 'KeyP') {
           if (ev.repeat) return true;
+          if (code === 'Escape' && mode !== 'play' && call('escape') === true) return true;
           if (mode === 'play') pause();
           else if (mode === 'pause') resume();
-          else if (code === 'Escape') V6.go({ view: 'games', game: null });
+          else if (code === 'Escape') out();
           return true;
         }
         if (code === 'KeyR' && (mode === 'pause' || mode === 'over')) { if (!ev.repeat && !early()) start(); return true; }
@@ -549,6 +586,7 @@
         return true;
       },
       keyup(ev) {
+        if (mode === 'play' && call('keyup', ev) === true) return true;
         const n = KEYS[ev.code];
         if (!n) return false;
         release(n);
@@ -615,5 +653,5 @@
     }
   });
 
-  V6.games = { define, ids, def: id => defs[id] || null, title: id => (defs[id] ? defs[id].title : id), best: bestOf, list: () => ids().map(i => defs[i]) };
+  V6.games = { define, ids, has: id => !!defs[id], def: id => defs[id] || null, title: id => (defs[id] ? defs[id].title : id), best: bestOf, playing: () => runs.some(f => f()), list: () => ids().map(i => defs[i]) };
 })();

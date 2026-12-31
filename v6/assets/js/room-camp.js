@@ -78,8 +78,9 @@
    from the firewood and two prods at the fire's foot (one breaker in three,
    every 9 to 15 s; the others are glances up after the embers or back at
    the lantern). The way in
-   waits for the dissolve (V6.ui.transitioning), takes about 1.3 s, and opens
-   the panel when the log lands (V6.ui.panel.open; ownsPanel). The fire is
+   (about 1.3 s) starts a quarter of the way into the push (K.go, V6.ui.pushing;
+   once a transition of another kind is over) and the panel opens as the push
+   lands, or at once where there was none (V6.ui.panel.open; ownsPanel). The fire is
    the clearing's one point of interaction ("Add a log": he puts another on).
    Esc with the panel shut leaves for the pond (V6.leave); a deep link to an
    entry, a resize or motion off goes straight to the end of the way in.
@@ -93,6 +94,7 @@
 
   /* ------------------------------------------------------------ numbers */
   const K = {
+    go: 0.24,             // how far into the push he sets off
     flame: 83,            // ms a flame frame: the pen's 6 frames in 0.5 s
     still: 1,             // the frame a still shows (motion off)
     bloom: 5,             // the squash frame
@@ -477,7 +479,7 @@
 
   /* ------------------------------------------------------------ the scene */
   V6.scene('camp', {
-    kind: 'room', topic: 'shared', title: 'Campfire', fxIn: 'dissolve', fxOut: 'dissolve',
+    kind: 'room', topic: 'shared', title: 'Campfire', fxIn: 'push', fxOut: 'push',
     create(ctx) { return create(ctx); }
   });
 
@@ -884,7 +886,7 @@
       burst(Lo.Fx, Lo.Fy - 10, K.sparks, 1);
       V6.sound.play('fire.log', { x: Lo.Fx });
       st.flareT = t;
-      if (st.phase !== 'warm') { st.phase = 'warm'; st.panelT = t + K.panel; }
+      if (st.phase !== 'warm') { st.phase = 'warm'; if (!st.pushed) st.panelT = t + K.panel; }
     }
     function openPanel() {
       const S = V6.state || {};
@@ -911,7 +913,9 @@
         if (L.action !== 'warm') L.set('warm');
         return;
       }
-      if (st.phase === 'wait' && !(V6.ui.transitioning && V6.ui.transitioning())) begin();
+      const push = V6.ui.pushing ? V6.ui.pushing() : null;
+      if (st.phase === 'wait' && (push ? push.u >= K.go : !(V6.ui.transitioning && V6.ui.transitioning()))) { begin(); st.pushed = !!push; }
+      if (st.pushed && (!push || push.landed)) { st.pushed = false; st.panelT = -1; openPanel(); }      // as the push lands, he still has his log in hand
       /* a frame skipped on a slow tick never strands the log in his hand, and
          the way in never takes more than 3 s whatever happens */
       if (st.held && L.action !== 'toss') { st.held = false; launch(); }
@@ -1015,13 +1019,14 @@
       L.x = Lo.startX; L.y = Lo.Ly; L.facing = 1;
       L.lookAt(null);
       L.set('torch');
-      st.phase = 'wait';
+      st.phase = 'wait'; st.pushed = false;
       const entry = params && params.entry !== null && params.entry !== undefined;
       if (!V6.motion || entry) snapEnd();
+      else if (!(V6.ui.pushing && V6.ui.pushing())) openPanel();                        // no push to wait for (a link): at once, he comes in behind it
     }
     function hide() {
       if (st.bed) { try { st.bed.stop(0.6); } catch (e) { /* a silent stand-in */ } st.bed = null; }
-      st.phase = 'idle'; st.fly = null; st.held = false; st.panelT = -1;
+      st.phase = 'idle'; st.fly = null; st.held = false; st.panelT = -1; st.pushed = false;
       sparksClear();
       V6.fx.pool.clear();
       if (V6.hot && V6.hot.particles) V6.hot.particles.clear();
@@ -1051,6 +1056,6 @@
       else if (st.phase !== 'idle') snapEnd();
     });
 
-    return Object.assign(inst, { show, hide, frame, key, resize, cardList, _st: st, _leo: L, _lo: () => Lo });
+    return Object.assign(inst, { focus: () => (Lo ? { x: Lo.Fx - 6, y: Lo.Fy - 12 } : null), show, hide, frame, key, resize, cardList, _st: st, _leo: L, _lo: () => Lo });
   }
 })();

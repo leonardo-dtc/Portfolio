@@ -169,13 +169,13 @@
     over: 1.1                        // s from the trip to the game over window
   };
   const NOTES = {
-    puck: 'Tripped on a puck.',
-    stick: 'Tripped on a stick.',
-    bank: 'Ran into a snowbank.',
-    crack: 'Caught a skate in a crack.',
-    branch: 'Hit a low branch.',
-    shot: 'Tripped on a shot puck.',
-    high: 'Hit by a flying puck.'
+    puck: 'You tripped on a puck.',
+    stick: 'Somebody left a stick on the ice.',
+    bank: 'You skated straight into a snowbank.',
+    crack: 'You caught a skate in a crack.',
+    branch: 'You hit a low branch.',
+    shot: 'You tripped on a puck somebody shot.',
+    high: 'A flying puck hit you.'
   };
   const GLIDE_MS = [160, 200, 160, 200];       // leo.js glide, used when its table is not readable
   const HOP_UP = [0, 0, 3, 6, 7, 4, 0, 0, 0];   // leo.js hop lift per frame (read from the frames when possible)
@@ -998,7 +998,7 @@
       if (ob && kind === 'bank') for (let i = 0; i < 12; i++) spawn(ob.x + 4 + rng() * (ob.w - 8), -ob.h + 2 + rng() * 4, (rng() - 0.3) * 60 + R.v * 0.3, -(30 + rng() * 70), 0.4 + rng() * 0.3, C.spray[rng() < 0.5 ? 0 : 1], Math.floor(rng() * 4));
       if (ob && kind === 'branch') for (let i = 0; i < 9; i++) spawn(ob.x + 6 + rng() * (ob.w - 12), -branchLow() - rng() * 8, (rng() - 0.5) * 20, rng() * 20, 0.7 + rng() * 0.4, C.spray[rng() < 0.5 ? 0 : 1], Math.floor(rng() * 4));
       if (kind === 'crack') for (let i = 0; i < 6; i++) spawn(R.x + rng() * 6, -1, (rng() - 0.2) * 50, -(30 + rng() * 40), 0.3 + rng() * 0.2, C.ice[2], 1);
-      api.say(NOTES[kind] || 'Tripped.');
+      api.say(NOTES[kind] || 'You tripped.');
     }
     function crashStep(dt, C) {
       const c = R.crash;
@@ -1049,7 +1049,7 @@
     function end() {
       if (R.ended) return;
       R.ended = true;
-      api.over({ score: R.score, note: NOTES[R.crash.kind] || 'Tripped.' });
+      api.over({ score: R.score, note: NOTES[R.crash.kind] || 'You tripped.' });
     }
     function particles(dt) {
       for (let i = 0; i < PN; i++) {
@@ -1377,7 +1377,7 @@
 
   /* ------------------------------------------------------------ the preview
      A small loop for the games to choose from: the pond at the current sky,
-     a puck coming, a hop over it. Built from the same cached parts; still
+     a puck coming, a hop over it (in a low picture he ducks under it). Built from the same cached parts; still
      (him over the puck) with Motion off. */
   let PF = null;   // the character's features, for the preview (it has no game instance)
   function preview(g, x, y, w, h, t) {
@@ -1403,11 +1403,16 @@
     // a puck slides in from the right; he hops it, the puck under him at the top of the hop
     const lx = x + Math.round(w * 0.3);
     const px = Math.round(x + w + 6 - u * (w + 20));
-    g.blit(puckSprite(C), px, lane - 4);
+    g.blit(puckSprite(C), px, h < 42 ? lane - 31 : lane - 4);
     const hu = (u - cross + 0.14) / 0.28;
     const top = clamp(lane - y - 37, 5, 12);            // a lower hop in small boxes, so his head stays in
     const alt = hu > 0 && hu < 1 ? Math.round(Math.sin(hu * Math.PI) * top) : 0;
     if (!PF) PF = feats();
+    if (h < 42) {                                      // too low a picture for a hop: he ducks, and the puck flies over him
+      V6.leo.pose(g, lx, lane, { outfit: 'base', action: 'duck', frame: 1, facing: 1, shadow: true, skates: true });
+      g.pop();
+      return;
+    }
     if (alt > 0 && PF.useHop) leo(g, lx, lane - alt, 'hop', hu < 0.12 ? 2 : hu < 0.4 ? 3 : hu < 0.62 ? 4 : 5);
     else if (hu >= 1 && hu < 1.14 && PF.useHop && motion) leo(g, lx, lane, 'hop', hu < 1.07 ? 6 : 7);
     else if (V6.leo && V6.leo.pose) {
@@ -1420,7 +1425,7 @@
   V6.games.define('run', {
     title: 'Pond Run',
     order: 1,
-    line: 'Skate across the frozen pond. Jump over what is on the ice. Duck under branches and flying pucks.',
+    line: 'Skate across the frozen pond. Jump over whatever is on the ice, and duck under branches and flying pucks.',
     edition: '2',               // harder since round six, so a new best score
     keys: [['Space or ↑', 'Jump, hold to go higher'], ['↓', 'Duck']],
     touch: { a: 'Jump', down: 'Duck' },

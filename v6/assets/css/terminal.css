@@ -1,6 +1,6 @@
 /* v6 · the pixel edition · terminal.css: Build, the screen inside the laptop
    (room-terminal.js). The canvas draws the glass (scanlines, the vignette,
-   the icon, the power on and off); this is the menu over it: Crease in the
+   the icon, the power on, the menu as light while the push runs); this is the menu over it: Crease in the
    build greens, the topic's name and line, one row per entry (title, a dotted
    leader, the date), then the archive and the way back, and one chosen row
    with the spark marker on a notched bar (the HUD's own ▶, BUILD.md "Shared
@@ -161,10 +161,6 @@
   white-space: nowrap;
 }
 
-/* the way out: the picture overexposed for one step before it collapses */
-.term-ui--flash .term-t, .term-ui--flash .term-d, .term-ui--flash .term-line, .term-ui--flash .term-keys, .term-ui--flash .term-arrow { color: var(--g6); }
-.term-ui--flash .term-row.is-on .term-t { color: var(--spark); }
-
 /* ------------------------------------------------------- stacked and tight
    Stacked (phones, and any column too narrow for a title and its date side by
    side): the date under the title. Tight (the menu taller than the room the
@@ -186,12 +182,46 @@
 .term-ui--tight:not(.term-ui--narrow) .term-row { padding-top: var(--u); padding-bottom: var(--u); }
 .term-ui--tight:not(.term-ui--narrow) .term-row::before { top: calc(var(--u) * 3); }
 /* short: a phone on its side, or a laptop at 200 % zoom */
-.term-ui--short .term-line, .term-ui--short .term-keys { display: none; }
+.term-ui--short:not(.term-ui--line) .term-line, .term-ui--short .term-keys { display: none; }
 .term-ui--short .term-rows { margin-top: calc(var(--u) * 4); }
 .term-ui--short .term-foot { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); }
 .term-ui--short .term-foot .term-row { width: auto; }
 .term-ui--short .term-foot .term-row + .term-row { margin-top: 0; }
 @media (pointer: coarse) { .term-keys { display: none; } }
+
+/* ------------------------------------------------------------ the night row
+   The line after the last one, there while the sky is night (room-terminal.js,
+   "The line after the last one"): the entries' own layout, in a colder and darker
+   green than theirs, over a strip of glass a step darker than the rest (the
+   canvas draws it), 6.0:1. It fails now and then: .is-out (the row, or one
+   letter) and .is-shift (a scan line up or down). Chosen, it is a row like any. */
+.term-ui { --bad: #50b39b; }
+.term-foot .term-row--night { margin-top: calc(var(--u) * 8); }
+.term-keys + .term-row--night { margin-top: calc(var(--u) * 6); }
+.term-row--night:not(.is-on) .term-t, .term-row--night:not(.is-on) .term-d { color: var(--bad); }
+.term-row--night:not(.is-on) .term-lead { background-image: repeating-linear-gradient(to right, var(--g3) 0 var(--u), transparent var(--u) calc(var(--u) * 3)); }
+.term-row--night.is-out > *, .term-ch.is-out { visibility: hidden; }
+.term-row--night.is-shift > * { transform: translateY(calc(var(--sh, 1) * var(--px) * 1px)); }
+/* a finger needs 44 px: the free glass under the row is its too */
+.term-hit { display: none; }
+@media (pointer: coarse) { .term-hit { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: min(0px, calc(100% - 44px)); } }
+/* two lines where one is too narrow for the title and its hours */
+.term-ui--night2 .term-row--night { flex-direction: column; align-items: flex-start; }
+.term-ui--night2 .term-row--night .term-lead { display: none; }
+.term-ui--stack:not(.term-ui--night2) .term-row--night .term-lead { display: block; }
+.term-ui--narrow .term-foot .term-row--night { margin-top: calc(var(--u) * 5); padding-top: calc(var(--u) * 3); padding-bottom: calc(var(--u) * 3); }
+.term-ui--narrow .term-row--night::before { top: calc(var(--u) * 5); }
+.term-ui--tight .term-foot .term-row--night { margin-top: calc(var(--u) * 5); }
+/* beside the way back, where a line of its own would cost the list a row */
+.term-ui--beside .term-foot { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * 6); }
+.term-ui--beside .term-foot > * { grid-column: 1 / -1; }
+.term-ui--beside .term-foot .term-row--back { grid-column: 1; width: auto; }
+.term-ui--beside .term-foot .term-row--night { grid-column: 2; grid-row: 2; margin-top: calc(var(--u) * 2); }
+.term-ui--short .term-foot { flex-wrap: wrap; row-gap: 0; }
+.term-ui--short .term-foot .term-row--night { flex: 1 0 100%; margin-top: calc(var(--u) * 2); }
+/* into the night: every other line is gone, this one is the last to go */
+.term-ui--lost .term-in > :not(.term-foot), .term-ui--lost .term-foot > :not(.term-row--night) { visibility: hidden; }
+
 
 /* Windows' high-contrast colours drop backgrounds: keep the choice and the focus */
 @media (forced-colors: active) {

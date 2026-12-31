@@ -673,7 +673,7 @@
       spray();
       if (!placePuck(false)) {
         state = 'done';
-        api.over({ score: pucks, won: true, title: 'Done', note: 'The whole rink is resurfaced.' });
+        api.over({ score: pucks, won: true, title: 'Done', note: 'You resurfaced the whole rink.' });
       }
     }
 
@@ -698,7 +698,7 @@
       }
       // the contact point, kept relative to the rink so a resize can move it
       const cx = x + 4.5 + dir.x * (5 + reach) - L.ox, cy = y + 4.5 + dir.y * (5 + reach) - L.oy;
-      crash = { kind, t: 0, reach, cx, cy, d: dir, tc: kind === 'boards' && reach > 0 ? 0.12 : 0, splashed: false, note: kind === 'boards' ? 'Into the boards.' : 'Over wet ice.' };
+      crash = { kind, t: 0, reach, cx, cy, d: dir, tc: kind === 'boards' && reach > 0 ? 0.12 : 0, splashed: false, note: kind === 'boards' ? 'You drove into the boards.' : 'That ice was still wet.' };
       V6.sound.play('resurface.crash', { delay: api.calm ? 0 : crash.tc });   // at the contact (motion off: at once)
       puddle = { x: Math.round(cx - dir.x * 3), y: Math.round(cy - dir.y * 3), d: dir, drops: [] };
       drawPuddle();
@@ -1063,7 +1063,7 @@
   V6.games.define('resurface', {
     title: 'Resurface',
     order: 2,
-    line: 'Drive the resurfacer and pick up the pucks. Each one makes the wet strip behind you longer, so keep off the boards and off the wet ice.',
+    line: 'Drive the resurfacer and pick up the pucks. Each one makes the wet strip behind you longer, so stay off it and off the boards.',
     keys: [['Arrows or W A S D', 'Steer']],
     touch: { left: '←', right: '→', up: '↑', down: '↓' },
     scoreLabel: 'Pucks',

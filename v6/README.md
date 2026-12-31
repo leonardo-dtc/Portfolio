@@ -34,14 +34,39 @@ page, for him to edit ("Editing the words", below).
 
 Round seven (2026-12-27): space was rebuilt. Moving around is pointing and
 clicking, with Home always at hand; the Moon and all seven other planets can be
-landed on or flown into, each with things to do; three of the pins wake a
+landed on or flown into, each with things to do; three of the stars wake a
 creature; the solar system and the galaxy are a hyperdrive apart; and the black
 hole leads into a tesseract whose light leads home. The Trail and the Kit came
 off the site (kept in `dev/retired/`).
 
-This is a first draft written with the shell. `BUILD.md` is the contract
+Round eight (2026-12-28): four more secrets. The microscope in the lab leads into a
+living cell, where every part can be opened and its work watched one step at a
+time, and on down to a single atom. Knocking on the pond's ice leads into an
+ocean 10,935 meters deep, with animals at every depth and seven prompts: the
+rarer the answer, the deeper the dive. When it is night at Groton, the laptop
+offers Night Shift, a game of six hours in the dark cabin. And a shelf in the cabin
+keeps a trinket for every secret somebody has found ("The secrets", below).
+
+Round nine (2026-12-30): his own text for the entries and his page, stars on the globe with
+small animals, one of him at a time in every film, a plain way down to the carbon atom, ten
+prompts in the ocean. Night Shift is being thought over again.
+
+Round ten (2026-12-30): his own page is behind a lock with three questions, and its words are
+in nothing that is published; photographs and timelines on the entry pages; one camera move
+into every place on the pond; cards that stay put; computed orbitals in the carbon atom, and
+a hydrogen atom that somebody can try to split; new lists of answers in the ocean.
+
+Round eleven (2026-12-30): photographs for Daedalus and FreeCode. Night Shift is walked with
+the mouse, its cameras have work to do, an alarm clock shows the time, and it can be played in
+3D or as drawn pixel art, like the rest of the site ("Night Shift" in the Variations). This edition
+is now a part of a larger site: the signpost at the left end of the shore leads back to
+the front page (`../`), and the Variations start folded.
+
+`BUILD.md` is the contract
 between the parts; `REFERENCES.md` records the online pixel art each choice
 comes from; `AUDIO-PLAN.md` is round four's plan, with every download.
+These notes, `TEXT.md`, `CONTENT.md`, `KRILLION.md`, `notes/`, `dev/`, `private/`, and the
+`tools/v6-*` scripts are on Leonardo's computer and not in the public repository.
 
 ## Preview
 
@@ -55,14 +80,15 @@ so a reload always shows the files as they are on disk.
 ## The toggles and the URL
 
 The variation bar sits at the bottom left (on a phone it folds into the
-**Variations** button at the top right and opens as a sheet). It starts open on
-a first visit; folding it is remembered.
+**Variations** button at the top right and opens as a sheet). It starts folded on
+a first visit; opening it is remembered.
 
 | Group | Options | Notes |
 | --- | --- | --- |
 | Archive | Logbook, Strata, Chest | Choosing one shows the archive view. |
 | Sky | Groton now, Night, Dusk, Day | Groton now follows the clock in Groton, rechecked every minute. |
 | Motion | On, Off | Starts from the system's reduced-motion setting. Off means no transitions and still frames. |
+| Night Shift | 3D, Pixel | The picture of the night game: 3D scenery in the site's colors, or drawn pixel art. The game's own settings hold the same choice. |
 | Look | Edit look | Opens the look editor (below). The chosen look is kept in the URL and remembered. |
 
 The tabs at the top right (Home, Topics, Archive, Games) are the views; the name
@@ -72,7 +98,7 @@ and on (remembered; on by default, silent until the first click or key).
 Everything is in the URL, so any state can be linked and a reload restores it:
 
 ```
-/v6/?world=pond&archive=strata&sky=now&motion=on&look=h3c1#topics/music:vivaldi-summer
+/v6/?world=pond&archive=strata&sky=now&motion=on&look=h3c1#topics/music:chamber-orchestra
        variations and the look (query)                   view / topic : entry (hash)
 ```
 
@@ -80,7 +106,7 @@ Everything is in the URL, so any state can be linked and a reload restores it:
   history entry, and the last choice is remembered in `localStorage` for visits
   without a query.
 - The **hash** is `view[/topic][:entry]`: `#home`, `#topics`, `#topics/music`
-  (the music panel open), `#topics/music:vivaldi-summer` (that entry's page
+  (the music panel open), `#topics/music:chamber-orchestra` (that entry's page
   open over it; entries are named by the slugs in `data.js`, and old numeric
   links still work), `#archive/rink` (the archive filtered to one topic),
   `#log/genuvalens` (an entry's page over the archive), `#games` (the games
@@ -135,7 +161,7 @@ panel (or Esc) walks back to the bench. The rink stays on the pond.
 | **Music** | slings the viola case on his back | **A stage.** It opens dark; a spotlight clunks on and he plays in concert black, notes rising as he plays, the house dim round him. A small program beside him has the two pieces ("The music on the stage", below). |
 | **Research** | writes a line in the notebook | **A lab at night.** On a tall stool, in the lab coat and goggles, he leans into a microscope and turns the focus knob; a round view of the slide sharpens a step per turn. A monitor with a bar chart (the aducanumab analysis) and a knee in an exoskeleton (Genuvalens) open their entries. |
 | **Shared** | lifts the lantern off its post | **A campfire in the pines**, under the pond's own sky. He sets the lantern down, sits on a log, throws a log on and warms his hands; now and then he pokes the fire. The fire is a button too: "Add a log". |
-| **Build** | sits at the laptop and types; its screen lights | **Inside the laptop.** The view zooms into its screen in whole-pixel steps until the screen's pixels fill the window, then a green pixel menu types itself in: the topic and its seven projects. Arrows, Enter or a click open one; Esc folds the picture to a line and a dot, and the zoom goes back out to the pond. It is a menu in Crease, not a command line. |
+| **Build** | sits at the laptop and types; its screen lights | **Inside the laptop.** The view moves into its screen until that fills the window, then a green pixel menu types itself in: the topic and its projects. Arrows, Enter or a click open one; Esc folds the picture to a line and a dot, and the view moves back out to the pond. It is a menu in Crease, not a command line. |
 
 Deep links go straight to a place. With motion off every place is a still
 frame with its panel open.
@@ -143,7 +169,7 @@ frame with its panel open.
 ## Sound and music (round four)
 
 Until round four every sound was made in the page. Now the sounds of the world
-are files from free sources, most of them recordings, cut and levelled into
+are files from free sources, most of them recordings, cut and leveled into
 small MP3 files in `assets/audio/`, and the stage plays two real pieces. The rest, and any sound
 whose file is late or missing, is still made in the page with Web Audio
 (`assets/js/sound.js`), so nothing goes silent. Only the site's own files are
@@ -183,8 +209,8 @@ a shot leaves it.
 ### What is still made in the page, and why
 
 - The five games: chip sounds are the genre's own.
-- The laptop's screen (the zoom, the power, the menu's ticks) and the blip of a
-  speech bubble: record the world, synthesize the screen (`REFERENCES.md`).
+- The laptop's screen (the power, the menu's ticks), the move into a place and back
+  out of it, and the blip of a speech bubble: record the world, synthesize the screen (`REFERENCES.md`).
 - Steps on ice, skate strides and the hockey stop, the puck sliding, the glove
   catch: no free recording that downloads without an account. `AUDIO-PLAN.md`
   lists the ones that need a Freesound account.
@@ -239,8 +265,8 @@ Nothing sounds on hover any more; the laptop's menu keeps its tick.
 
 ### The credits
 
-The stage credits the piece it plays. The "This site" entry page
-(`#log/this-site`) ends with "Sound credits": every source, the CC BY wind
+The stage credits the piece it plays. "Sound credits" (`#log/credits`, linked at
+the foot of an entry's page) names every source, the CC BY wind
 first with the whole notice its licence asks for, each with its page, its maker
 and its licence. The list is built from `sounds.json` and `music.json`, so it
 follows the files.
@@ -263,9 +289,9 @@ is made in the page.
   the hum, the glass slide, the knob, now and then a bubble (R).
 - **Shared.** The lantern's clink, steps in snow, the log seat, a log landing,
   the fire and its pops (R). Click the fire for another log.
-- **Build.** Sitting down, then keys (R); the zoom (S). Inside: the whirr, and
+- **Build.** Sitting down, then keys (R); the move into the screen (S). Inside: the whirr, and
   the wind muffled behind it (R); the menu's ticks (S). Esc: the power going
-  off and the zoom out (S), and the wind opens again.
+  off and the move back out (S), and the wind opens again.
 - **Music.** The case's latch and the spotlight's clunk (R), the room (S), then
   the Bach (78 s); he lowers the bow at the end. Choose the Bruch: the
   orchestra to 17 s, the violin to 33 s, the orchestra to 47 s, the violin to
@@ -325,9 +351,60 @@ between every two places; a click skips it.
 | Black hole | A click falls in. | `#space/hole` |
 | Tesseract | The pond at night, at dusk and by day, side by side; four strands tuned like a viola; the light at the end leads home. | `#space/tesseract` |
 
-Every word is in `V6.space.words` (`space.js`), but the pins' names and lines,
+Every word is in `V6.space.words` (`space.js`), but the stars' names and lines,
 which are in `data.js` (`regions`). `BUILD.md`, "Round seven", says
 how a place, a film and a creature are made.
+
+## The secrets (round eight)
+
+Two journeys more, a hidden game, and the shelf that counts them. All move like
+space: point, click, Esc or the glass at the upper left one step back, Home always.
+
+**Through the microscope.** In the lab, click the microscope (or the round picture
+over it).
+
+| Place | What is there | Link |
+| --- | --- | --- |
+| On the slide | Living cells in a drop of water, a white blood cell to feed. | `#micro/slide` |
+| Cell division | One cell becomes two, seven clicks. | `#micro/division` |
+| Inside a cell | Every part of it; each one shows what it does or opens. | `#micro/cell` |
+| The nucleus | Transcription, six clicks, and out through a pore with the message. | `#micro/nucleus` |
+| DNA | Pairs to pull apart, and copying the DNA, five clicks. A carbon atom leads on. | `#micro/dna` |
+| A ribosome | Translation, letter by letter, five clicks. | `#micro/ribosome` |
+| The Golgi | Sorting proteins and shipping them. | `#micro/golgi` |
+| A mitochondrion | The chain that pumps protons, and the motor they turn. A water molecule leads on. | `#micro/mito` |
+| Water | One molecule and its hydrogen bonds. Either hydrogen leads on. | `#micro/water` |
+| A proton | The nucleus of that hydrogen in a clamp, a hammer, and a button. It ends in the lab, with soot on his face. | `#micro/proton` |
+| The membrane | A pump, a channel, and how a cell takes something in. | `#micro/membrane` |
+| A lysosome | A worn-out part is taken apart and used again. | `#micro/lysosome` |
+| A microtubule | Two motors that walk opposite ways with their loads. | `#micro/skeleton` |
+| A carbon atom | Its orbitals, computed, one at a time or all together; a second atom to bond it with; the nucleus. The last place down. | `#micro/atom` |
+
+**Under the ice.** Click the same spot on the pond's open ice until it breaks (five
+clicks; with a keyboard, Tab to "The ice" and press Enter five times). He sinks in a
+small submarine, a krill beside him: seven prompts drawn from ten, 25 seconds each, and the
+rarer the answer (Plankton, Too Clever, Schooler, Rare, Deep Cut, One in a Krillion) the deeper
+it goes, down to 10,935 m. `KRILLION.md` has every prompt and answer, to be edited. At the end, "All the answers" shows
+the lists of all ten prompts. "Look around" opens the whole ocean without the game: the arrow keys, a drag, or the two buttons. `#dive`
+
+**Night Shift.** When the sky over the pond is night, one more line flickers at the
+foot of the laptop's menu. Midnight to 6 a.m. alone in the cabin, four and a half minutes,
+with something at the door, something at the window, something in the chimney, and a viola
+case that shouldn't move. The first visit starts with a tutorial that runs into midnight by
+itself; a night won opens the custom night, where each of the four goes from 0 to 20.
+The mouse walks (touch an edge of the window), Ctrl is the lantern, Shift is to use what is
+there; keys and touch work, too. The tablet has five cameras: one winds the metronome, one is
+the only warning of what stands at the door. The Variations choose the picture, 3D or drawn
+pixel art; the rules, the hands, and the sound are the same for both.
+`#games/night`; `?night=1&seed=7&shift=pixel#games/night` starts a night directly (`night=tutorial`,
+or `night=custom&levels=20,0,5,10`), and `shift=3d` or `shift=pixel` chooses the picture.
+
+**The shelf** hangs in the cabin of the games. It holds a trinket for each of thirteen
+secrets; a gap shows a hint. What has been found stays in the visitor's own browser
+(`localStorage`: `v6.secrets`, and `v6.dive`, `v6.night2` for the best dive and the nights won). Nothing is sent.
+
+The words are in `micro.js`, `dive.js`, `night.js` and `secrets.js`; the facts and their
+sources in `notes/round-eight/`.
 
 ## Leonardo's page (the easter egg)
 
@@ -335,10 +412,21 @@ Click or tap the character five times in a row (each within about a second of
 the last): each click gets a reaction and a note a step higher, and the fifth
 opens "About me". Keyboard: Tab to "Leonardo" and press Enter five times. It
 works anywhere he stands (the pond, the places, the hut, the landings in space),
-not inside a game or the laptop's screen. The page opens on a small pixel room
-of the things in his interests list, then his portrait and his own words from
-the v5 about page, word for word (the birth year left out). `#me` links to it,
-and the no-script record carries it too.
+not inside a game or the laptop's screen. `#me` links to it.
+
+The page is locked. Three questions about the public pages open it, small slips in
+the spelling are forgiven, and the browser remembers it until "Lock it again". Its
+words and the answers are only in `private/about-me.json` on his computer, which git
+ignores: never publish that folder. The site holds them encrypted (`me-text.js`), and
+the no-script record leaves the page out. After a change to the words or the answers:
+
+```
+node tools/v6-me-lock.mjs            # lock them again
+node tools/v6-me-lock.mjs --check    # it opens, and nothing of it stands anywhere else
+```
+
+It keeps the page from search engines and from anyone who only reads the source, not from
+somebody who has read the site.
 
 ## The look editor
 
@@ -349,7 +437,7 @@ change shows in the scene at once:
 
 - Body: skin (Peach, Ivory, Tan, Brown, Dark brown), eyes (Simple, Shiny,
   Small, Lashes), brows (Faint, Dark, Thick), outline (Ink, Soft)
-- Hair: style (Fringe, Crop, Curtains, Quiff, Buzz cut, Flow, Messy), colour
+- Hair: style (Bangs, Crop, Curtains, Quiff, Buzz cut, Flow, Messy), colour
   (Black, Brown, Auburn, Sandy)
 - Clothes: top (Winter coat, Puffer, Hoodie, Sweater, Varsity jacket), its
   colour (Plum, Groton red, Navy, Green, Grey, Black), trousers, shoes
@@ -372,10 +460,12 @@ School's own colours; the 1 is his number.
 ## Entry pages
 
 Every entry opens as a page: a large window (all of the screen on a phone)
-with the photos, the full description, facts, tables and links from his v5
-pages and résumé, word for word, then the other entries of its topic.
-Photos resolve from big pixels as they appear. Entries without photos show
-their icon in the photo's place. "This site" ends with the sound credits.
+with the photos, the full description, facts, tables, and links in his own words
+(the text he sent on December 30, 2026), then the other entries of its topic.
+Photographs hang side by side; a click makes one large, and another click enlarges it. Eight pages have a
+timeline to drag, swipe, click, or step through with the arrow keys. Entries without
+photos show their icon in front of a wall of their topic. The sound credits are a page
+of their own, linked at the foot of every page.
 `CONTENT.md` lists, entry by entry, what each page has and what is missing
 (photos, longer text) for him to send.
 
@@ -392,7 +482,9 @@ prints each change with the old words, the new words, and every file and line
 that holds the old ones (many sentences live in two or three places). Put them
 in, run `node tools/v6-noscript.mjs` for the plain record in `index.html`, and
 `--diff` again: it should say 0 changes. Without `--force` the tool never
-writes over an edited `TEXT.md`.
+writes over an edited `TEXT.md`. Part 4, his own page, is changed in
+`private/about-me.json` and then locked again (above). `TEXT.md` and `CONTENT.md` are
+his working notes and may hold words of that page, so git ignores both.
 
 ## Where things live
 
@@ -407,24 +499,30 @@ writes over an edited `TEXT.md`.
 | `assets/js/leo.js` | the character |
 | `assets/js/fx.js`, `hot.js`, `icons.js` | ambient life; points of interaction and cursors; the entry icons |
 | `assets/js/world-pond.js`, `archive-*.js` | the pond (with the warming hut) and the three archives |
-| `assets/js/space*.js`, `assets/css/space.css` | space, one file per place; `BUILD.md`, "Round seven", lists them |
+| `assets/js/journey.js`, `assets/css/journey.css` | the shell space, the microscope and the ocean share, and the loader (`GROUPS`) that fetches their files when they are needed |
+| `assets/js/space*.js` | space, one file per place; `BUILD.md`, "Round seven", lists them |
+| `assets/js/micro*.js`, `dive*.js`, `night*.js`, `secrets.js` | round eight's secrets and the shelf; `BUILD.md`, "Round eight" |
+| `notes/` | the research behind them, by round: facts with their sources, the look, Night Shift's rules, the answer lists. Not published |
 | `dev/retired/` | the Trail and the Kit, taken off on 2026-12-27, and round six's space; nothing loads them |
 | `assets/js/games.js`, `assets/css/games.css` | the games' shared frame: windows, bar, scores, input, touch buttons |
 | `assets/js/game-run.js`, `game-resurface.js`, `game-icehouse.js`, `game-thinice.js`, `game-butterfly.js` | the five games |
 | `assets/js/arcade.js`, `assets/css/arcade.css` | the games room inside the hut |
 | `assets/js/look.js`, `assets/css/look.css` | the look editor (the layers are in `leo.js`) |
-| `assets/js/page.js`, `content.js`, `assets/css/page.css`, `assets/img/` | the entry page (and the sound credits on "This site"), the long form of every entry, the photos |
+| `assets/js/page.js`, `content.js`, `assets/css/page.css`, `assets/img/` | the entry page (and the sound credits), the long form of every entry, the photos |
 | `assets/js/room-stage.js`, `room-lab.js`, `room-camp.js`, `room-terminal.js` (and their CSS) | the pond's four places (round three); the stage's program (round four) |
 | `assets/js/sound.js` | every sound: the player of the recordings and the two pieces, and the sounds made in the page; `dev/sound.html` plays each one |
 | `assets/audio/` | the recordings: effects (`fx-*.mp3`), beds (`bed-*.mp3`), the two pieces (`music-*.mp3`), their lists (`sounds.json`, `music.json`) and where each sound came from (`SOURCES.md`) |
 | `dev/audio/` | the second Bach recording, for `dev/sound.html` only |
-| `assets/js/egg.js`, `me.js`, `assets/css/me.css` | the five clicks and Leonardo's page |
+| `assets/js/egg.js`, `me.js`, `me-text.js`, `assets/css/me.css` | the five clicks, the lock, and Leonardo's page (`me-text.js` is written by the lock's tool) |
+| `private/` | the words of his page and the answers. Ignored by git, never published |
 | `CONTENT.md` | what each entry's page has and still needs, and the stage's music |
 | `AUDIO-PLAN.md` | round four's plan: the research, the sounds and pieces, every download |
 | `assets/js/main.js` | boot, state and URL, routing, HUD, transitions, `V6.ui` (its header documents the API) |
-| `../tools/v6-noscript.mjs` | regenerates the no-script record from `data.js` and `me.js` (`--check` to verify it) |
+| `../tools/v6-noscript.mjs` | regenerates the no-script record from `data.js` and `content.js` (his own page is not in it) (`--check` to verify it) |
+| `../tools/v6-me-lock.mjs` | locks the words of his page, and checks that they stand nowhere else |
+| `../tools/v6-answers.mjs` | the ocean's prompts and answers: from the lists in `notes/` to `dive-answers.js`, `dive.js`, and `KRILLION.md` |
 | `../tools/v6-capture.mjs` | drives the page in headless Chrome for screenshots |
-| `../tools/v6-smoke.mjs` | every world, archive, game, page, place and the egg, with console errors, requests to other sites, failed sound files and frame times (`--quick`, `--phone`, `--only=rooms,egg`) |
+| `../tools/v6-smoke.mjs` | every world, archive, game, page, place, push, and the lock, with console errors, requests to other sites, failed sound files and frame times (`--quick`, `--phone`, `--only=rooms,egg`) |
 | `../tools/v6-sound-levels.mjs` | renders every sound offline and prints its level (`--synth`: the synthesized versions too) |
 | `../tools/v6-audio-build.py`, `../tools/v6-music-build.py` | cut the effects and beds, and the two pieces, from the downloads |
 
@@ -435,7 +533,7 @@ page description match it.
 
 The pond carries the same character everywhere, Leonardo at about 34 art pixels in six
 outfits (`assets/js/leo.js`), the same name, drawn as a title, and the same five
-topics: Rink, Music, Research, Build, Shared. The default is the pond with the
+topics: Athletics, Music, Research, Projects, Service. The default is the pond with the
 strata, Groton's sky and motion following the system.
 
 **The world** (Home and Topics):
@@ -444,7 +542,7 @@ strata, Groton's sky and motion following the system.
 | --- | --- | --- |
 | **The pond** | A frozen pond at night. He laces his skates on a bench; the mask and stick, the viola case, a notebook, the lantern and a laptop are the menu. The mask sends him on a lap round the net into the butterfly; the other four lead into their places (above). | The same shore with all five labelled; the rink plays its scene and opens the panel, the other four open their places. |
 
-**Archives** (the full record, all 25 entries, filterable by topic):
+**Archives** (the full record, all 20 entries, filterable by topic):
 
 | Archive | What it is |
 | --- | --- |

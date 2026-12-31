@@ -137,6 +137,7 @@
 }
 .layer--logbook .lb-slip-t { display: block; color: var(--sd); }
 .layer--logbook .lb-slip-n { display: block; margin-top: calc(var(--t) * 2); text-wrap: pretty; }
+.layer--logbook .lb-slip-n.is-cut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }   /* archive-logbook.js, showSlip */
 .motion-on .layer--logbook .lb-slip.pop { animation: lb-slip 0.1s steps(1, end) both; }
 @keyframes lb-slip {
   0% { clip-path: inset(25% 10% 25% 10%); }

@@ -1,14 +1,16 @@
-/* v6 · the pixel edition · me.css: his own page (#me-page, me.js), the egg's
-   keyboard button (egg.js) and his section of the no-script record.
+/* v6 · the pixel edition · me.css: his own page and the lock on it (#me-page,
+   me.js), the egg's keyboard button (egg.js), and the words of the unlocked page on
+   paper (.record-me).
    Owner: the egg builder. Contract: v6/BUILD.md, "The easter egg and his page".
 
    The page wears the entry page's own classes (v6.css .card, page.css .pg),
    so its window, bar, Close, scrolling part, type sizes, wells and facts are
-   the entry page's; this file adds what is its own: the picture's well, the
-   head with the portrait, the interests, the accent, phones and print.
+   the entry page's; this file adds what is its own: the lock, the picture's well,
+   the head with the portrait, the way between the sections, the lists, the pairs,
+   the accent, phones, and print.
    Units: --t, one font pixel; every edge, padding and gap a whole number of it.
    Colours, measured on the window fill #493441: text #f3e1e3 9.0:1, secondary
-   #d6b8c0 6.2:1, headings and the interests' names #fdb5b2 (V6.PAL.flame[4],
+   #d6b8c0 6.2:1, headings and the leads #fdb5b2 (V6.PAL.flame[4],
    the light of the name on the pond) 6.7:1; on the ink mat #2c1d25 they are
    12.7:1, 8.8:1 and 9.6:1. The chip is the name's salmon #f9807a
    (flame[3]) with #170f15 on it, 7.1:1. */
@@ -54,52 +56,227 @@
 .me .me-title:focus-visible { outline: none; box-shadow: none; }
 .me .me-lede { grid-area: lede; margin-top: calc(var(--t) * 7); }
 
-/* the interests: each name beside its line, as on his About page */
-.me-likes { margin-top: calc(var(--t) * 6); }
-.me-like {
-  display: grid;
-  grid-template-columns: calc(var(--t) * 78) minmax(0, 1fr);
-  column-gap: calc(var(--t) * 6);
-  padding: calc(var(--t) * 4) 0;
+/* long text: a little more air between the paragraphs and the parts than on an
+   entry page */
+.me .pg-p { margin-top: calc(var(--t) * 8); }
+.me .pg-h { margin-top: calc(var(--t) * 24); }
+.me .pg-sec:first-child > .pg-h { margin-top: 0; }
+.me .pg-h + .pg-p { margin-top: calc(var(--t) * 5); }
+.me .pg-h:focus { outline: none; box-shadow: none; }
+
+/* the way between the sections: beside the text and in view all the way down;
+   the part being read has the bullet and the accent */
+.me-cols { grid-template-columns: minmax(0, var(--measure)) max-content; justify-content: space-between; }
+.me-toc { grid-column: 2; grid-row: 1; position: sticky; top: 0; }
+.me-cols > .pg-desc { grid-column: 1; grid-row: 1; }
+.me-toc-b {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 3) calc(var(--t) * 10);
+  border: 0;
+  background: none;
+  color: var(--sub);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.me-like + .me-like { box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
-.me .me-like-name { color: var(--tc-pale); font-weight: normal; }
-.me-like-line { color: var(--text); }
+.me-toc-b:hover { color: var(--cream); }
+.me-toc-b[aria-current] { color: var(--tc-pale); }
+.me-toc-b[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--t) * 2);
+  top: calc(var(--t) * 8);
+  width: calc(var(--t) * 3);
+  height: calc(var(--t) * 3);
+  background: var(--tc);
+  box-shadow: var(--t) var(--t) 0 var(--deep);
+}
+.me-toc-btn { display: none; margin-left: auto; }
+
+/* three short lists beside each other */
+.me-lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: calc(var(--t) * 8);
+  row-gap: calc(var(--t) * 12);
+  margin-top: calc(var(--t) * 12);
+}
+.me-list-h { margin: 0; font-size: inherit; line-height: inherit; font-weight: normal; color: var(--tc-pale); }
+.me-list { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: calc(var(--t) * 4); align-content: start; }
+.me-list-h { align-self: end; }
+.me-list .pg-ul { margin-top: 0; }
+.me-list .pg-ul li + li { margin-top: calc(var(--t) * 2); }
+
+/* points: the lead in the accent, a groove between two */
+.me-points { margin-top: calc(var(--t) * 8); }
+.me-point { padding: calc(var(--t) * 5) 0; }
+.me-point + .me-point { box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
+.me .me-point-h { color: var(--tc-pale); font-weight: normal; }
+
+/* pairs in a well */
+.me-facts { margin: calc(var(--t) * 8) 0 0; padding: calc(var(--t) * 5) calc(var(--t) * 8) calc(var(--t) * 6); }
+.me-fact { display: grid; grid-template-columns: calc(var(--t) * 112) minmax(0, 1fr); column-gap: calc(var(--t) * 8); padding: calc(var(--t) * 3) 0; }
+.me-fact dt { color: var(--sub); }
+.me-fact dd { margin: 0; color: var(--text); }
+
+/* the foot: lock it again */
+.me-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--t) * 6) calc(var(--t) * 10);
+  margin-top: calc(var(--t) * 24);
+  padding-top: calc(var(--t) * 9);
+  box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge);
+}
+.me-foot-p { color: var(--sub); }
+
+/* ------------------------------------------------------------------ the lock
+   A smaller window, as high as it needs, in the middle: the door and what it is about
+   beside the questions, or above them where there is no room for two columns (a tablet
+   or a phone held upright). The fields are the shell's slot (dive.css has the same). */
+.card.pg.me--locked { width: min(calc(var(--t) * 268), calc(100vw - var(--gut) * 2)); height: auto; max-height: calc(100vh - var(--gut) * 2); max-height: calc(100dvh - var(--gut) * 2); }
+.me--locked .card-in { height: auto; max-height: inherit; }
+.me--locked .me-scroll { padding: calc(var(--t) * 5) calc(var(--t) * 10) calc(var(--t) * 9); scrollbar-gutter: auto; }
+.me-door { padding: calc(var(--t) * 3); line-height: 0; }
+.me-lock .me-title { margin-top: calc(var(--t) * 8); }
+.me .me-lock-line { margin-top: calc(var(--t) * 3); text-wrap: pretty; }
+.me-form { margin-top: calc(var(--t) * 9); }
+.me-ask + .me-ask { margin-top: calc(var(--t) * 7); }
+.me-ask-q { display: block; color: var(--tc-pale); text-wrap: balance; }
+.me-field {
+  --edge: var(--outline);
+  display: block;
+  width: 100%;
+  height: calc(var(--t) * 18);
+  margin: calc(var(--t) * 3) 0 0;
+  padding: 0 calc(var(--t) * 5);
+  border: 0;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  line-height: var(--lh);
+  color: var(--text);
+  caret-color: var(--em);
+  -webkit-user-select: text;
+  user-select: text;
+  background:
+    linear-gradient(var(--hi-edge) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) var(--t) calc(100% - var(--t)) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) 0 var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--edge) 0 0) 100% var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--deep) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--ink) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 3) no-repeat;
+}
+.me-field::selection { background: var(--key-depth); color: var(--text); }
+/* the field that has the focus is lit along its own edge: a ring as well would be a second box */
+.me-field:focus, .me-field:focus-visible { --edge: var(--cream); outline: none; box-shadow: none; }
+.me-ask-hint { margin-top: calc(var(--t) * 2); color: var(--sub); }
+.me-lock-foot { display: flex; align-items: flex-start; gap: calc(var(--t) * 8); margin-top: calc(var(--t) * 9); }
+.me-go { flex: none; min-width: calc(var(--t) * 56); text-align: center; }
+.me-go[aria-disabled="true"] { cursor: var(--cur-arrow, default); }
+.me-lock-msg { flex: 1 1 0; min-width: 0; min-height: calc(var(--t) * 18); padding-top: calc(var(--t) * 3); color: var(--tc-pale); text-wrap: pretty; }
+.me .me-lock-fine { margin-top: calc(var(--t) * 7); color: var(--sub); text-wrap: pretty; }
+@media (min-width: 880px), (min-width: 600px) and (max-height: 560px) {
+  .card.pg.me--locked { width: min(calc(var(--t) * 484), calc(100vw - var(--gut) * 2)); }
+  .me-lock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); column-gap: calc(var(--t) * 14); align-items: start; }
+  .me-form { margin-top: 0; }
+}
+/* out of the lock: the page comes up in three short steps, one part after another */
+.motion-on .me--in .me-scroll > * { animation: me-in 0.16s steps(3, end) both; }
+.motion-on .me--in .me-scroll > .me-head { animation-delay: 0.16s; }
+.motion-on .me--in .me-scroll > .me-cols, .motion-on .me--in .me-scroll > .me-foot { animation-delay: 0.28s; }
+@keyframes me-in { 0% { opacity: 0; transform: translateY(calc(var(--t) * 6)); } 100% { opacity: 1; transform: none; } }
+
+/* the note about something new found (secrets.js; its window is arcade.css's): the
+   trinket is drawn on a canvas, and there is one line beside it */
+.note-pic canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.note .note-line { color: var(--text); white-space: nowrap; }
+
+/* ------------------------------------------------------------------ narrow windows
+   The sections wait behind the bar's button: a small window under the bar, over
+   the text. */
+@media (max-width: 1179px) {
+  #me-page .card-in { position: relative; }
+  .me-cols { grid-template-columns: minmax(0, var(--measure)); }
+  .me-toc-btn { display: inline-block; }
+  .me-toc-btn:not([hidden]) + .card-close { margin-left: 0; }
+  .me-toc {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--t) * 27);
+    right: calc(var(--t) * 7);
+    max-height: calc(100% - var(--t) * 34);
+    overflow-y: auto;
+    padding: calc(var(--t) * 4) calc(var(--t) * 4);
+    background: var(--panel);
+    box-shadow: 0 0 0 var(--t) var(--hi-edge), 0 0 0 calc(var(--t) * 2) var(--outline);
+  }
+  .me-toc.on { display: block; }
+}
+/* a phone on its side: the parts in two columns, so the window needs no scrolling */
+@media (max-width: 1179px) and (max-height: 480px) {
+  .me-toc-list { display: grid; grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: calc(var(--t) * 4); }
+}
 
 /* ------------------------------------------------------------------ phones
    The whole screen (page.css); the portrait smaller beside the name, the
-   lede under both, each interest's line under its name. */
+   lists one under the other. */
 @media (max-width: 759px) {
-  .me-head {
-    grid-template-rows: auto auto;
-    grid-template-areas: "pic title" "lede lede";
-    column-gap: calc(var(--t) * 7);
-    align-items: center;
-    margin-top: calc(var(--t) * 9);
-  }
+  .me-head { column-gap: calc(var(--t) * 7); margin-top: calc(var(--t) * 9); }
   .me-portrait { padding: calc(var(--t) * 4); }
   .me-shot img { width: calc(var(--t) * 48); height: calc(var(--t) * 48); }
-  .me .me-title { margin-top: 0; }
-  .me-like { grid-template-columns: minmax(0, 1fr); }
+  .me .me-lede { margin-top: calc(var(--t) * 3); }
+  .me .pg-h { margin-top: calc(var(--t) * 20); }
+  .me-lists { grid-template-columns: minmax(0, 1fr); }
+  .me-toc-b { padding-top: calc(var(--t) * 4); padding-bottom: calc(var(--t) * 4); }
+  .me-toc-b[aria-current]::before { top: calc(var(--t) * 9); }
+  .me-fact { grid-template-columns: minmax(0, 1fr); padding: calc(var(--t) * 4) 0; }
+  /* the lock stays a window here too, with a finger's room in its fields and buttons */
+  .card.pg.me--locked { width: calc(100vw - var(--gut)); max-height: calc(100vh - var(--gut)); max-height: calc(100dvh - var(--gut)); }
+  .me--locked .me-scroll { padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 7); }
+  .me-field { height: max(calc(var(--t) * 18), 44px); }
+  .me-go { min-height: 44px; }
+  .me-lock-foot { flex-direction: column; gap: calc(var(--t) * 4); }
+  .me-lock-msg { flex: none; min-height: 0; padding-top: 0; }
+}
+@media (max-height: 560px) and (min-width: 600px) {
+  .me-ask + .me-ask { margin-top: calc(var(--t) * 4); }
+  .me-lock .me-title { margin-top: calc(var(--t) * 5); font-size: inherit; line-height: var(--lh); }
+  .me .me-lock-line { margin-top: calc(var(--t) * 2); }
+}
+@media (pointer: coarse) {
+  .me-field { height: max(calc(var(--t) * 18), 44px); }
+  .me-go, .me-relock { min-height: 44px; }
 }
 
 /* ------------------------------------------------------------------ the record
-   His page in the no-script record (tools/v6-noscript.mjs), after the five
-   topics: the same words, paper on ink. */
+   While the unlocked page is open its words stand at the end of the record too (me.js,
+   print()), for the printer: the record itself (tools/v6-noscript.mjs) does not have
+   them. The sound credits are the record's own. */
 .record-me { margin-top: calc(var(--t) * 16); }
 .record-me h2 { font-size: var(--head); line-height: var(--lh-head); color: #fdb5b2; }
 .record-me h3 { margin-top: calc(var(--t) * 10); color: var(--sub); }
 .record-me p { margin-top: calc(var(--t) * 2); color: var(--text); }
 .record-me h2 + p { margin-top: calc(var(--t) * 4); }
+.record-me p + p { margin-top: calc(var(--t) * 5); }
+.record-me h4 { margin: calc(var(--t) * 8) 0 0; color: #fdb5b2; font-size: inherit; line-height: inherit; font-weight: normal; }
 .record-likes { margin-top: calc(var(--t) * 2); }
-.record-likes li {
-  display: grid;
-  grid-template-columns: 14ch minmax(0, 1fr);
-  column-gap: calc(var(--t) * 4);
-  padding: calc(var(--t) * 2) 0;
-}
+.record-likes li { padding: calc(var(--t) * 1) 0; }
+.record-likes li:has(b) { padding: calc(var(--t) * 3) 0; }
 .record-likes b { font-weight: normal; color: #fdb5b2; }
-@media (max-width: 759px) { .record-likes li { grid-template-columns: minmax(0, 1fr); } }
+.record-fine { margin-top: calc(var(--t) * 4); }
+.record-fine a, .record-credits a { color: var(--sub); text-decoration: underline; text-decoration-thickness: var(--t); text-underline-offset: calc(var(--t) * 2); }
+.record-credits { margin-top: calc(var(--t) * 16); }
+.record-credits h2 { font-size: var(--head); line-height: var(--lh-head); color: var(--sub); }
+.record-credits p, .record-credits li { margin-top: calc(var(--t) * 3); color: var(--sub); overflow-wrap: anywhere; }
+.record-fine a:hover, .record-credits a:hover { color: var(--text); }
 .record-facts {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -110,19 +287,58 @@
 .record-facts dt { color: var(--sub); }
 .record-facts dd { margin: 0; color: var(--text); }
 
+/* the events of an entry's timeline, under it */
+.record-list .record-times { margin-top: calc(var(--t) * 4); }
+.record-list .record-times li { padding: calc(var(--t) * 2) 0 calc(var(--t) * 2) calc(var(--t) * 8); box-shadow: inset var(--t) 0 0 var(--hi-edge); }
+.record-times .record-when { display: inline-block; margin-right: calc(var(--t) * 3); }
+.record-times .record-sub { color: var(--sub); }
+
 /* ------------------------------------------------------------------ print
-   The dialog never prints. With his page open the record prints his section
-   alone (under the name); otherwise his section prints after the topics. */
+   The dialog never prints. With his page open and unlocked the record prints that page
+   alone (under the name); otherwise the record as it is. */
 @media print {
   #me-page { display: none !important; }
-  body:has(#me-page[open]) .record > :not(.record-me) { display: none !important; }
-  body:has(#me-page[open]) .record-me { margin-top: 0; }
-  .record-me { margin-top: 18pt; }
+  .record:has(.record-me) > :not(.record-me) { display: none !important; }
+  /* an entry's page is open (print.js): that page alone, under the name */
+  .record:has(.record-one) > :not(.record-one) { display: none !important; }
+  .record-one { color: #000; }
+  .record-one h2 { font-size: 17pt; line-height: 1.2; color: #000; break-after: avoid; }
+  .record-one h3 { margin-top: 12pt; font-size: 12.5pt; line-height: 1.2; font-weight: normal; color: #000; break-after: avoid; }
+  .record-one p, .record-one li, .record-one dd { margin: 5pt 0 0; color: #000; orphans: 3; widows: 3; }
+  .record-one .record-when, .record-one figcaption, .record-one caption, .record-one dt { color: #444; }
+  .record-one .record-paper { font-size: 12.5pt; }
+  .record-one b { font-weight: normal; text-decoration: underline; text-decoration-thickness: 0.6pt; text-underline-offset: 2pt; }
+  .record-one a { color: #000; text-decoration: underline; overflow-wrap: anywhere; }
+  .record-one ul, .record-one ol { margin: 4pt 0 0; padding: 0 0 0 14pt; }
+  .record-one ul { list-style: "- "; }
+  .record-one ol { list-style: decimal; }
+  .record-photos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10pt; margin-top: 10pt; }
+  .record-photos figure { margin: 0; flex: 0 1 auto; max-width: 47%; break-inside: avoid; }
+  .record-photos:has(figure:nth-child(3)) figure:not(.wide) { max-width: 31%; }
+  .record-photos img { display: block; width: auto; height: auto; max-width: 100%; max-height: 62mm; }
+  .record-photos figcaption { margin-top: 3pt; font-size: 9.5pt; line-height: 1.3; }
+  .record-events { margin: 8pt 0 0; }
+  .record-events > div { display: grid; grid-template-columns: 34mm minmax(0, 1fr); column-gap: 8pt; padding: 5pt 0; border-top: 0.5pt solid #999; break-inside: avoid; }
+  .record-events dt { margin: 0; }
+  .record-events dd > p:first-child, .record-events dd { margin-top: 0; }
+  .record-one table { width: 100%; margin-top: 10pt; border-collapse: collapse; font-size: 10pt; break-inside: avoid; }
+  .record-one caption { text-align: left; padding-bottom: 3pt; }
+  .record-one th, .record-one td { padding: 3pt 6pt 3pt 0; border-top: 0.5pt solid #999; text-align: left; vertical-align: top; font-weight: normal; color: #000; }
+  .record-me { margin-top: 0; }
+  .record-list .record-times { margin-top: 3pt; }
+  .record-list .record-times li { padding: 1.5pt 0 1.5pt 10pt; border-top: 0; box-shadow: none; }
+  .record-times p, .record-times .record-sub { color: #000; }
   .record-me h2 { font-size: 16pt; line-height: 1.2; color: #000; break-after: avoid; }
   .record-me h3 { margin-top: 12pt; font-size: 11pt; color: #444; break-after: avoid; }
   .record-me p, .record-facts dd, .record-likes li { color: #000; }
   .record-me p { margin-top: 4pt; }
+  .record-me p + p { margin-top: 5pt; }
+  .record-me h4 { margin-top: 8pt; color: #000; break-after: avoid; }
   .record-likes b { color: #000; }
+  .record-fine { display: none; }
+  .record-credits { margin-top: 18pt; font-size: 9pt; }
+  .record-credits h2 { font-size: 11pt; line-height: 1.2; break-after: avoid; }
+  .record-credits h2, .record-credits p, .record-credits li, .record-credits a { color: #444; }
   .record-facts { margin-top: 12pt; column-gap: 12pt; row-gap: 3pt; }
   .record-facts dt { color: #444; }
 }

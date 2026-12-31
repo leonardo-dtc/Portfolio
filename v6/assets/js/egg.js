@@ -1,5 +1,6 @@
 'use strict';
-/* v6 · the pixel edition · egg.js: five clicks on him open his own page.
+/* v6 · the pixel edition · egg.js: five clicks on him open his own page
+   (which has a lock on it: me.js).
    Owner: the egg builder. Contract: v6/BUILD.md, "The easter egg and his page".
 
    engine.js emits every stage pointer event as V6.emit('pointer', e) before
@@ -60,13 +61,15 @@
   /** the scene's camera when he was last drawn: his drawn anchor minus his own place */
   const camOf = L => ({ x: L.drawn.ax - L.x, y: L.drawn.ay - L.y });
 
-  /** one press on him; at = the pointer in frame px, or null from the keyboard */
+  /** one press on him; at = the pointer in frame px (and when the finger came down, t: the
+      page may have been busy since, as it is while the sound starts), or null from the keyboard */
   function press(L, at) {
     if (openTimer || !L || !L.drawn) return;           // his page is on its way
-    const t = performance.now();
+    const t = (at && at.t) || performance.now();
     if (L !== lastL || t - lastAt > GAP_MS) count = 0;
     lastL = L; lastAt = t;
     const n = ++count;
+    if (n === 3 && V6.me && V6.me.fetch) V6.me.fetch();    // two more and his page opens: have what is behind its lock ready
     const cam = camOf(L), hd = L.head();                // L.head() is in his own coordinates
     // he looks at the pointer, or straight out at you from the keyboard
     const lx = at ? at.x - cam.x : hd.x, ly = at ? at.y - cam.y : hd.y + 8;
@@ -94,14 +97,40 @@
     if (ev && ((ev.button !== undefined && ev.button !== 0) || ev.ctrlKey)) return; // the primary button only
     if (resting() || !V6.leo || !V6.leo.hit || sceneButton()) return;
     const L = V6.leo.hit(e.x, e.y, 2);
-    if (L) press(L, { x: e.x, y: e.y });
+    if (L) press(L, { x: e.x, y: e.y, t: ev && ev.timeStamp });
   });
+
+  /* A finger: the browser gives a touch to the nearest button within reach of
+     the fingertip, so on the pond a tap on his coat went to the notebook beside
+     him. Where the finger itself was on him, and beside the button, it is his,
+     and the button hears nothing of it. */
+  let taken = null, takenAt = 0;
+  document.addEventListener('pointerdown', e => {
+    taken = null;
+    if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+    const b = e.target && e.target.closest && e.target.closest('#ui > .layer .hot');
+    if (!b || resting() || !V6.leo || !V6.leo.hit || sceneButton()) return;
+    const r = b.getBoundingClientRect(), px = (V6.stage && V6.stage.px) || 1;
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    const L = V6.leo.hit(e.clientX / px, e.clientY / px, 0);
+    if (!L) return;
+    taken = b; takenAt = performance.now();
+    if (b._release) b._release();                       // nor does it light up
+    press(L, { x: Math.round(e.clientX / px), y: Math.round(e.clientY / px), t: e.timeStamp });
+  }, true);
+  document.addEventListener('click', e => {
+    const b = taken;
+    taken = null;
+    if (!b || performance.now() - takenAt > 900 || !b.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b._release) b._release();
+  }, true);
 
   /* A scene may have its own button on him (his card in space, which makes him
      jump or spin: space.js, the spot 'me'): a press on it counts too (it is an
      HTML control, so the pointer path above never sees it), and while it is
      there this file's own button stands down, so Tab finds him once, not twice. */
-  const OWN = '#ui > .layer:not([hidden]) .space-box:not([hidden]) .hot[data-spot="me"]:not([hidden])';
+  const OWN = '#ui > .layer:not([hidden]) .trip-box:not([hidden]) .hot[data-spot="me"]:not([hidden])';
   function sceneButton() { return document.querySelector(OWN); }
   /* by the Earth he turns freely, so he is a picture there and not the leo.js
      character: this stands in for him, where his button is */

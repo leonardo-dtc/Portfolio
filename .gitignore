@@ -4,3 +4,6 @@
 .superpowers/
 .claude/worktrees/
 node_modules/
+v6/private/
+v6/TEXT.md
+v6/CONTENT.md

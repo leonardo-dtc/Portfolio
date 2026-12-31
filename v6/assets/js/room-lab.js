@@ -2,7 +2,7 @@
 /* v6 · room-lab.js · round three: the Research room, a lab at night.
    Owner: the lab builder. Contract: v6/BUILD.md, "Round three", "The rooms".
    Registers V6.scene('lab', { kind: 'room', topic: 'research', title: 'Lab',
-   fxIn: 'dissolve', fxOut: 'dissolve' }); main.js shows it for the pond's
+   fxIn: 'push', fxOut: 'push' }); main.js shows it for the pond's
    #topics/research (V6.ROOMS).
 
    THE ROOM. A small lab at night, side on like the warming hut: slate walls
@@ -29,14 +29,36 @@
    slowly on a pale field, nothing that claims a finding; two lines open to
    it from the eyepiece.
 
-   THE WAY IN (motion on). The dissolve from the pond runs over the room
-   with him sitting up at the bench. Once no transition is on screen (a click
-   or a key ends it early): the slide goes into the clips (3 steps of 60 ms,
+   THE DOOR (round eight). The microscope and the inset are one door into the
+   microscope journey, V6.go({ view: 'micro', place: 'slide' }) (micro.js): two
+   hotspots with one state (V6.hot.track, 'lab:scope'), so the pointer on either
+   lights both. The microscope lifts in its ring (V6.hot.object); the inset's
+   bezel goes two steps lighter inside a cream ring, the two lines from his eye
+   take the cream too, and the picture swells by a pixel: its halves move a
+   pixel out from the middle (whole pixels, nothing scaled) and the bezel makes
+   room. One Tab stop, the microscope (the whole door where a low room has no
+   inset). One card for the pair, the journeys' (title, line, "Click to look
+   closer", from V6.micro.words.door), which this file seats itself
+   (seatCard()), clear of the panel, the sheet, the HUD, the door and him: over
+   the inset, else beside it, else without its line. A finger's first tap shows
+   the card, the second goes. Its files are fetched when he has settled at the
+   bench (V6.load.soon('micro')), at the latest when the door is lit.
+   zoomRect('scope') is the picture inside the inset's bezel, or the microscope
+   where there is no inset: the film grows out of it and lands in it.
+   Coming back (info.from 'micro') he is at the eyepiece with the slide in
+   focus; once the film is over he lifts his head, blinks twice and bends down
+   again ('scopeblink', about 1.7 s), and the panel opens as before. Who went in
+   by the keyboard finds the focus on the microscope.
+
+   THE WAY IN (motion on). The push goes into the page he writes on (main.js),
+   and the room is seen on it from the start, him sitting up at the bench. A
+   third of the way in (K.go; or once no other transition is on screen) the
+   slide goes into the clips (3 steps of 60 ms,
    V6.sound.play('lab.slide')), he leans in to the eyepiece and the inset
    opens (a dot, half, whole: 3 x 50 ms), then he turns the knob three steps
    and the slide comes into focus with each one, in blocks of 8, 4, 2, then
-   1 px (lab.knob on each step). The panel opens 0.6 s after the dissolve
-   (V6.ui.panel.open({ topic: 'research' }); instance.ownsPanel). After
+   1 px (lab.knob on each step). The panel opens as the push lands, or at once
+   where there was none (V6.ui.panel.open({ topic: 'research' }); instance.ownsPanel). After
    that the knob turns a step about once a second (lab.knob), he blinks
    (leo.js), and every 8 to 15 s he leans back for a moment and in again. A
    bed V6.sound.loop('amb.lab') plays while the room is on screen (stopped
@@ -58,7 +80,7 @@
    A short phone leaves only 55 to 75 px there: the inset shrinks (K.R) or goes,
    the window is lower, one shelf or both go, and he is always whole.
 
-   HIS POSE ('scope', 'scopefocus', 'scopeback', 'scopeup', added with
+   HIS POSE ('scope', 'scopefocus', 'scopeback', 'scopeup', 'scopeblink', added with
    V6.leo.defineAction; leo.js's A.sit and A.type are the models). He sits
    (SIT's seated lab coat and thighs, the legs moved 5 px forward so he sits
    up to the bench), leans in 2 px with his head 1 px forward and 1 down, so
@@ -141,7 +163,10 @@
 
   /* ------------------------------------------------------------ numbers */
   const K = {
-    settle: 0.6,             // s after the dissolve ends before the panel opens
+    go: 0.3,                 // how far into the push he begins
+    settle: 0.6,             // s from there until the panel may open (it waits for the push to land)
+    lift: 0.12,              // s after the film back out of the microscope before he lifts his head
+    back: 0.45,              // s after it before the panel opens
     slide: 0.06,             // s a step of the slide going into the clips (3 steps)
     lean: 0.26,              // s after the slide starts before he leans in to the eyepiece
     pop: 0.05,               // s a step of the inset opening (3 steps)
@@ -168,7 +193,7 @@
   const C = {};                                  // packed colours, resolved once
   function cols() {
     if (C.ink) return C;
-    Object.assign(C, { ink: col(INK), white: col(PAL.white) });
+    Object.assign(C, { ink: col(INK), white: col(PAL.white), cream: col(PAL.cream) });
     C.sl = SL.map(col); C.wd = WD.map(col); C.pl = PL.map(col); C.fl = FL.map(col); C.rs = RS.map(col);
     return C;
   }
@@ -202,6 +227,12 @@
     /* a short lean back and in again (the idle breaker) */
     V6.leo.defineAction('scopeback', { loop: false, then: 'scope', blink: true, still: 1, frames: [
       F(120, pose(HALF)), F(900, pose(Object.assign({ fl: 'r2' }, UP))), F(140, pose(HALF))
+    ] });
+    /* back from the slide: he lifts his head, blinks at the room, and bends down again */
+    const OUT = o => pose(Object.assign({}, UP, o || {}));
+    V6.leo.defineAction('scopeblink', { loop: false, then: 'scope', still: 6, frames: [
+      F(120, pose(Object.assign({ ey: 'h' }, HALF))), F(240, OUT({ ey: 'h' })), F(100, OUT({ ey: 'c' })), F(140, OUT({ ey: 'h' })),
+      F(100, OUT({ ey: 'c' })), F(80, OUT({ ey: 'h' })), F(780, OUT({ fl: 'r1' })), F(140, pose(HALF))
     ] });
     /* sat up at the bench before the slide goes in */
     V6.leo.defineAction('scopeup', { loop: true, blink: true, still: 0, frames: [F(600, pose(UP))] });
@@ -491,7 +522,7 @@
 
   /* ------------------------------------------------------------ the scene */
   V6.scene('lab', {
-    kind: 'room', topic: 'research', title: 'Lab', zoom: 1, fxIn: 'dissolve', fxOut: 'dissolve',
+    kind: 'room', topic: 'research', title: 'Lab', zoom: 1, fxIn: 'push', fxOut: 'push',
     create(ctx) { return create(ctx); }
   });
 
@@ -503,7 +534,7 @@
     if (L) L.set('scope');
     const st = {
       phase: 'off', t0: 0, popAt: -9, focus: 3, inset: false, slideAt: -9, slideOn: true, leaned: false,
-      nextBreak: 0, bed: null, prevKey: '', bubbleAt: 0, bubbleStart: -9, bubbleN: 0, flickAt: 0, flickT0: -9
+      nextBreak: 0, byKey: false, idle: 0, bed: null, prevKey: '', bubbleAt: 0, bubbleStart: -9, bubbleN: 0, flickAt: 0, flickT0: -9
     };
 
     /* the knob's sound and the slide's focus follow his frames exactly */
@@ -517,6 +548,117 @@
       } else if (action === 'scope' && prev.indexOf('scope:') === 0 && prev !== key) knob();
     });
     function knob() { if (Lo) V6.sound.play('lab.knob', { x: Lo.cup[0] + 1 }); }
+
+    /* ---------------------------------------------------- the door into the microscope
+       (see the header). on: lit now; held: a finger's first tap keeps it lit */
+    const MW = V6.micro && V6.micro.words, DW = MW && MW.door;
+    const door = { key: 'lab:scope', seed: 607, on: false, held: false, was: false, btn: null, eye: null, card: null, desc: null };
+    let finger = !!(window.matchMedia && matchMedia('(hover: none)').matches);
+    const isLit = () => !!DW && (V6.hot.state(door.key).lit || door.held);
+    function makeDoor() {
+      const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+      const opts = cls => ({ x: 0, y: 0, w: 8, h: 8, label: DW.title, plate: 'none', className: 'hot--lab hot--door ' + cls, onActivate: pressDoor });
+      door.btn = V6.ui.hotspot(layer, opts('hot--scope'));
+      door.eye = V6.ui.hotspot(layer, opts('hot--eye'));
+      door.eye.tabIndex = -1; door.eye.hidden = true;                      // one Tab stop for the pair
+      door.btn.dataset.door = 'scope'; door.eye.dataset.door = 'inset';
+      for (const b of [door.btn, door.eye]) {
+        V6.hot.track(b, door.key);
+        for (const n of ['pointerenter', 'pointerleave', 'focus', 'blur']) b.addEventListener(n, lightDoor);   // after track's own
+        b.addEventListener('pointerdown', e => { door.was = door.held; if (e.pointerType !== 'mouse') { door.held = true; lightDoor(); } });
+        b.addEventListener('pointercancel', () => { door.held = false; lightDoor(); });
+      }
+      const d = door.desc = el('span'); d.id = 'lab-door'; d.hidden = true;
+      d.textContent = DW.line + ' ' + DW.act[0].toUpperCase() + DW.act.slice(1) + '.';
+      layer.appendChild(d);
+      for (const b of [door.btn, door.eye]) b.setAttribute('aria-describedby', d.id);
+      const c = door.card = el('span', 'plate plate--top lab-card');
+      c.setAttribute('aria-hidden', 'true');
+      const t = el('span', 'card-t'), l = el('span', 'card-l'), a = el('span', 'card-a');
+      t.textContent = DW.title; l.textContent = DW.line;
+      c.append(t, l, a); layer.appendChild(c);
+      /* what the pointer is, and a tap anywhere else puts the card away */
+      document.addEventListener('pointerdown', e => {
+        finger = e.pointerType === 'touch' || e.pointerType === 'pen';
+        if (door.held && !(e.target.closest && e.target.closest('.hot--door'))) { door.held = false; lightDoor(); }
+      }, true);
+      document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') finger = false; }, true);
+    }
+    /** the card comes and goes with the light (the canvas reads isLit() itself) */
+    function lightDoor() {
+      if (!door.card) return;
+      const on = isLit() && !layer.hidden;
+      if (on === door.on) return;
+      door.on = on;
+      door.card.classList.toggle('on', on);
+      if (on) { seatCard(); if (V6.load) V6.load.soon('micro'); }
+    }
+    function pressDoor(ev) {
+      const tap = !!(ev && ev.detail > 0), first = finger && tap && !door.was;
+      door.was = door.held;
+      if (first) { if (V6.ui.say) V6.ui.say(DW.title + '. ' + door.desc.textContent); return; }
+      st.byKey = !tap;
+      door.held = false;
+      V6.go({ view: 'micro', place: 'slide' });
+    }
+    /** the inset's outer circle, lit or not, or null while it is not there */
+    function eyeBox() {
+      if (!st.inset || !Lo.inset) return null;
+      const I = Lo.inset, r = I.r + 2;
+      return { x: I.x - r, y: I.y - r, w: r * 2 + 1, h: r * 2 + 1 };
+    }
+    /** where the card stands, in the room's own px: over the inset, beside it, or
+        without its line, the first that fits what the HUD and the panel leave and
+        covers neither the door nor him. The tail points at the inset, or at the
+        microscope where there is none */
+    function seatCard() {
+      const c = door.card, px = V6.stage.px || 2, T = V6.stage.T || 2, dpr = V6.stage.dpr || 1;
+      if (!c || !Lo) return;
+      const lo = Lo, snap = v => Math.round(v * dpr) / dpr, rnd = v => Math.round(v);
+      const scope = V6.hot.box(scopeSprite(), lo.cup[0], lo.cup[1], 1), at = eyeBox() || scope;
+      const him = { x: lo.Lx - 9, y: lo.Ly - 37, w: 19, h: 38 };
+      const free = { x0: 4, y0: lo.top + 1, x1: W - lo.right - 4, y1: H - lo.bot - 2 };
+      const hits = (b, o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y;
+      const cx = at.x + at.w / 2, cy = at.y + at.h / 2, gap = Math.max(2, Math.ceil(2 * T / px) + 1);
+      c.querySelector('.card-a').textContent = (finger ? MW.tap : MW.click) + ' ' + DW.act;
+      let best = null, last = null;
+      for (const bare of [false, true]) {
+        c.querySelector('.card-l').hidden = bare;
+        for (const [side, wide, tight] of [['top', 150], ['top', 150, 1], ['right', 150], ['right', 110], ['right', 78], ['left', 150], ['left', 96]]) {
+          if (best) break;
+          c.style.maxWidth = wide * T + 'px';
+          const r = c.getBoundingClientRect(), w = Math.ceil(r.width / px), h = Math.ceil(r.height / px);
+          if (!w) return;
+          const b = { w, h, x: rnd(cx - w / 2), y: rnd(cy - h / 2) };
+          if (side === 'top') { b.y = at.y - gap - h + (tight || 0); b.x = clamp(b.x, free.x0, free.x1 - w); if (hits(b, him)) b.x = him.x + him.w; }
+          else { b.x = side === 'right' ? at.x + at.w + gap : at.x - gap - w; b.y = clamp(b.y, free.y0, free.y1 - h); if (hits(b, him)) b.y = him.y - h; }
+          const fits = b.x >= free.x0 && b.x + w <= free.x1 && b.y >= free.y0 - (tight || 0) && b.y + h <= free.y1 && !hits(b, scope) && !hits(b, at) && !hits(b, him);
+          last = { side, wide, bare, b };
+          if (fits) best = last;
+        }
+        if (best) break;
+      }
+      if (!best) {                                        // a very low room: over the door as far up as it goes, without its line
+        best = last; best.side = 'top'; best.wide = 150; c.style.maxWidth = 150 * T + 'px';
+        const r = c.getBoundingClientRect(); best.b.w = Math.ceil(r.width / px); best.b.h = Math.ceil(r.height / px);
+        best.b.x = clamp(rnd(cx - best.b.w / 2), free.x0, Math.max(free.x0, free.x1 - best.b.w)); best.b.y = Math.max(free.y0, at.y - gap - best.b.h);
+      }
+      const { side, b } = best;
+      c.classList.remove('plate--top', 'plate--right', 'plate--left');
+      c.classList.add('plate--' + side);
+      c.style.left = snap(b.x * px) + 'px'; c.style.top = snap(b.y * px) + 'px';
+      const n = side === 'top' ? b.w : b.h, off = side === 'top' ? cx - b.x : cy - b.y;
+      c.style.setProperty(side === 'top' ? '--tx' : '--ty', clamp(Math.round(off * px / T - 1.5), 2, Math.round(n * px / T) - 5) * T + 'px');
+      door.at = best;
+    }
+    /** the journey's files, fetched when nothing else is going on */
+    function fetchSoon() {
+      clearTimeout(st.idle);
+      if (!DW || !V6.load) return;
+      const go = () => { if (!layer.hidden) V6.load.soon('micro'); };
+      st.idle = setTimeout(() => { if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 }); else go(); }, 1200);
+    }
+    if (DW && V6.hot && V6.hot.track) makeDoor();
 
     /* ---------------------------------------------------- the entries' props */
     const D = () => V6.data || { entries: [], byTopic: () => [] };
@@ -546,10 +688,29 @@
        right of the eyepiece; a clock over the window when there is room.
        Tall (a phone, the panel a bottom sheet): the same, packed into the
        top part above the sheet. */
+    /** what the HUD leaves, and the panel once it is open. Coming back from the
+        microscope the page is still dressed for the journey while this scene draws
+        its first frame, the one the film lands in (main.js, route: the HUD is
+        synced after it), and safe() is the journey's: the HUD is measured as it is
+        about to be, or the film would aim at a room that then moves */
+    function margins() {
+      const none = { top: 0, bottom: 0, right: 0 }, root = document.documentElement, trip = root.dataset.trip;
+      const safe = V6.ui.safe ? V6.ui.safe() : none, guess = () => (V6.ui.panel && V6.ui.panel.guess ? V6.ui.panel.guess('research') : safe);
+      if (!trip) return [safe, guess()];
+      delete root.dataset.trip;
+      const px = V6.stage.px || 2, vh = innerHeight, m = { top: 0, bottom: 0, right: safe.right }, phone = matchMedia('(max-width: 759px)').matches;
+      for (const q of ['.hud-name', '#tabs', '#vars-toggle', '#vars-body']) {
+        const e = document.querySelector(q), r = e && !e.hidden ? e.getBoundingClientRect() : null;
+        if (!r || !r.height || (phone && q === '#vars-body')) continue;
+        if (r.top + r.height / 2 < vh / 2) m.top = Math.max(m.top, Math.ceil(r.bottom / px)); else m.bottom = Math.max(m.bottom, Math.ceil((vh - r.top) / px));
+      }
+      const g = guess(), folds = V6.ui.panel && V6.ui.panel.clash && V6.ui.panel.clash();
+      root.dataset.trip = trip;
+      return [m, { top: m.top, right: g.right, bottom: folds ? g.bottom : Math.max(g.bottom || 0, m.bottom) }];
+    }
     function lay() {
       W = V6.stage.W; H = V6.stage.H;
-      const s = V6.ui.safe ? V6.ui.safe() : { top: 0, bottom: 0, right: 0 };
-      const gs = V6.ui.panel && V6.ui.panel.guess ? V6.ui.panel.guess() : s;
+      const [s, gs] = margins();
       const top = Math.max(s.top, gs.top || 0), right = Math.max(s.right || 0, gs.right || 0);
       let bot = gs.bottom || 0;
       const tall = H > W * 1.1;
@@ -580,7 +741,7 @@
       const over = Math.max(top, lo.ceil + 6) + 1, R = Math.min(K.R[0], (lo.cup[1] - 12 - over) >> 1);
       lo.inset = R < K.R[1] ? null : {
         x: clamp(lo.cup[0] + 9 + R, R + 3, lo.x1 - R - 3),
-        y: clamp(lo.cup[1] - R - 17, over + R, lo.cup[1] - R - 12),
+        y: clamp(lo.cup[1] - R - (lo.tall ? 12 : 17), over + R, lo.cup[1] - R - 12),   // on a phone as low as it goes: the door's card stands over it
         r: R
       };
       /* along the bench, left to right (each at its outline's foot, the bench top's ink line) */
@@ -619,6 +780,19 @@
         const b = V6.hot.box(p.spr(), at[0], at[1], 2);
         V6.ui.move(p.btn, b.x, b.y, b.w, b.h);
       });
+      if (!door.btn) return;
+      const b = V6.hot.box(scopeSprite(), Lo.cup[0], Lo.cup[1], 2);
+      V6.ui.move(door.btn, b.x, b.y, b.w, b.h);
+      placeEye();
+      if (door.on) seatCard();
+    }
+    /** the inset's button is there when the inset is */
+    function placeEye() {
+      const e = door.eye && eyeBox();
+      if (!door.eye || door.eye.hidden === !e) { if (e) V6.ui.move(door.eye, e.x, e.y, e.w, e.h); return; }
+      door.eye.hidden = !e;
+      if (e) V6.ui.move(door.eye, e.x, e.y, e.w, e.h);
+      if (door.on) seatCard();
     }
 
     /* ---------------------------------------------------- the cached room
@@ -714,8 +888,8 @@
       g.vl(cx0 - 1, lo.BY + 3, lo.FY - lo.BY - 3, c.ink);
       g.r(bx0, lo.BY, W - bx0, 3, c.sl[1]); g.hl(bx0, lo.BY, W - bx0, c.sl[4]); g.hl(bx0, lo.BY + 1, W - bx0, c.sl[2]);
       g.hl(bx0, lo.BY - 1, W - bx0, c.ink); g.vl(bx0 - 1, lo.BY, 3, c.ink); g.hl(bx0 - 1, lo.BY + 3, W - bx0 + 1, c.ink);
-      /* on the bench */
-      g.spr(scopeSprite(), lo.cup[0], lo.cup[1]);
+      /* on the bench (the microscope, the monitor and the knee are drawn each frame) */
+      if (!door.btn) g.spr(scopeSprite(), lo.cup[0], lo.cup[1]);
       g.spr(flaskSprite(), lo.flask[0], lo.flask[1]);
       g.spr(beakerSprite(), lo.beaker[0], lo.beaker[1]);
       if (lo.rack) g.spr(rackSprite(), lo.rack[0], lo.rack[1]);
@@ -810,24 +984,14 @@
     }
 
     /* ---------------------------------------------------- the inset */
-    let FIELD = null, FIELD0 = null, MASK = null, RING = null;
-    function fieldSetup() {
-      const R = Lo.inset.r, r = R - 3, n = r * 2 + 1, c = cols();
-      if (FIELD && FIELD.W === n) return;
-      FIELD = new V6.Surface(n, n); FIELD0 = new V6.Surface(n, n); MASK = new Uint8Array(n * n);
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const dx = x - r, dy = y - r, d = Math.sqrt(dx * dx + dy * dy) / (r + 0.4);
-        if (d > 1) continue;
-        MASK[y * n + x] = 1;
-        /* the field darkens at its rim in two flat bands with a checker between
-           (Ferrari's light pools: bands a palette step apart, not a gradient) */
-        let v = c.rs[3];
-        if (d > 0.9 || (d > 0.8 && ((x + y) & 1))) v = c.rs[2];
-        FIELD0.buf[y * n + x] = v;
-      }
-      /* the ring: an ink edge, a 2 px bezel lit at the upper left and shaded at the lower right, an ink lip */
-      const m = R * 2 + 1;
-      RING = new V6.Surface(m, m);
+    let FIELD = null, FIELD0 = null, MASK = null, RING = null, WIDE = null;
+    /** a round glass of outer radius R: the mask of its picture and its ring, an ink
+        edge, a 2 px bezel lit at the upper left and shaded at the lower right, an
+        ink lip; lit (the door under the pointer): the bezel two steps lighter */
+    function glassOf(R, lit) {
+      const r = R - 3, n = r * 2 + 1, m = R * 2 + 1, c = cols(), up = lit ? 2 : 0;
+      const mask = new Uint8Array(n * n), ring = new V6.Surface(m, m);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (Math.hypot(x - r, y - r) <= r + 0.4) mask[y * n + x] = 1;
       for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
         const dx = x - R, dy = y - R, d = Math.sqrt(dx * dx + dy * dy);
         if (d > R + 0.45 || d <= r + 0.45) continue;
@@ -835,12 +999,27 @@
         if (d > R - 0.55 || d <= r + 1.45) v = c.ink;
         else {
           const u = (dx + dy) / (d || 1);                       // -1.4 at the upper left .. 1.4 at the lower right
-          v = u < -0.7 ? c.sl[6] : u < 0.1 ? c.sl[4] : u < 0.9 ? c.sl[3] : c.sl[2];
-          if (u < -0.7 && d > R - 1.55) v = c.sl[5];
+          v = u < -0.7 ? c.sl[6 + up] : u < 0.1 ? c.sl[4 + up] : u < 0.9 ? c.sl[3 + up] : c.sl[2 + up];
+          if (u < -0.7 && d > R - 1.55) v = c.sl[5 + up];
         }
-        RING.buf[y * m + x] = v;
+        ring.buf[y * m + x] = v;
       }
-      RING.ax = R; RING.ay = R;
+      ring.ax = R; ring.ay = R;
+      return { R, r, n, mask, ring };
+    }
+    function fieldSetup() {
+      const R = Lo.inset.r, r = R - 3, n = r * 2 + 1, c = cols();
+      if (FIELD && FIELD.W === n) return;
+      const G = glassOf(R, false);
+      FIELD = new V6.Surface(n, n); FIELD0 = new V6.Surface(n, n); MASK = G.mask; RING = G.ring;
+      WIDE = [glassOf(R, true), glassOf(R + 1, true)];          // lit: pressed, and swollen by a pixel
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (!MASK[y * n + x]) continue;
+        const d = Math.hypot(x - r, y - r) / (r + 0.4);
+        /* the field darkens at its rim in two flat bands with a checker between
+           (Ferrari's light pools: bands a palette step apart, not a gradient) */
+        FIELD0.buf[y * n + x] = d > 0.9 || (d > 0.8 && ((x + y) & 1)) ? c.rs[2] : c.rs[3];
+      }
     }
     function renderField(t) {
       const r = Lo.inset.r - 3, n = r * 2 + 1, c = cols(), g = FIELD;
@@ -892,7 +1071,7 @@
         const tx = Math.round(I.x + Math.cos(ang) * I.r), ty = Math.round(I.y + Math.sin(ang) * I.r);
         /* start 2 px out from the eye, along the line */
         const ux = (tx - ex0) / Math.hypot(tx - ex0, ty - ey0), uy = (ty - ey0) / Math.hypot(tx - ex0, ty - ey0);
-        g.line(Math.round(ex0 + ux * 2), Math.round(ey0 + uy * 2), tx, ty, c.sl[6]);
+        g.line(Math.round(ex0 + ux * 2), Math.round(ey0 + uy * 2), tx, ty, door.on ? c.cream : c.sl[6]);
       }
     }
     function drawInset(g, t) {
@@ -910,16 +1089,19 @@
       }
       renderField(t);
       const r = I.r - 3, n = r * 2 + 1, B = [8, 4, 2, 1][clamp(st.focus, 0, 3)];
-      const x0 = I.x - r, y0 = I.y - r;
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        if (!MASK[y * n + x]) continue;
-        let sx = x, sy = y;
-        if (B > 1) { sx = Math.min(n - 1, Math.floor(x / B) * B + (B >> 1)); sy = Math.min(n - 1, Math.floor(y / B) * B + (B >> 1)); }
-        let v = FIELD.buf[sy * n + sx];
-        if (!v) v = c.rs[2];
-        put(g, x0 + x, y0 + y, v);
+      const G = door.on ? WIDE[V6.hot.state(door.key).down ? 0 : 1] : { R: I.r, r, n, mask: MASK, ring: RING };
+      if (door.on) V6.hot.ring(g, G.ring, I.x, I.y, t);
+      /* swollen, the picture's halves stand a pixel further out and its middle row and column fill the gap */
+      const x0 = I.x - G.r, y0 = I.y - G.r, w = G.r - r, from = v => (w ? (v < r ? v : v > r + w * 2 ? v - w * 2 : r) : v);
+      for (let y = 0; y < G.n; y++) for (let x = 0; x < G.n; x++) {
+        if (!G.mask[y * G.n + x]) continue;
+        let sx = from(x), sy = from(y);
+        if (B > 1) { sx = Math.min(n - 1, Math.floor(sx / B) * B + (B >> 1)); sy = Math.min(n - 1, Math.floor(sy / B) * B + (B >> 1)); }
+        put(g, x0 + x, y0 + y, FIELD.buf[sy * n + sx] || c.rs[2]);
       }
-      g.spr(RING, I.x, I.y);
+      g.spr(G.ring, I.x, I.y);
+      const S = V6.hot.state(door.key);
+      if (door.btn && !door.on && !S.visited && st.phase === 'done') V6.hot.glint(g, I.x - Math.round(I.r * 0.62), I.y - Math.round(I.r * 0.62), t, door.seed + 1);
     }
 
     /* ---------------------------------------------------- the frame */
@@ -933,6 +1115,14 @@
       g.buf.set((on ? bgOn : bgOff).buf);
       windowSnow(g, t);
       bubble(g, t);
+      /* the door: the microscope with its ring, lift, glint and press; the inset follows below */
+      let cupY = 0, footY = 0;
+      if (door.btn) {
+        placeEye(); lightDoor();
+        const S = V6.hot.state(door.key);
+        V6.hot.object(g, scopeSprite(), Lo.cup[0], Lo.cup[1], t, { key: door.key, seed: door.seed, lit: door.on });
+        cupY = S.down ? 1 : door.on ? -1 : 0; footY = S.down && !V6.motion ? 1 : S.down ? 0 : cupY;
+      }
       /* the entries' props: ring, lift, glint, press (hot.js) */
       props.forEach(p => {
         if (!p.btn) return;
@@ -940,48 +1130,61 @@
         V6.hot.object(g, p.spr(), at[0], at[1], t, { key: p.key, seed: p.seed });
       });
       /* the slide, him, the cup over his face, the callout from his eye */
-      drawSlide(g, t);
+      drawSlide(g, t, footY);
       if (L) {
         L.draw(g, { shadow: false });
         /* his knees go under the bench: its top's front edge again, over them */
         const bg = on ? bgOn : bgOff;
         for (let y = Lo.BY; y <= Lo.BY + 3; y++) for (let x = Lo.bx0 - 1; x < Lo.bx0 + 5; x++) g.buf[y * W + x] = bg.buf[y * W + x];
         const c = cols();
-        put(g, Lo.cup[0], Lo.cup[1], c.sl[2]); put(g, Lo.cup[0], Lo.cup[1] + 1, c.sl[2]);
+        put(g, Lo.cup[0], Lo.cup[1] + cupY, c.sl[2]); put(g, Lo.cup[0], Lo.cup[1] + cupY + 1, c.sl[2]);
       }
       if (st.inset && Lo.inset && (!V6.motion || t - st.popAt >= K.pop * 2)) callout(g);
       drawInset(g, t);
       /* the shared particles (a click's sparkle, the egg's), in the frame's own coordinates, last */
       if (V6.hot && V6.hot.particles) { V6.hot.particles.update(dt); V6.hot.particles.draw(g); }
     }
-    function drawSlide(g, t) {
+    function drawSlide(g, t, dy) {
       if (!st.slideOn) return;
       const k = V6.motion ? Math.floor((t - st.slideAt) / K.slide) : 9;
       const off = k <= 0 ? 4 : k === 1 ? 2 : 0;
-      const c = cols(), x = Lo.slide[0] + off, y = Lo.slide[1];
+      const c = cols(), x = Lo.slide[0] + off, y = Lo.slide[1] + dy;
       g.hl(x, y, 3, c.white);
-      g.p(Lo.cup[0] + SCOPE.lamp[0], Lo.cup[1] + SCOPE.lamp[1], c.rs[3]);
+      g.p(Lo.cup[0] + SCOPE.lamp[0], Lo.cup[1] + SCOPE.lamp[1] + dy, c.rs[3]);
     }
 
-    /* the way in: once no transition is on screen, the slide goes in, he
-       leans in to the eyepiece and turns the knob three steps as the slide
-       comes into focus; the panel opens K.settle s after the dissolve */
+    /* the way in, from K.go of the push on: the slide goes in, he leans in to
+       the eyepiece and turns the knob three steps as the slide comes into
+       focus; the panel opens as the push lands */
     function arrive(t) {
+      const push = V6.ui.pushing ? V6.ui.pushing() : null;
       if (st.phase === 'wait') {
-        if (V6.ui.transitioning && V6.ui.transitioning()) return;
+        if (push ? push.u < K.go : V6.ui.transitioning && V6.ui.transitioning()) return;
         st.phase = 'in'; st.t0 = t;
         st.slideAt = t; st.slideOn = true;
         V6.sound.play('lab.slide', { x: Lo.slide[0] });
       }
       if (st.phase === 'in') {
         if (!st.leaned && t - st.t0 >= K.lean) { st.leaned = true; if (L) L.set('scopefocus'); }
-        if (t - st.t0 >= K.settle) { openPanel(); st.phase = 'done'; st.nextBreak = t + K.breaker[0] + Math.random() * (K.breaker[1] - K.breaker[0]); }
+        if (push ? push.landed : t - st.t0 >= K.settle) settled(t);
+      }
+      /* out of the microscope: he is at the eyepiece until the film is over, then up for a moment */
+      if (st.phase === 'back') {
+        if (V6.ui.transitioning && V6.ui.transitioning()) { st.t0 = t; return; }
+        if (!st.leaned && t - st.t0 >= K.lift) { st.leaned = true; if (L) L.set('scopeblink'); }
+        if (t - st.t0 >= K.back) settled(t);
       }
       if (st.phase === 'done' && V6.motion && L && L.action === 'scope' && t >= st.nextBreak) {
         L.set('scopeback');
         st.nextBreak = t + K.breaker[0] + Math.random() * (K.breaker[1] - K.breaker[0]);
       }
-      if (st.phase === 'still') { openPanel(); st.phase = 'done'; }
+      if (st.phase === 'still') settled(t);
+    }
+    function settled(t) {
+      st.phase = 'done';
+      st.nextBreak = t + K.breaker[0] + Math.random() * (K.breaker[1] - K.breaker[0]);
+      openPanel();
+      fetchSoon();
     }
     function openPanel() {
       const s = V6.state || {};
@@ -993,7 +1196,11 @@
       if (info && info.enter) Lo = null;                 // a fresh layout from the panel's guess
       if (!Lo) lay();
       if (info && info.enter) {
-        if (V6.motion) {
+        const back = info.from === 'micro' && !!door.btn;
+        if (V6.motion && back) {
+          st.phase = 'back'; st.inset = true; st.popAt = -9; st.focus = 3; st.slideOn = true; st.slideAt = -9; st.leaned = false; st.t0 = V6.t;
+          if (L) L.set('scope');
+        } else if (V6.motion) {
           st.phase = 'wait'; st.inset = false; st.focus = 0; st.slideOn = false; st.leaned = false;
           if (L) L.set('scopeup');
         } else {
@@ -1002,11 +1209,18 @@
         }
         st.bubbleAt = V6.t + 1; st.flickAt = V6.t + K.flicker[0];
         if (!st.bed) st.bed = V6.sound.loop('amb.lab');
+        if (door.btn) placeEye();
+        if (back && st.byKey) door.btn.focus({ preventScroll: true });
+        st.byKey = false;
+        if (!back && !(V6.ui.pushing && V6.ui.pushing())) openPanel();                  // no push to wait for (a link): at once, he settles behind it
       }
     }
     function hide() {
       if (st.bed) { st.bed.stop(0.5); st.bed = null; }
-      props.forEach(p => { if (p.btn && V6.ui.release) V6.ui.release(p.btn); });
+      props.concat([door, { btn: door.eye }]).forEach(p => { if (p.btn && V6.ui.release) V6.ui.release(p.btn); });
+      door.held = door.was = false; door.on = false;
+      if (door.card) door.card.classList.remove('on');
+      clearTimeout(st.idle);
       if (V6.hot && V6.hot.particles) V6.hot.particles.clear();
       st.phase = 'off';
     }
@@ -1020,10 +1234,21 @@
     V6.on('motion', on => {                     // motion turned off mid-way: settle at once
       if (on || layer.hidden) return;
       st.inset = true; st.focus = 3; st.slideOn = true;
-      if (st.phase === 'wait' || st.phase === 'in') st.phase = 'still';
+      if (st.phase === 'wait' || st.phase === 'in' || st.phase === 'back') st.phase = 'still';
       if (L) L.set('scope');
     });
 
-    return { ownsPanel: true, show, hide, frame, key, resize, cardList, _lo: () => Lo, _leo: L, _st: st };
+    /** where the way into the microscope is, in the frame's px: the picture inside
+        the inset's bezel (its circle fills the square), or the microscope */
+    function zoomRect(to) {
+      if (to !== 'scope' || !Lo) return null;
+      if (st.inset && Lo.inset) { const I = Lo.inset, r = I.r - 3 + (door.on ? 1 : 0); return { x: I.x - r, y: I.y - r, w: r * 2 + 1, h: r * 2 + 1 }; }
+      return V6.hot.box(scopeSprite(), Lo.cup[0], Lo.cup[1], 0);
+    }
+
+    /** what the push keeps in sight while the room is small: him and what he sees */
+    const focus = () => { if (!Lo) lay(); return Lo.inset ? { x: Lo.inset.x, y: (Lo.inset.y + Lo.cup[1]) >> 1 } : { x: Lo.cup[0], y: Lo.cup[1] }; };
+
+    return { ownsPanel: true, focus, show, hide, frame, key, resize, cardList, zoomRect, _lo: () => Lo, _leo: L, _st: st, _door: door };
   }
 })();

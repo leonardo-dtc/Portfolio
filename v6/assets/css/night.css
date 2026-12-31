@@ -1,0 +1,161 @@
+/* v6 · night.css: Night Shift (night-game.js). The buttons over the picture are the
+   shell's hotspots and show nothing; the pointer changes over them. The frame's window
+   (games.css) holds the game's own pages: the title, the settings, the custom night. */
+
+/* while it is played there is only the picture and the frame's bar: the site's name and tabs come back with Pause */
+html.night-on .hud-top { visibility: hidden; }
+/* and while something is on you there is not even the bar */
+html.night-scare .layer--game-night .game-bar { visibility: hidden; }
+
+.night-ui { position: absolute; inset: 0; pointer-events: none; }
+.night-ui > * { pointer-events: auto; }
+/* every press counts at once and may be held: no scrolling, no menu, no selection */
+.night-b { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.night-b::after { content: none; }                                                 /* sized for a finger already */
+.night-ui .hot.night-b { z-index: 0; }
+.night-ui .hot.night-b--thing[data-spot="lantern"] { z-index: 2; }
+.night-ui .hot.night-b--down { z-index: 1; }
+.night-ui .hot.night-b--tablet, .night-ui .hot.night-b--cam { z-index: 3; }
+.night-ui .hot.night-b:focus-visible { z-index: 4; }
+.night-b--left { cursor: var(--n-left, var(--cur-hand, pointer)); }
+.night-b--right { cursor: var(--n-right, var(--cur-hand, pointer)); }
+.night-b--up { cursor: var(--n-up, var(--cur-hand, pointer)); }
+.night-b--down { cursor: var(--n-down, var(--cur-hand, pointer)); }
+.night-b.is-held { cursor: var(--cur-press, pointer); }
+/* the pointer lies on an edge that leads somewhere (night-game.js, edges) */
+html[data-night-edge="left"] #stage, html[data-night-edge="left"] #stage * { cursor: var(--n-left, var(--cur-hand, pointer)); }
+html[data-night-edge="right"] #stage, html[data-night-edge="right"] #stage * { cursor: var(--n-right, var(--cur-hand, pointer)); }
+html[data-night-edge="top"] #stage, html[data-night-edge="top"] #stage * { cursor: var(--n-up, var(--cur-hand, pointer)); }
+html[data-night-edge="bottom"] #stage, html[data-night-edge="bottom"] #stage * { cursor: var(--n-down, var(--cur-hand, pointer)); }
+/* nobody has touched the mouse for a while */
+html.night-still, html.night-still .night-ui * { cursor: none; }
+
+/* what the tutorial says, where the site's name was */
+.night-say {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center; gap: calc(var(--t) * 6);
+  padding: calc(var(--t) * 5) var(--gut); pointer-events: none;
+}
+.night-say-p {
+  max-width: calc(var(--t) * 330); padding: calc(var(--t) * 4) calc(var(--t) * 7) calc(var(--t) * 5);
+  color: var(--text); background: var(--deep); text-wrap: pretty;
+}
+.night-skip { pointer-events: auto; flex: none; }
+.motion-on .night-say-p { animation: open-content 0.133s steps(1, end) both; }
+
+/* the hour, on a black screen */
+.night-card {
+  position: absolute; left: 0; right: 0; top: 50%; margin: calc(var(--t) * -34) 0 0; z-index: 5;
+  text-align: center; font-size: calc(var(--t) * 40); line-height: calc(var(--t) * 48); color: var(--text); pointer-events: none;
+}
+.motion-on .night-card.is-going { opacity: 0; transition: opacity 0.6s steps(5, end); }
+
+/* ------------------------------------------------------------- the windows */
+.night-page > :first-child { margin-top: calc(var(--t) * 4); }
+.night-page .game-win-line, .night-page .night-sub { text-wrap: pretty; }
+.night-warn { color: var(--em); }
+.night-sub, .night-page .game-win-line.night-sub, .night-tip { color: var(--sub); }
+.night-page .game-actions { margin-top: calc(var(--t) * 8); }
+/* the sound is off: what to do about it, set off from the rest by a line down its side */
+.night-mute { margin-top: calc(var(--t) * 6); padding-left: calc(var(--t) * 6); border-left: var(--t) solid var(--em); }
+.night-mute .game-win-line { margin-top: 0; }
+.night-page .night-mute .game-actions { margin-top: calc(var(--t) * 5); }
+/* between the site's bar and the game's own one, whatever is in it: what is too long scrolls (games.js, placeWin) */
+.layer--game-night .game-win { width: min(calc(var(--t) * 236), calc(100vw - var(--gut) * 2)); max-height: min(calc(100vh - 16px), var(--room, 100vh)); max-height: min(calc(100dvh - 16px), var(--room, 100dvh)); }
+.night-set { display: grid; justify-items: start; gap: calc(var(--t) * 3); }
+.night-set .night-sub + .opt { margin-top: calc(var(--t) * 5); }
+.night-opt { margin: 0; }
+/* the picture: its name, and the two of them beside it */
+.night-pick { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--t) * 5); }
+.night-set .night-sub + .night-pick { margin-top: calc(var(--t) * 5); }
+.night-pick-l { color: var(--text); }
+.night-opt:disabled { opacity: 1; color: var(--sub); cursor: default; }
+
+/* how to play: who comes where, and what to do about it */
+.night-four { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--t) * 6) calc(var(--t) * 10); margin: calc(var(--t) * 6) 0 0; }
+.night-four dt { color: var(--em); }
+.night-four dd { margin: calc(var(--t) * 1) 0 0; color: var(--sub); text-wrap: pretty; }
+.layer--game-night .game-win[data-page="how"] { width: min(calc(var(--t) * 540), calc(100vw - var(--gut) * 2)); }
+/* a page that scrolls keeps its keys in sight at its foot. (The space under them is theirs, not the window's: browsers don't agree on where `bottom` counts from) */
+.layer--game-night .game-win[data-page] { padding-bottom: calc(var(--t) * 2); }
+.night-page > .game-actions:last-child { position: sticky; bottom: 0; z-index: 1; margin-top: calc(var(--t) * 5); padding: calc(var(--t) * 3) 0 calc(var(--t) * 6); background: var(--panel); }
+/* the window's own lower edge once more, over what scrolls through under the keys */
+.night-page > .game-actions:last-child::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: calc(var(--t) * 2); background: linear-gradient(var(--lo-edge) 50%, var(--ink) 50%); }
+
+/* the custom night */
+.layer--game-night .game-win[data-page="custom"] { width: min(calc(var(--t) * 520), calc(100vw - var(--gut) * 2)); }
+.night-dials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--t) * 7); margin-top: calc(var(--t) * 6); }
+.night-cell { position: relative; display: grid; gap: calc(var(--t) * 3); min-width: 0; }
+.night-pic { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; background: #0d0d19; margin: 0 auto; }
+/* the name, and its number at the other end of the same line */
+.night-name { grid-area: 2 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: calc(var(--t) * 16); }
+.night-num { grid-area: 2 / 1; justify-self: end; font-variant-numeric: tabular-nums; color: var(--em); text-align: right; }
+.night-cell.is-asleep .night-num, .night-cell.is-asleep .night-name { color: var(--sub); }
+.night-knob { display: flex; align-items: center; gap: calc(var(--t) * 3); min-width: 0; }
+.night-step { flex: none; min-width: calc(var(--t) * 17); text-align: center; padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+/* a dial: twenty strokes, lit up to its number */
+.night-dial {
+  -webkit-appearance: none; appearance: none; flex: 1 1 0; min-width: 0; height: calc(var(--t) * 18); margin: 0; background: none; cursor: var(--cur-hand, pointer); touch-action: pan-y;
+  --on: calc(var(--v, 0) * 5%);
+}
+.night-dial::-webkit-slider-runnable-track { height: calc(var(--t) * 8); background: linear-gradient(90deg, var(--key-face) var(--on), var(--outline) var(--on)); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - var(--t)), transparent calc(5% - var(--t)) 5%); mask: repeating-linear-gradient(90deg, #000 0 calc(5% - var(--t)), transparent calc(5% - var(--t)) 5%); }
+.night-dial::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--t); height: calc(var(--t) * 8); background: transparent; }
+.night-dial::-moz-range-track { height: calc(var(--t) * 8); background: linear-gradient(90deg, var(--key-face) var(--on), var(--outline) var(--on)); }
+.night-dial::-moz-range-thumb { width: var(--t); height: calc(var(--t) * 8); border: 0; background: transparent; }
+.night-dial:focus-visible { outline: var(--t) solid var(--cream); outline-offset: 0; }
+.night-ready { display: flex; flex-wrap: wrap; gap: calc(var(--t) * 5); margin-top: calc(var(--t) * 8); }
+.night-r { display: inline-flex; align-items: center; gap: calc(var(--t) * 3); }
+.night-r[aria-pressed="true"], .night-r[aria-pressed="true"]:hover, .night-r[aria-pressed="true"]:hover:not(:disabled), .night-r[aria-pressed="true"]:focus-visible { --f: var(--key-face); --hi-edge: var(--key-rim); --lo-edge: var(--key-depth); color: var(--deep); }
+.night-star { width: calc(var(--t) * 9); height: calc(var(--t) * 9); image-rendering: pixelated; }
+/* on a lit key it stands on a dark plate, or a beaten one would look empty */
+.night-r[aria-pressed="true"] .night-star { background: var(--deep); box-shadow: 0 0 0 var(--t) var(--deep); }
+.night-page .night-info { margin-top: calc(var(--t) * 6); min-height: var(--lh); }
+
+@media (max-width: 759px) {
+  .night-dials { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--t) * 6); }
+  .night-four { grid-template-columns: 1fr; gap: calc(var(--t) * 5); }
+  .night-ready { gap: calc(var(--t) * 4); margin-top: calc(var(--t) * 6); }
+  .night-say { align-items: flex-start; gap: calc(var(--t) * 4); }
+  .night-say-p { flex: 1 1 0; min-width: 0; }
+}
+/* on a phone the custom night takes the whole picture, from the top to the bar; how to play and the settings, too */
+@media (max-width: 759px), (max-height: 520px) {
+  html.night-custom .hud-top, html.night-how .hud-top { visibility: hidden; }
+  .layer--game-night .game-win[data-page="how"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
+  .layer--game-night .game-win[data-page="custom"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
+}
+@media (max-height: 520px) {
+  .layer--game-night .game-win[data-page="settings"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
+  .game-win[data-page="settings"] .night-page .game-actions, .night-set .night-sub + .night-pick { margin-top: 0; }
+}
+/* a phone on its side */
+@media (max-height: 520px) {
+  .layer--game-night .game-win { width: min(calc(var(--t) * 370), calc(100vw - var(--gut) * 2)); padding: calc(var(--t) * 3) calc(var(--t) * 7) calc(var(--t) * 5); }
+  .layer--game-night .game-win[data-page="main"][data-mode="over"] { width: min(calc(var(--t) * 262), calc(100vw - var(--gut) * 2)); }      /* whoever got in stands beside it */
+  .game-win[data-page="main"][data-mode="over"] .night-page .game-win-line { line-height: calc(var(--t) * 10); }
+  .layer--game-night .game-win[data-page="custom"], .layer--game-night .game-win[data-page="main"][data-mode="title"] { width: calc(100vw - var(--gut) * 2); }
+  /* the title has the whole width: the warning stands beside the name, in sight before anything is pressed */
+  .game-win[data-page="main"][data-mode="title"] .night-warn { position: absolute; right: calc(var(--t) * 7); top: calc(var(--t) * 6); margin: 0; }
+  /* the tutorial's line keeps to the top, so the tablet's keys stay high enough for a finger under it */
+  .night-say { padding-top: calc(var(--t) * 2); align-items: flex-start; }
+  .night-say-p { max-width: none; flex: 0 1 auto; padding: calc(var(--t) * 2) calc(var(--t) * 6) calc(var(--t) * 3); }
+  .night-page > :first-child { margin-top: calc(var(--t) * 2); }
+  .night-page .game-win-line, .night-page .game-keys { margin-top: calc(var(--t) * 2); }
+  .night-page .game-actions { margin-top: calc(var(--t) * 4); }
+  .night-page > .game-actions:last-child { margin-top: calc(var(--t) * 2); padding: calc(var(--t) * 2) 0 calc(var(--t) * 3); }
+  .night-set { grid-template-columns: max-content 1fr; column-gap: calc(var(--t) * 6); align-items: center; }
+  .night-set .night-sub + .opt { margin-top: 0; }
+  .night-dials { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: calc(var(--t) * 2); gap: calc(var(--t) * 6); }
+  .night-cell { gap: calc(var(--t) * 1); }
+  .night-ready { margin-top: calc(var(--t) * 3); }
+  .game-win[data-page="custom"] .night-page { display: grid; grid-template-columns: max-content 1fr; column-gap: calc(var(--t) * 8); align-items: center; }
+  .game-win[data-page="custom"] .night-page > * { grid-column: 1 / -1; }
+  .game-win[data-page="custom"] .night-page > .night-sub:first-child { position: absolute; right: calc(var(--t) * 8); top: calc(var(--t) * 5); margin: 0; }
+  .game-win[data-page="custom"] .night-page > .game-actions { grid-area: 4 / 1; }
+  .game-win[data-page="custom"] .night-page > .night-info { grid-area: 4 / 2; margin-top: calc(var(--t) * 4); min-height: 0; }
+}
+/* a finger's width for every key, without a taller key */
+@media (pointer: coarse) {
+  .layer--game-night .game-ui .btn, .night-skip, .night-opt { position: relative; }
+  .layer--game-night .game-ui .btn::after, .night-skip::after, .night-opt::after { content: ''; position: absolute; inset: calc((44px - 18 * var(--t)) / -2) -2px; }
+}

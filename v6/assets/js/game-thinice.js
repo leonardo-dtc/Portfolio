@@ -22,8 +22,10 @@
      wrong deduction.
      Boards: 16 x 10 with 25 thin (15.6 %) where it fits at 11 art px a
      square or more (36 CSS px or more on touch screens), else 9 x 9 with 13
-     (16.0 %); chosen while nothing is tested, so a resize mid-run only
-     changes the pitch (10 to 15 art px, 22 for the small pond). Two layouts:
+     (16.0 %) or 14 x 6 with 13 (15.5 %), whichever has the larger squares: a
+     phone on its side is wide and low, and 9 rows there are 22 CSS px each;
+     chosen while nothing is tested, so a resize mid-run only
+     changes the pitch (10 to 15 art px, 22 for the small ponds). Two layouts:
      Leonardo beside the pond (landscape) or below it (portrait).
 
    CONTROLS
@@ -154,6 +156,7 @@
   const K = {
     big: { c: 16, r: 10, n: 25 },          // 15.6 %: Intermediate's 40 in 16 x 16
     small: { c: 9, r: 9, n: 13 },          // 16.0 %
+    wide: { c: 14, r: 6, n: 13 },          // 15.5 %: a phone on its side
     pitch: { min: 11, tiny: 10, max: 15, maxSmall: 22 },  // art px per square (body digits need 11; never under 10)
     touchCss: 36,                          // CSS px per square on touch screens (WCAG 24, toward 44)
     longPress: 400, slopCss: 8,            // Android: long press 400 ms, touch slop 8 dp
@@ -635,11 +638,11 @@
 
     /* ------------------------------------------------------------ layout */
     /* two plans: 'side' (he stands left of the pond, the board centred and at
-       most 70 % of the width, a strip of bank kept below) and 'below' (he
+       most 70 % of the width (85 % for the wide one), a strip of bank kept below) and 'below' (he
        stands under the board: phones in portrait) */
     function fit(A, d, cap, minP) {
       const lip = K.lip;
-      const sw = Math.min(A.w - 2 * K.leoSide - 2 * lip, Math.floor(A.w * 0.7)), sh = A.h - K.top - 2 * lip - K.bank;
+      const sw = Math.min(A.w - 2 * K.leoSide - 2 * lip, Math.floor(A.w * (d.c > 2 * d.r ? 0.85 : 0.7))), sh = A.h - K.top - 2 * lip - K.bank;
       const pS = Math.min(cap, Math.floor((sw - 1) / d.c), Math.floor((sh - 1) / d.r));
       const ww = A.w - 2 * lip - 4, wh = A.h - K.top - K.leoTall - 2 * lip;
       const pB = Math.min(cap, Math.floor((ww - 1) / d.c), Math.floor((wh - 1) / d.r));
@@ -655,7 +658,8 @@
       /* the size of the pond is chosen while nothing is tested yet; once a
          run has started a resize only changes the pitch */
       if (!B || !B.placed) {
-        const want = fit(A, K.big, K.pitch.max, minP).pitch >= minP ? K.big : K.small;
+        const small = d => fit(A, d, K.pitch.maxSmall, minP).pitch;
+        const want = fit(A, K.big, K.pitch.max, minP).pitch >= minP ? K.big : small(K.wide) > small(K.small) ? K.wide : K.small;
         if (!B || B.c !== want.c || B.r !== want.r) { B = new Board(want.c, want.r, want.n); curC = want.c >> 1; curR = want.r >> 1; }
       }
       const isBig = B.c === K.big.c && B.r === K.big.r;
@@ -827,7 +831,7 @@
       }
       let left = 0;
       for (let j = 0; j < B.N; j++) if (!B.thin[j] && !B.open[j]) left++;
-      endInfo = { won: false, title: 'The ice cracked', note: left === 1 ? '1 safe square was left.' : left + ' safe squares were left.' };
+      endInfo = { won: false, title: 'The ice cracked', note: left === 1 ? 'Only 1 safe square was left.' : left + ' safe squares were left.' };
       api.shake(K.shake[0], K.shake[1]);
       startleAt = now;
       if (L) L.emote('!');

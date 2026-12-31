@@ -1053,11 +1053,12 @@
      A small loop for the games to choose from (about 60 x 45, any size): a
      glove save, then a butterfly save. Motion off: the butterfly, held. */
   const PV = { key: '', s: null };
+  const feet = h => (h < 40 ? 2 : 5);   // px from his skates to the picture's edge: in a low one, less, so his mask stays in
   function previewBg(w, h) {
     const key = w + 'x' + h;
     if (PV.key === key) return PV.s;
     const s = new V6.Surface(w, h);
-    const gx = w >> 1, gy = h - 5, gl = gy - 4, NH = Math.min(21, (w >> 1) - 5), NT = 24;
+    const gx = w >> 1, gy = h - feet(h), gl = gy - 4, NH = Math.min(21, (w >> 1) - 5), NT = 24;
     s.clear(C.arena);
     const bt = gl - 16, bb = gl - 6;
     for (let y = bt - 4; y > -3; y -= 5) { s.hl(0, y, w, C.seat); for (let x = (y * 3) & 3; x < w - 1; x += 4) if (hash(x, y, 7) < 0.3) s.r(x, y - 2, 2, 2, C.crowd[1]); }
@@ -1081,7 +1082,7 @@
   function preview(g, x, y, w, h, t) {
     w = Math.max(8, Math.floor(w)); h = Math.max(8, Math.floor(h));
     g.blit(previewBg(w, h), x, y);
-    const gx = x + (w >> 1), gy = y + h - 5;
+    const gx = x + (w >> 1), gy = y + h - feet(h);
     const still = !V6.motion;
     const P = 3.2, u = still ? 2.6 : ((t % P) + P) % P;
     let a = 'ready', f = Math.floor(u / 0.3) & 1, pk = null, trailPts = [];
@@ -1133,7 +1134,7 @@
   V6.games.define('butterfly', {
     title: 'Butterfly',
     order: 5,
-    line: 'Stop each shot as it arrives: glove for high on the right, blocker for high on the left, butterfly for anything low. A blade raised in the wind-up means a high shot.',
+    line: 'Stop each shot as it arrives: glove high on the right, blocker high on the left, butterfly for anything low. If the blade comes up in the wind-up, it\'s going high.',
     keys: [['→', 'Glove, high right'], ['←', 'Blocker, high left'], ['↓', 'Butterfly, low'], ['Click', 'That side of the net']],
     touch: { left: 'Blocker', right: 'Glove', down: 'Butterfly' },
     scoreLabel: 'Saves',

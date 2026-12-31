@@ -237,6 +237,7 @@
       S2.el.dispatchEvent(new Event('pointerleave'));
       S2.el.style.opacity = 0;                                             // its card and its focus ring wait too
       api.play('voyager.record'); api.caption(words.recordTitle, words.record);
+      if (V6.secrets) V6.secrets.find('record');                           // a copy of it on the shelf in the cabin
       frameUp();
     }
     /** back out to where it was (at once with motion off) */
@@ -251,7 +252,7 @@
     function others(v) { for (const e of api.layer.querySelectorAll('.hot')) if (e !== S2.el) e.inert = v; }
     /** where things stand up close: under the caption, side by side, or one over the other on a phone */
     function frameUp() {
-      const cap = api.layer.parentNode && api.layer.parentNode.querySelector('.space-cap'), y0 = Math.max(lo.top + 40, cap ? Math.ceil(cap.getBoundingClientRect().bottom / V6.stage.px) : 0), h = lo.bot - y0;
+      const cap = api.layer.parentNode && api.layer.parentNode.querySelector('.trip-cap'), y0 = Math.max(lo.top + 40, cap ? Math.ceil(cap.getBoundingClientRect().bottom / V6.stage.px) : 0), h = lo.bot - y0;
       if (lo.tall) { const R = Math.min(26, lo.W / 7.2), r = Math.min(HALF, h * 0.15); view = { R, x: lo.mx - 4, y: y0 + h * 0.27, r, cx: lo.mx - r * 0.55, cy: y0 + h * 0.74 }; }
       else { const R = clamp(Math.min(lo.W * 0.078, h * 0.2), 12, 32), r = Math.min(HALF, h * 0.27); view = { R, x: lo.W * 0.31, y: y0 + h * 0.36, r, cx: lo.W * 0.64, cy: y0 + h * 0.55 }; }
     }

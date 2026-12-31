@@ -17,7 +17,7 @@
      sky(W, H, { seed, haze, stars, cols }) -> a Surface with .draw(g, t): the
               dithered nebula and stars every view of space sits on
      BODIES, body(key)   the planets: a orbit, r size, T year, d day, tilt, roll
-     AT       the pins, [longitude, latitude]
+     AT       the stars, [longitude, latitude]
    Colours: palette.js only. */
 (function () {
   const V6 = window.V6 = window.V6 || {};
@@ -55,7 +55,7 @@
   const JUNGLE = [[-78,6,-52,5,-46,-3,-52,-14,-66,-15,-78,-4], [9,5,28,5,30,-5,12,-6], [95,20,109,20,106,8,98,8], [94,6,120,8,152,-4,148,-11,105,-9]];
   /* a few large cities, for the night side */
   const CITY = [-74,40.7,-71,42.4,-79.4,43.7,-87.6,41.9,-84.4,33.8,-80.2,25.8,-95.4,29.8,-96.8,32.8,-118.2,34,-122.4,37.8,-122.3,47.6,-99.1,19.4,-46.6,-23.5,-43.2,-22.9,-58.4,-34.6,-70.7,-33.4,-74.1,4.7,-77,-12,-0.1,51.5,2.4,48.9,13.4,52.5,4.4,50.8,-3.7,40.4,12.5,41.9,37.6,55.8,29,41,31.2,30,3.4,6.5,28,-26.2,36.8,-1.3,51.4,35.7,55.3,25.2,67,24.9,72.9,19.1,77.2,28.6,88.4,22.6,90.4,23.8,100.5,13.7,106.8,-6.2,103.8,1.3,114.1,22.3,121.5,31.2,116.4,39.9,113.3,23.1,104,30.6,127,37.6,139.7,35.7,135.5,34.7,121,14.6,151.2,-33.9,145,-37.8,30.3,59.9,30.5,50.5];
-  /* where the pins stand */
+  /* where the stars stand */
   const AT = { beijing: [116.4, 39.9], ontario: [-79.6, 43.6], florida: [-80.2, 26.1], groton: [-71.6, 42.6] };
 
   function inPoly(p, x, y) {

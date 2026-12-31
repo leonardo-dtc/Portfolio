@@ -1,0 +1,376 @@
+/* v6 · dive.css: the seven prompts under the ice (dive-game.js).
+   One window in the shell's frame (v6.css .frame, .btn), beside the submarine;
+   dive-game.js seats it and picks its size. Every edge, padding and gap is a
+   whole number of --t. Text on the panel: paper 9.0:1, --sub 6.2:1, flame[4]
+   6.7:1; over what swims behind it (.dive-fx, one plum lighter): paper 6.1:1,
+   --sub 4.6:1; in the field, on ink: paper 12.7:1, --sub 8.8:1. The six tiers
+   have a color each ([data-tier], from the surface down), on the panel 4.8, 7.9,
+   6.4, 6.6, 7.0 and 4.5:1, on ink all 6.4:1 or more.
+     .is-small          a phone, a low window: titles at the size of the text
+     .is-tight(er, est) not enough room yet: closer rows, then without what can be spared.
+                        What an answer was worth: without the prompt's number; then the shaft with the
+                        weight at the left and the words beside it, no names on the ladder; then closer still
+     .is-brief          the end without its line about the place, so that the sum can stay
+     .is-bare           it scrolls, and its keys stay in view
+     .is-slim           under 165 font px wide: a low window on a small screen
+     .is-low            it stands as high as the name of the place, which steps aside for it
+     .is-narrow         under 230: a phone upright. The keys of the last page share its width
+     .is-lean           under 176: the end has its four keys in two rows of two
+     .is-broad          the end in a low window, over him
+     .is-kb             a phone's keyboard is up: an answer to what was typed takes the prompt's place
+     .is-over           the keyboard leaves so little that it takes the header's room as well: the header is gone as long
+     .is-calm           the shelf's note is up: the window opens where it stands and does not come up from below
+     .is-strip          near the floor on a phone, on the way down: only the answer
+     .is-miss           no answer: only two lines and the way on
+     .is-two            all the answers, with the ten prompts at the side */
+.dive-game > * { pointer-events: auto; }
+.dive-win {
+  --pink: #fdb5b2;                                    /* V6.PAL.flame[4] */
+  --row: calc(var(--t) * 5);
+  position: absolute;
+  z-index: 2;                                         /* over the lines beside the ruler, under a lit card */
+  padding: calc(var(--t) * 7) calc(var(--t) * 9) calc(var(--t) * 9);
+  color: var(--text);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hi-edge) var(--panel);
+}
+.dive-win:focus, .dive-win:focus-visible { outline: none; }
+.dive-win [data-tier="0"] { --tier: #77b868; }       /* V6.PAL.topic.build[2]: what drifts at the surface */
+.dive-win [data-tier="1"] { --tier: #ade2cc; }       /* research[3] */
+.dive-win [data-tier="2"] { --tier: #9cc9de; }       /* ladder.day[3] */
+.dive-win [data-tier="3"] { --tier: #dabae4; }       /* music[3] */
+.dive-win [data-tier="4"] { --tier: #f7bbc5; }       /* shared[3] */
+.dive-win [data-tier="5"] { --tier: #f9807a; }       /* flame[3]: a light of its own */
+.dive-in { color: var(--tier); white-space: nowrap; }
+.dive-win > :not(.dive-fx) + *, .dive-main > * + *, .dive-rest > * + * { margin-top: var(--row); }
+.dive-win h2 { font-size: var(--head); line-height: var(--lh-head); color: var(--text); text-wrap: balance; }
+.dive-win.is-small { padding: calc(var(--t) * 5) calc(var(--t) * 7) calc(var(--t) * 7); --row: calc(var(--t) * 4); }
+.dive-win.is-small h2:not(.dive-depth, .dive-name) { font-size: var(--body); line-height: var(--lh); color: var(--pink); }
+.dive-win.is-tight { --row: calc(var(--t) * 3); padding-top: calc(var(--t) * 4); padding-bottom: calc(var(--t) * 6); }
+.layer--trip:has(.dive-win.is-low:not([hidden])) .trip-cap { opacity: 0; }
+/* the name of the place is for the arrival: once a dive has begun, or with a keyboard up, it is gone */
+.layer--trip:has(.dive-win:not([data-mode="start"], [hidden])) .trip-cap { opacity: 0; }
+html:has(.dive-win.is-over:not([hidden])) .hud-top { visibility: hidden; }
+/* it comes up out of the water: its upper edge first */
+.motion-on .dive-win.pop { animation: dive-up 0.2s steps(1, end) both; }
+@keyframes dive-up {
+  0% { transform: translateY(calc(var(--t) * 14 * var(--rise, 1))); clip-path: inset(-8px -8px 70%); }
+  25% { transform: translateY(calc(var(--t) * 7 * var(--rise, 1))); clip-path: inset(-8px -8px 40%); }
+  50% { transform: translateY(calc(var(--t) * 3 * var(--rise, 1))); clip-path: inset(-8px -8px 15%); }
+  75% { transform: translateY(calc(var(--t) * -1)); clip-path: inset(-8px); }
+  100% { transform: none; clip-path: inset(-8px); }
+}
+.dive-win.is-calm { --rise: 0; }
+/* the water behind the words */
+.dive-fx { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+
+/* the prompt's number, and the seven portholes */
+.dive-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--t) * 4); }
+.dive-count { color: var(--sub); white-space: nowrap; }
+.is-tighter[data-mode="ask"] .dive-marks { display: none; }      /* the air stands there: seatSkip() */
+.dive-win canvas, .dive-corner canvas { display: block; flex: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* ------------------------------------------------------------------- the start */
+.dive-need { color: var(--sub); }
+.dive-line, .dive-need { text-wrap: pretty; }
+.dive-acts { display: flex; flex-wrap: wrap; gap: calc(var(--t) * 4) calc(var(--t) * 5); }
+.dive-win > .dive-acts, .dive-rest > .dive-acts { margin-top: calc(var(--row) + var(--t) * 2); }
+
+/* ------------------------------------------------------------------ the prompt */
+.dive-ask > span { display: inline-block; }
+.motion-on .dive-win.pop .dive-ask > span { animation: dive-word 0.12s steps(1, end) both; animation-delay: calc(var(--i) * 0.04s + 0.08s); }
+@keyframes dive-word {
+  0% { opacity: 0; transform: translateY(calc(var(--t) * 6)); }
+  30% { opacity: 1; transform: translateY(calc(var(--t) * 3)); }
+  65% { transform: translateY(calc(var(--t) * -1)); }
+  100% { transform: none; }
+}
+.dive-form { display: flex; align-items: stretch; gap: calc(var(--t) * 4); }
+.dive-form .btn { flex: none; text-align: center; }
+.dive-slot { position: relative; flex: 1 1 0; min-width: 0; }
+/* a slot cut into the panel: dark inside, its shadow above, its light below */
+.dive-field {
+  --edge: var(--outline);
+  display: block;
+  width: 100%;
+  height: calc(var(--t) * 18);
+  margin: 0;
+  padding: 0 calc(var(--t) * 5);
+  border: 0;
+  border-radius: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  font: inherit;
+  line-height: var(--lh);
+  color: var(--text);
+  caret-color: var(--em);
+  -webkit-user-select: text;
+  user-select: text;
+  background:
+    linear-gradient(var(--hi-edge) 0 0) var(--t) 100% / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) var(--t) 0 / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) var(--t) calc(100% - var(--t)) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--edge) 0 0) 0 var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--edge) 0 0) 100% var(--t) / var(--t) calc(100% - var(--t) * 3) no-repeat,
+    linear-gradient(var(--deep) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) var(--t) no-repeat,
+    linear-gradient(var(--ink) 0 0) var(--t) var(--t) / calc(100% - var(--t) * 2) calc(100% - var(--t) * 3) no-repeat;
+}
+.dive-field::placeholder { color: var(--sub); opacity: 1; }
+.dive-field::selection { background: var(--key-depth); color: var(--text); }
+.dive-field::-webkit-search-cancel-button, .dive-field::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+/* the field that has the focus is lit along its own edge: a ring as well would be a second box */
+.dive-field:focus, .dive-field:focus-visible { --edge: var(--cream); outline: none; box-shadow: none; }
+/* a letter on its way into it: it covers the one that is there, and falls onto its place */
+.dive-letter { position: absolute; display: flex; align-items: center; top: calc(var(--t) * 2); bottom: calc(var(--t) * 2); overflow: hidden; pointer-events: none; font-style: normal; white-space: pre; color: var(--cream); background: var(--ink); }
+.dive-letter[hidden] { display: none; }
+.dive-letter > b { font-weight: inherit; line-height: var(--lh); }
+.motion-on .dive-letter.is-in > b { animation: dive-land 0.1s steps(1, end) both; }
+@keyframes dive-land { 0% { transform: translateY(calc(var(--t) * -8)); } 30% { transform: translateY(calc(var(--t) * -4)); } 60% { transform: translateY(var(--t)); } 100% { transform: none; } }
+.dive-msg { color: var(--pink); text-wrap: balance; }
+.motion-on .is-no .dive-slot { animation: dive-no 0.24s steps(1, end); }
+@keyframes dive-no { 0% { transform: translateX(var(--t)); } 25% { transform: translateX(calc(var(--t) * -1)); } 50% { transform: translateX(var(--t)); } 75%, 100% { transform: none; } }
+/* "Did you mean ...?": the names are keys */
+.dive-mean { line-height: calc(var(--t) * 20); color: var(--text); text-wrap: wrap; }
+.dive-yes { padding-top: var(--t); padding-bottom: calc(var(--t) * 2); margin: 0 var(--t); color: var(--pink); white-space: normal; }
+.dive-hint { color: var(--sub); }
+@media (hover: none) and (pointer: coarse) { .dive-hint { display: none; } }
+.dive-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: calc(var(--t) * 4); }
+.dive-win > .dive-foot { margin-top: calc(var(--row) - var(--t) * 2); }      /* its top rows are for the bubbles */
+.is-tighter > .dive-foot { margin-top: var(--row); }
+.is-tighter[data-mode="ask"] { padding-top: calc(var(--t) * 3); padding-bottom: calc(var(--t) * 5); }
+.is-tighter[data-mode="ask"] > .dive-top + * { margin-top: 0; }
+.is-tightest[data-mode="ask"] { padding-top: calc(var(--t) * 2); padding-bottom: calc(var(--t) * 4); }
+.is-tightest[data-mode="ask"] .dive-count { line-height: calc(var(--t) * 11); }
+.is-kb.has-msg > .dive-ask { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-kb:not(.has-msg) > .dive-msg { display: none; }
+.is-kb.has-msg { display: flex; flex-direction: column; }
+.is-kb.has-msg > .dive-msg { order: -1; }
+.is-kb.has-msg > .dive-top { order: -2; }
+.is-kb.has-msg > .dive-top + * + * { margin-top: var(--row); }
+.is-kb.is-tighter.has-msg > .dive-msg { margin-top: 0; }
+
+/* --------------------------------------------------------- what an answer was worth */
+/* the answer first, and what tier it is once the weight has stopped: a porthole with something of it, its name, the points */
+.dive-took { display: flex; align-items: flex-start; gap: calc(var(--t) * 6); }
+.dive-by { flex: 1 1 0; min-width: 0; }
+.dive-win .dive-name { color: var(--tier); }
+.dive-win.is-small[data-mode="told"] .dive-name { font-size: var(--body); line-height: var(--lh); }
+.dive-answer { color: var(--text); overflow-wrap: anywhere; }
+.dive-typed { color: var(--sub); overflow-wrap: anywhere; }
+.dive-typed span { color: var(--text); }
+.dive-sum { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(var(--t) * 7); font-variant-numeric: tabular-nums; color: var(--sub); }
+.dive-pts { color: var(--tier); }
+.is-small .dive-took, .is-small .dive-sum { column-gap: calc(var(--t) * 5); }
+/* the shaft with the weight, and the six steps beside it, from the surface down. Each lights up as the weight goes by; it stays at its own */
+.dive-steps { display: flex; align-items: flex-start; }
+.dive-ladder { width: calc(var(--t) * 118); }
+.dive-ladder li { display: flex; justify-content: space-between; column-gap: calc(var(--t) * 4); height: calc(var(--t) * 11); padding: 0 calc(var(--t) * 3); line-height: calc(var(--t) * 11); }
+.dive-ladder .dive-in, .dive-ladder .dive-worth { color: var(--sub); }
+.dive-ladder .is-lit .dive-in, .dive-ladder .is-lit .dive-worth { color: var(--tier); }
+.dive-ladder .is-at { background: var(--ink); }
+.motion-on .dive-ladder .is-at { animation: dive-hit 0.24s steps(1, end); }
+@keyframes dive-hit { 0% { background: var(--tier); } 25% { background: var(--ink); } 50% { background: var(--hi-edge); } 75%, 100% { background: var(--ink); } }
+.dive-rest .is-wait, .dive-main .is-wait { visibility: hidden; }
+.motion-on .dive-win .is-in { animation: dive-in 0.1s steps(1, end) both; }
+@keyframes dive-in { 0% { opacity: 0; transform: translateY(calc(var(--t) * 2)); } 40% { opacity: 1; transform: translateY(calc(var(--t) * -1)); } 80%, 100% { opacity: 1; transform: none; } }
+.is-tight:not(.is-tighter)[data-mode="told"] .dive-main > .dive-top { display: none; }
+.is-tight:not(.is-tighter)[data-mode="told"] .dive-main > .dive-top + * { margin-top: 0; }
+/* no room for all of that one under the other: the shaft at the left, the words beside it */
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: calc(var(--t) * 5); align-content: start; }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) :is(.dive-main, .dive-rest, .dive-took, .dive-steps) { display: contents; }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) :is(.dive-top, .dive-view, .dive-ladder) { display: none; }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) .dive-shaft { grid-area: 1 / 1 / 6 / 2; }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) :is(.dive-by, .dive-tier, .dive-acts) { grid-column: 2; margin-top: 0; }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) .dive-tier { margin-top: calc(var(--t) * 2); }
+.is-tighter[data-mode="told"]:not(.is-miss, .is-strip) .dive-acts { margin-top: calc(var(--t) * 4); }
+.is-tightest[data-mode="told"] { padding-top: calc(var(--t) * 3); padding-bottom: calc(var(--t) * 5); line-height: calc(var(--t) * 11); }
+.is-tightest[data-mode="told"]:not(.is-miss, .is-strip) .dive-acts { margin-top: calc(var(--t) * 2); }
+.is-strip .dive-rest { display: none; }
+
+/* --------------------------------------------------------------------- the end
+   an answer, its tier, its points; of a prompt without one its name. What the others were of is read out. Each line leads to
+   all the answers of its prompt */
+.dive-list .dive-go { display: grid; grid-template-columns: calc(var(--t) * 9) minmax(0, 1fr) max-content calc(var(--t) * 18); align-items: center; column-gap: calc(var(--t) * 5); width: 100%; padding: var(--t) 0; text-align: left; color: inherit; line-height: inherit; }
+.dive-list .dive-go:hover .dive-said, .dive-list .dive-go:focus-visible .dive-said, .dive-list .is-none .dive-go:hover .dive-of { color: var(--cream); }
+.dive-list li + li { margin-top: calc(var(--t) * 2); box-shadow: 0 calc(var(--t) * -1) 0 var(--hi-edge), 0 calc(var(--t) * -2) 0 var(--lo-edge); }
+.dive-list li:not(.is-none) .dive-of { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dive-got { display: contents; }
+.dive-worth { color: var(--tier); text-align: right; font-variant-numeric: tabular-nums; }
+.dive-list .is-none .dive-go > span { color: var(--sub); }
+/* a small window: the porthole and the color say which tier it was, and the name of it is read out */
+.is-small .dive-list .dive-go { grid-template-columns: calc(var(--t) * 9) minmax(0, 1fr) calc(var(--t) * 18); }
+.is-small .dive-list .is-none .dive-go { grid-template-columns: calc(var(--t) * 9) minmax(0, 1fr) max-content; }
+.is-small .dive-list .is-none .dive-worth { display: none; }
+.is-small .dive-list .dive-got .dive-in { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dive-best { color: var(--pink); }
+.dive-best > span { display: inline-block; }
+.dive-best > .dive-total { color: var(--sub); margin-right: 1ch; }
+.dive-see { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: calc(var(--t) * 4); color: var(--pink); }
+.is-tighter:not(.is-narrow) .dive-see { flex: none; }
+.is-lean .dive-see { flex: 1 1 auto; }
+.is-tight .dive-list .dive-go { padding: 0; }
+.is-tight .dive-list li + li { margin-top: calc(var(--t) * 1); box-shadow: 0 0 0 0 transparent; }
+.is-tighter .dive-list li + li { margin-top: 0; }
+.is-tighter .dive-row, .is-tighter[data-mode="end"] > .dive-top { display: none; }
+.dive-win.is-tightest { --row: calc(var(--t) * 2); padding-top: calc(var(--t) * 3); padding-bottom: calc(var(--t) * 5); }
+.dive-win.is-tightest .dive-depth { font-size: var(--body); line-height: var(--lh); color: var(--pink); }
+.is-tightest .dive-list li, .is-tightest > p { line-height: calc(var(--t) * 10); }
+.is-bare:not(.is-broad) .dive-best:not(.is-record), .is-bare:not(.is-broad) .dive-best > .dive-total, .is-brief[data-mode="end"] > .dive-line { display: none; }
+.dive-win[data-mode="end"] .dive-acts { gap: calc(var(--t) * 3); }
+.dive-win[data-mode="end"] .dive-acts .btn { padding-left: calc(var(--t) * 4); padding-right: calc(var(--t) * 4); }
+.dive-win.is-small[data-mode="end"] .dive-acts .btn { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+.dive-win:is(.is-narrow, .is-broad)[data-mode="end"] .dive-acts .btn { flex-grow: 1; text-align: center; }
+
+/* a low window: each pair of keys keeps one row */
+.dive-win.is-tighter[data-mode="start"] .dive-acts { gap: calc(var(--t) * 3); }
+.dive-win.is-tighter[data-mode="start"] .btn { padding-left: calc(var(--t) * 3); padding-right: calc(var(--t) * 3); }
+.dive-win.is-bare[data-mode="start"] .btn { padding-left: calc(var(--t) * 2); padding-right: calc(var(--t) * 2); }
+/* always in view, should the words have to scroll under them */
+.dive-win.is-bare:not([data-mode="ask"], [data-mode="all"], .is-strip) { padding-bottom: 0; }
+.dive-win.is-bare .dive-acts {
+  gap: calc(var(--t) * 2);
+  position: sticky;
+  bottom: 0;
+  padding-bottom: calc(var(--t) * 5);
+  background:                                         /* and the frame's own lower edge, which it would cover */
+    linear-gradient(var(--outline) 0 0) 0 100% / 100% var(--t) no-repeat,
+    linear-gradient(var(--lo-edge) 0 0) 0 calc(100% - var(--t)) / 100% var(--t) no-repeat,
+    var(--panel);
+}
+.is-bare.is-broad .dive-list { columns: 2; column-gap: calc(var(--t) * 10); }
+.is-bare.is-broad .dive-list li { break-inside: avoid; }
+.dive-win.is-bare:not(.is-narrow, .is-broad)[data-mode="end"] .dive-acts .btn { padding-left: calc(var(--t) * 2); padding-right: calc(var(--t) * 2); }
+
+/* ------------------------------------------------------------ all the answers
+   A page as tall as there is room. The ten prompts: portholes in a row, or with their names at the side (.is-two). Of the one
+   that is open: the question, what he said, a box to find a name in, a key for each tier, and the names. Only they scroll */
+.dive-win[data-mode="all"] { display: flex; flex-direction: column; overflow: hidden; }
+.dive-head { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--t) * 6); }
+.dive-head .btn { flex: none; }
+.dive-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; max-width: calc(var(--t) * 200); }
+/* on a phone each has its picture, and the porthole of what he got for it under that */
+.dive-tab { position: relative; flex: 1 1 calc(var(--t) * 14); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--t) * 2); padding: calc(var(--t) * 3) 0 calc(var(--t) * 4); text-align: left; line-height: calc(var(--t) * 11); color: var(--sub); }
+.dive-tab > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dive-tab:hover { color: var(--cream); }
+.dive-tab[aria-selected="true"] { color: var(--text); background: linear-gradient(var(--cream) 0 0) 0 100% / 100% var(--t) no-repeat, var(--ink); }
+.dive-tab:focus-visible, .dive-to:focus-visible, .dive-go:focus-visible, .dive-link:focus-visible { outline-offset: 0; box-shadow: none; }
+.dive-spare { width: var(--t); height: calc(var(--t) * 22); margin: 0 calc(var(--t) * 2); overflow: hidden; color: transparent; background: var(--hi-edge); }
+.is-tighter .dive-tab > .dive-hole { display: none; }
+.is-tighter .dive-spare { height: calc(var(--t) * 11); }
+.dive-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.dive-pane > * + * { margin-top: calc(var(--t) * 3); }
+.dive-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(var(--t) * 6); }
+.dive-win h3.dive-ask { font-size: var(--body); line-height: var(--lh); color: var(--pink); font-weight: inherit; text-wrap: balance; }
+.dive-turns { flex: none; display: flex; gap: calc(var(--t) * 3); }
+.dive-turn { display: grid; place-items: center; width: calc(var(--t) * 16); height: calc(var(--t) * 14); padding: 0; margin-top: calc(var(--t) * -1); }
+.dive-yours { color: var(--sub); }
+.dive-link { color: var(--tier); text-align: left; text-decoration: underline; text-decoration-thickness: var(--t); text-underline-offset: calc(var(--t) * 2); line-height: inherit; }
+.dive-link:hover { color: var(--cream); }
+.dive-tools { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--t) * 3) calc(var(--t) * 6); }
+.dive-find { flex: 1 1 calc(var(--t) * 80); width: auto; min-width: calc(var(--t) * 70); max-width: calc(var(--t) * 130); height: calc(var(--t) * 16); }
+.dive-jump { display: flex; flex: none; }
+.dive-to { position: relative; display: flex; align-items: center; gap: calc(var(--t) * 2); padding: calc(var(--t) * 2) calc(var(--t) * 3); line-height: calc(var(--t) * 11); color: var(--sub); font-variant-numeric: tabular-nums; }
+.dive-to > .dive-in { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-lean .dive-to { padding-left: calc(var(--t) * 2); padding-right: calc(var(--t) * 2); }
+.dive-to:first-child { padding-left: 0; }
+.dive-to:last-child { padding-right: 0; }
+.dive-to:hover { color: var(--cream); }
+.dive-scroll { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--sub) var(--ink); background: var(--ink); padding: 0 calc(var(--t) * 5) calc(var(--t) * 5); box-shadow: 0 0 0 var(--t) var(--outline); margin-left: var(--t); margin-right: var(--t); }
+.dive-scroll:focus-visible { outline: none; box-shadow: 0 0 0 var(--t) var(--cream); }
+.dive-part { content-visibility: auto; contain-intrinsic-block-size: auto calc((var(--n) / var(--cols, 1) + 1) * var(--t) * 11); }
+.dive-part h5 { margin: 0; padding: calc(var(--t) * 3) 0 var(--t); font-weight: inherit; font-size: inherit; color: var(--pink); }
+.is-found :is(.dive-part h5, .dive-many) { display: none; }
+.dive-sec + .dive-sec { margin-top: calc(var(--t) * 7); }
+.dive-sec.is-first { margin-top: 0; }
+.dive-sec h4 { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: calc(var(--t) * 4); margin: 0 calc(var(--t) * -5); padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 2); font-weight: inherit; font-size: inherit; line-height: calc(var(--t) * 11); background: var(--ink); }
+.dive-sec h4 .dive-worth { color: var(--sub); }
+.dive-sec h4 > span { white-space: nowrap; }
+.dive-many { margin-left: auto; color: var(--sub); font-variant-numeric: tabular-nums; }
+.dive-win.is-small .dive-many, .dive-win:not(.is-two) .dive-many { display: none; }      /* there the keys above say it */
+.dive-names { columns: calc(var(--t) * 84); column-gap: calc(var(--t) * 7); }
+.dive-names li { break-inside: avoid; padding: var(--t) 0 var(--t) calc(var(--t) * 6); text-indent: calc(var(--t) * -6); overflow-wrap: anywhere; }
+.dive-names li > * { text-indent: 0; }
+.dive-names.is-gem { columns: auto; }
+.dive-names.is-gem li { padding-left: 0; text-indent: 0; }
+.dive-names.is-gem li > span:first-child { color: var(--tier); }
+.dive-gem { display: block; color: var(--text); text-wrap: pretty; }
+.dive-also { color: var(--sub); }
+.dive-names .is-mine > span:first-child { color: var(--tier); }
+.dive-mine { display: inline-block; padding: 0 calc(var(--t) * 3); color: var(--deep); background: var(--tier); white-space: nowrap; }
+.motion-on .dive-names .is-seen { animation: dive-seen 0.7s steps(1, end); }
+@keyframes dive-seen { 0%, 40% { background: var(--panel); } 20%, 60% { background: transparent; } }
+.dive-lost { padding-top: calc(var(--t) * 4); color: var(--sub); }
+.dive-nod { color: var(--sub); }
+.dive-nod a { color: inherit; text-decoration: underline; text-decoration-thickness: var(--t); text-underline-offset: calc(var(--t) * 2); }
+.dive-nod a:hover { color: var(--cream); }
+.dive-win[data-mode="all"] > .dive-nod { margin-top: calc(var(--t) * 4); }
+/* with the ten at the side */
+.dive-win.is-two[data-mode="all"] { display: grid; grid-template: "head head" auto "tabs pane" minmax(0, 1fr) "nod nod" auto / max-content minmax(0, 1fr); column-gap: calc(var(--t) * 9); row-gap: calc(var(--t) * 5); }
+.is-two[data-mode="all"] > * { margin-top: 0 !important; }
+.is-two .dive-head { grid-area: head; }
+.is-two .dive-tabs { grid-area: tabs; flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; margin-left: calc(var(--t) * -3); overflow: hidden auto; scrollbar-width: none; }
+.is-two .dive-pane { grid-area: pane; }
+.is-two .dive-nod { grid-area: nod; }
+.is-two .dive-tab { flex: none; flex-direction: row; gap: calc(var(--t) * 4); padding: calc(var(--t) * 2) calc(var(--t) * 5) calc(var(--t) * 2) calc(var(--t) * 3); }
+.is-two .dive-tab > .dive-face { display: none; }
+.is-two .dive-tab > .dive-hole { display: block; }
+.is-two .dive-tab > span { position: static; width: auto; height: auto; clip-path: none; }
+.is-two .dive-tab[aria-selected="true"] { background: linear-gradient(var(--cream) 0 0) 0 0 / var(--t) 100% no-repeat, var(--ink); }
+.is-two .dive-spare { width: auto; height: auto; margin-top: calc(var(--t) * 5); padding: 0 calc(var(--t) * 3) var(--t); color: var(--sub); background: none; }
+.is-two .dive-turns { display: none; }
+/* room for the names of the tiers: how many are in each stands over its list */
+.dive-win.is-two:not(.is-tight) .dive-jump { flex: 1 1 100%; flex-wrap: wrap; }
+.dive-win.is-two:not(.is-tight) .dive-to { gap: calc(var(--t) * 3); padding: var(--t) calc(var(--t) * 11) var(--t) 0; }
+.dive-win.is-two:not(.is-tight) .dive-to > .dive-in { position: static; width: auto; height: auto; clip-path: none; color: inherit; }
+.dive-win.is-two:not(.is-tight) .dive-to > .dive-of-it { display: none; }
+/* low: closer, and the thanks beside the title's key */
+.dive-win.is-tight[data-mode="all"] { padding: calc(var(--t) * 4) calc(var(--t) * 7) calc(var(--t) * 5); row-gap: calc(var(--t) * 3); }
+.dive-win.is-tight[data-mode="all"] h2 { font-size: var(--body); line-height: var(--lh); color: var(--pink); }
+.is-tight.is-two .dive-tab { padding-top: 0; padding-bottom: 0; }
+.is-tight.is-two .dive-spare { margin-top: calc(var(--t) * 2); }
+.dive-win.is-tighter.is-two[data-mode="all"] { grid-template-rows: auto minmax(0, 1fr); padding-top: calc(var(--t) * 3); }
+.is-tighter.is-two .dive-nod { grid-area: 1 / 1 / 2 / 3; justify-self: end; align-self: center; margin-right: calc(var(--t) * 48) !important; }
+.is-tighter.is-two .dive-spare { height: var(--t); padding: 0; margin: calc(var(--t) * 2) 0 calc(var(--t) * 2) calc(var(--t) * 3); color: transparent; background: var(--hi-edge); }
+.is-tighter.is-two .dive-bar, .is-bare[data-mode="all"] .dive-bar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-tighter .dive-tools { flex-wrap: nowrap; }
+.is-tighter .dive-find { min-width: calc(var(--t) * 60); }
+.is-tighter.is-two .dive-to > .dive-of-it { display: none; }
+.is-tighter .dive-to { padding-left: calc(var(--t) * 2); padding-right: calc(var(--t) * 2); }
+/* a phone on its side with its keyboard up: the box, and what it finds */
+.dive-win.is-bare[data-mode="all"] { display: flex; padding: calc(var(--t) * 4) calc(var(--t) * 6) calc(var(--t) * 5); }
+.is-bare[data-mode="all"] :is(.dive-head, .dive-tabs, .dive-nod, .dive-yours, .dive-jump) { display: none; }
+.is-bare[data-mode="all"] .dive-find { max-width: none; }
+
+/* a finger's width for every key of it, without a taller key */
+@media (pointer: coarse) {
+  .dive-win .btn, .dive-corner { position: relative; }
+  .dive-corner { position: absolute; }
+  .dive-win .btn::after, .dive-corner::after { content: ''; position: absolute; inset: calc((44px - 18 * var(--t)) / -2) -2px; }
+  .dive-win .dive-tab::after, .dive-win .dive-to::after { content: ''; position: absolute; inset: calc((44px - 17 * var(--t)) / -2) 0; }
+  .is-two .dive-tab::after { inset: 0; }
+  .dive-field { height: max(calc(var(--t) * 18), 44px); }
+  .dive-find { height: max(calc(var(--t) * 16), 40px); }
+  .dive-list .dive-go { min-height: 24px; }
+}
+
+/* ------------------------------------------------------- the key back to the dive */
+.dive-corner { position: absolute; left: var(--gut); bottom: calc(var(--gut) + var(--t)); z-index: 1; display: inline-flex; align-items: center; gap: calc(var(--t) * 4); }
+.dive-corner[hidden] { display: none; }
+
+/* him, his krill and the way home lie before the animals: a click where they cross is theirs */
+.hot-near { z-index: 1; }
+
+/* the notes beside the ruler: a line each on a dark strip, like subtitles, since a shoal may swim behind them */
+.dive-mark { position: absolute; margin: 0; pointer-events: none; line-height: var(--lh); text-wrap: balance; }
+.dive-mark > span { color: var(--text); background: var(--outline); padding: var(--t) calc(var(--t) * 3); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* ------------------------------------------------- the microscope, not the dive
+   Three of its places are crowded right where their name stands: there the name and its line
+   have the dark strips in a large window too. (It belongs beside .trip-cap in journey.css.) */
+@media (min-width: 901px) and (min-height: 521px) {
+  .layer--trip:has(> .trip-box:is([data-place="cell"], [data-place="lysosome"], [data-place="skeleton"]):not([hidden])) > .trip-cap { padding-left: calc(50% - var(--t) * 125); padding-right: calc(50% - var(--t) * 125); text-wrap: balance; }
+  .layer--trip:has(> .trip-box:is([data-place="cell"], [data-place="lysosome"], [data-place="skeleton"]):not([hidden])) > .trip-cap > .trip-title { width: max-content; margin: 0 auto; padding: 0 calc(var(--t) * 4); background: #070712; text-shadow: none; }
+  .layer--trip:has(> .trip-box:is([data-place="cell"], [data-place="lysosome"], [data-place="skeleton"]):not([hidden])) > .trip-cap > .trip-line { display: inline; padding: var(--t) calc(var(--t) * 4); background: #070712; -webkit-box-decoration-break: clone; box-decoration-break: clone; text-shadow: none; }
+}
