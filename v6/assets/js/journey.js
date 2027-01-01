@@ -402,14 +402,14 @@
     dive: ['sound-dive', 'dive-water', 'dive-answers', 'dive-animals', 'dive-dusk', 'dive-deep', 'dive-abyss', 'dive-trench', 'dive-game', 'dive-scene'],
     night: ['sound-night', 'night-rules', 'night-game'],                      // and one of its two pictures (WITH)
     night3d: ['night-gl', 'night-figures-a', 'night-figures-b', 'night-set'],
-    nightpx: ['night-px', 'night-px-room', 'night-px-cams', 'night-px-a', 'night-px-b']
+    nightpx: ['night-px', 'night-px-plush', 'night-px-room', 'night-px-cams', 'night-px-a', 'night-px-b']
   };
   /* Night Shift needs one picture, not both. The one that was chosen comes with the game; the other one only if this one doesn't come or can't be drawn here,
      or when somebody changes to it (night-game.js, hang). Without either the game says so itself */
   const WITH = {
     night: s => {
-      const N = () => V6.night || {}, two = [['night3d', () => !!(N().set && N().gl && N().gl.ok)], ['nightpx', () => !!(N().px && N().px.room && N().px.cams)]];
-      if (s && s.night3 === 'pixel') two.reverse();
+      const N = () => V6.night || {}, two = [['nightpx', () => !!(N().px && N().px.room && N().px.cams)], ['night3d', () => !!(N().set && N().gl && N().gl.ok)]];
+      if (s && s.night3 === '3d') two.reverse();
       return V6.load(two[0][0]).then(ok => (ok && two[0][1]()) || V6.load(two[1][0])).then(() => true);
     }
   };

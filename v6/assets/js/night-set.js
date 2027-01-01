@@ -22,9 +22,9 @@
                                     place it is only a little
      lean 0 .. 1                    he leans in to look
      use, u                         what his hands do, and how far: 'door' 'shutters' 'log' 'bellows' or null
-     beam 0 | 1                     the lantern's beam         lantern: true if it is in his hand        lamp 0 .. 1  the bulbs on the wall (the tutorial)
-     crack 0 .. 1                   the door, open a crack     door 0 .. 1  open all the way             shutters 0 .. 1  closed
-     fire 0 .. 1                    set.PALE is where its tallest tip is level with the top of the pale stone
+     beam 0 | 1                     the flashlight's beam                                                   lamp 0 .. 1  the bulbs on the wall (the tutorial)
+     crack 0 .. 1                   how far the door stands open. Its latch is broken: 1 unless somebody holds it shut     door 0 .. 1  open all the way             shutters 0 .. 1  closed
+     fire 0 .. 1                    under set.PALE the flames are small, and the chimney isn't safe
      clock: '3:24'                  what the alarm clock on the mantel says, and the tablet with a.m. or p.m. after it. '6:00' after another time: it rings
      hour -1 (11 p.m.) .. 6         p.m. or a.m., and for the tablet if there is no clock
      tablet 0 | 1, cam, charge 0 .. 1, dead        the tablet is up; 'pond' 'path' 'lab' 'roof' 'cabin'; its charge; nothing on the screen
@@ -52,7 +52,7 @@
 
    ==== 4. OTHER CALLS
      set.boxes(place)               { name: { x, y, w, h } } in art pixels, for real buttons; what is not in the picture now is not there. Without a place:
-                                    where he is.   middle: door, window, fire, clock, lantern (they move with his head)   'lantern': lantern
+                                    where he is.   middle: door, window, fire, clock (they move with his head)
                                     door: door, handle   window: window   fire: fire, basket, bellows
                                     'tablet': screen, case, pond, path, lab, roof, cabin, and wind while the Cabin camera is on
      set.camNames                   { pond: 'Pond', ... }
@@ -186,8 +186,6 @@
     for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.222; F.add(G.box(0.206, 0.31, 0.36, 0.02).rough(0.008, i + 40).turn(0, 0, -(i - 4) * 1.8).move(x, 1.13, -1.88).paint(i === 4 ? 'plum' : 'slate', 0.75 + ((i * 37) % 10) * 0.05).tex('set-stone', { px: 60, at: [i * 5, i * 9] })); }
     F.add(B(1.9, 0.3, 0.3, 0, 1.13, -1.9).paint('dark', 0.7));
     F.tint((x, y, z, nx) => lerp(0.2, 1, smooth((Math.hypot(x, y - 0.4, z + 2.1) - 0.5) / 0.62)) * (Math.abs(nx) > 0.5 && Math.abs(x) < 0.66 ? 0.4 : 1));                                                          // soot, near the fire
-    /* the pale stone that the flames are measured against (set.PALE): one, beside the flames and as far away as they are, so that its top edge is as high as it looks */
-    F.add(G.box(0.34, 0.15, 0.24, 0.016).rough(0.004, 71).move(-0.56, set.paleTop - 0.075, -2.14).paint('bone', 0.72).tex('set-stone', { px: 50 }));
     F.add(B(2.16, 0.075, 0.62, 0, 0.037, -1.5, 0.014).paint('slate', 0.42).tex('set-stone', { px: 44 }), B(1.2, 0.05, 0.8, 0, 0.035, -2.15).paint('dark', 0.6).tex('set-soot', { px: 40 }));
     F.add(G.box(2.3, 0.13, 0.36, 0.02).rough(0.008, 12).move(0, 1.355, -1.8).paint('hut', 1.15).tex('set-grain', { px: 46 }));                     // the beam
     F.add(stones(-0.72, 0.72, 1.42, 2.62, -1.84, 0.2, 0.2, 21, { min: 0.2, max: 0.36 }));
@@ -519,11 +517,11 @@
   set.cams = ['pond', 'path', 'lab', 'roof', 'cabin'];
   const FRESH = {
     spot: 'fire', p: 0, goal: 'middle', lean: 0, look: null,                               // where he is: p 0 the middle .. 1 at the spot
-    use: null, u: 0, beam: 0, lantern: true, crack: 0, door: 0, push: 0, feet: 0, shutters: 0, knock: 0,
+    use: null, u: 0, beam: 0, crack: 1, door: 0, push: 0, feet: 0, shutters: 0, knock: 0,
     fire: 0.85, swing: 0, wound: 1, wind: 0, lamp: 0, tablet: 0, cam: 'pond', charge: 1, dead: false, clock: '',
     storm: 0, hour: 0, dawn: 0, stars: 0, dark: 0, couch: false, stranger: false, mask: false, breath: 0, soot: 0
   };
-  const st = set.now = Object.assign({}, FRESH), cur = {}, RATE = { lean: 5, beam: 22, crack: 12, door: 1.6, push: 12, feet: 5, shutters: 13, knock: 30, fire: 4, lamp: 7, storm: 0.6, soot: 2, breath: 3, wound: 14 }, GONE = { lid: 1, handle: 1 };      // GONE: what round ten had and is no more. Nobody has to hear about it
+  const st = set.now = Object.assign({}, FRESH), cur = {}, RATE = { lean: 5, beam: 22, crack: 12, door: 1.6, push: 12, feet: 5, shutters: 13, knock: 30, fire: 4, lamp: 7, storm: 0.6, soot: 2, breath: 3, wound: 14 }, GONE = { lid: 1, handle: 1, lantern: 1 };      // GONE: what earlier rounds had and is no more. Nobody has to hear about it
   let cam = null, camT = null, look = null, lookT = null, W = 320, H = 200, T0 = 0, jump = 0, rise = 0, legs = null, camSurf = null, camAge = 9, camWas = '';
   let yMid = 0, yMidTo = 0, yEnd = null, spotWas = '', inward = 0, thru = 0; const pulse = { push: 0, knock: 0, kick: 0, feet: 0 };       // things that jump once and settle again
   const moonTo = [0.86, 0.46, 0.1], moonSky = [0.95, 0.2, 0.115];
@@ -573,12 +571,15 @@
 
   /* the light for one place. The same scene is drawn by six cameras, each with its own lamps and its own piece of moon shadow */
   const IN = [], OUT = [], IN2 = [], IN3 = [];
+  let skyAt = null;
   function dress(where) {
     if (where === 'cabin') { const L = IN3; L.length = 0; L.push(it.hearth, it.eyeL); if (it.lampL.l > 0.01) L.push(it.lampL); else if (it.tabL.l > 0) L.push(it.tabL); }
     const out = where === 'pond' || where === 'path' || where === 'roof', c = CAMS[where], sh = S.moon.shadow, m = c ? c.moon : CAMS.cabin.moon, d = cur.dawn, sm = cur.storm; sh.at = m.at; sh.size = m.size;
     if (where === 'lab') { IN2.length = 0; IN2.push(it.labL); S.lights = IN2; } else if (out) { OUT.length = 0; { const l = where === 'path' ? it.beamL : it.headL; if (l.l > 0) OUT.push(l); if (where === 'path') OUT.push(it.porchL); } if (where === 'roof') OUT.push(it.chimneyL); S.lights = OUT; } else if (where === 'cabin') S.lights = IN3; else { IN.length = 0; IN.push(it.hearth, it.spill); if (it.lampL.l > 0.01) IN.push(it.lampL); else if (it.headL.l > 0 && !(rise > 0) && set.figs.resurfacer.place === 'chimney') IN.push(it.headL); else if (it.beamL.l > 0 && cur.crack + cur.door > 0.02 && !(rise > 0)) IN.push(it.beamL); else if (it.tabL.l > 0) IN.push(it.tabL); S.lights = IN; }
     const dk = where === 'main' && set.at === 'door' ? 2.2 : 1, am = where === 'lab' ? 0.004 : out ? 0.006 : 0.0055 * (0.5 + 0.5 * cur.fire); S.ambient.up = am * dk + d * d * 0.09 + cur.lamp * 0.02; S.ambient.down = am * 0.45 * dk + d * d * 0.04 + cur.lamp * 0.014; S.ambient.warm = out ? d * 0.4 : 0.15 + 0.5 * cur.lamp;
-    S.moon.power = lerp(out ? 0.3 : 0.4, 1.1, d) * (1 - 0.55 * sm * (1 - d)); S.moon.warm = d * 0.62; S.spot.shadow = true;
+    /* from inside it's too dark to see out without the flashlight. The five cameras still see by the little light there is */
+    { const k = where === 'main' ? lerp(0.14, 1, d) : 1, q = S.sky; if (skyAt) { q.top = skyAt[0] * k; q.low = skyAt[1] * k; q.stars = skyAt[2] * k; q.moon.light = skyAt[3] * (k < 1 ? k * k : 1); } }
+    S.moon.power = lerp(out ? 0.3 : where === 'main' ? 0.035 : 0.4, 1.1, d) * (1 - 0.55 * sm * (1 - d)); S.moon.warm = d * 0.62; S.spot.shadow = true;
   }
 
   /** step(dt): once a frame, before draw */
@@ -613,7 +614,7 @@
   const holdK = (k, dt) => { const v = st.use === k ? 1 : 0; return (held[k] = !V6.motion ? v : (held[k] || 0) + (v - (held[k] || 0)) * (1 - Math.exp(-12 * dt))); };
 
   let pumpAt = 0;
-  /** how high the flames stand for a fire of f. The tallest tip is level with the top of the pale stone at set.PALE, under it whenever the fire is lower,
+  /** how high the flames stand for a fire of f. The tallest tip is at set.paleTop for a fire of set.PALE, under it whenever the fire is lower,
       and it grows and falls fastest round there, so that one look tells which it is */
   const FLAMES = [[0, 0.05], [0.28, 0.28], [0.45, 0], [0.6, 0.82], [1, 0.97]];
   function flames(f) { FLAMES[2][1] = (set.paleTop - it.fire.at[1]) / it.fire.h; let i = 1; while (i < 4 && f > FLAMES[i][0]) i++; const a = FLAMES[i - 1], b = FLAMES[i]; return lerp(a[1], b[1], clamp((f - a[0]) / (b[0] - a[0]), 0, 1)); }
@@ -625,7 +626,7 @@
     it.hearth.power = (0.22 + 2.7 * Math.pow(f, 1.3)) * (1 + 0.5 * blow) * (1 - 0.35 * gust); it.hearth.at[1] = 0.3 + 0.3 * f; { /* the small light without a shadow: at the hearth it is what the slab throws back; anywhere else the lantern's own faint glow, near him, so that his hands can be seen */
       const sp = st.spot, wk = sp === 'fire' ? Math.max(held.bellows || 0, st.use === 'log' ? 1 : 0) : 0, tb = sp === 'fire' ? wk * 0.4 : smooth(walkP * 1.6 - 0.6), lp = it.spill, busy = Math.max(held.door || 0, held.shutters || 0), ya = cam.yaw / DEG, e = cam.at; lp.power = lerp(it.hearth.power * 0.2, (sp === 'fire' ? 0.16 : (sp === 'door' ? 0.05 : 0.014) + 0.13 * busy) * (st.lantern ? 1 : 0.5), tb); lp.reach = lerp(3.4, 1.9, tb);
       const rx = Math.cos(ya) * 0.34 - Math.sin(ya) * 0.1, rz = Math.sin(ya) * 0.34 + Math.cos(ya) * 0.1; lp.at[0] = lerp(0, e[0] + rx, tb); lp.at[1] = lerp(0.8, e[1] + 0.1, tb); lp.at[2] = lerp(-0.95, e[2] + rz, tb); lp.flick = lerp(0.34, 0.1, tb);
-      if (cur.crack > 0.01 && sp === 'door') { const c = cur.crack * (st.lantern ? 1 : 0.4); lp.power = lerp(lp.power, 0.55, c); lp.reach = lerp(lp.reach, 2.6, c); lp.at[0] = lerp(lp.at[0], -1.25, c); lp.at[1] = lerp(lp.at[1], 1.15, c); lp.at[2] = lerp(lp.at[2], 0.62, c); } }      // what falls back off the snow lights the whole inside of the open door, and the floor before it
+      if (cur.crack > 0.01 && sp === 'door') { const c = cur.crack * (0.4 + 0.6 * cur.beam); lp.power = lerp(lp.power, 0.55, c); lp.reach = lerp(lp.reach, 2.6, c); lp.at[0] = lerp(lp.at[0], -1.25, c); lp.at[1] = lerp(lp.at[1], 1.15, c); lp.at[2] = lerp(lp.at[2], 0.62, c); } }      // what falls back off the snow lights the whole inside of the open door, and the floor before it
      it.hearth.flick = 0.3 + 0.24 * s + 0.2 * (1 - f); it.bellows.glowing = 0.4 + 0.6 * f; it.logs.glowing = 0.35 + 0.6 * f + 0.3 * blow; it.coals.glowing = 0.55 + 0.4 * f + 0.4 * blow + G.wave(t * 1.3, 8) * 0.07; it.sparks.hide = !(bel || blow > 0.1 || sparkT > t); it.embers.hide = f < 0.06; it.chimneyL.on = 0.25 + 0.6 * f; it.smoke.hide = f < 0.1;
     it.flue.hide = cur.soot < 0.03; it.flue.n = Math.round(70 * cur.soot);
     /* door: the crack, somebody pushing, the feet in the light underneath. The handle never turns by itself */
@@ -644,7 +645,7 @@
     const calmS = 1 - s; it.snowR.n = Math.round(620 * calmS); it.snowL.n = Math.round(560 * calmS); it.snowT.n = Math.round(260 * calmS); for (const [n, c] of [[it.stormR, 2100], [it.stormL, 1700], [it.stormT, 800]]) { n.n = Math.round(c * s); n.hide = s < 0.01; }
     for (let i = 0; i < it.firs.length; i++) { const n = it.firs[i]; n.rot[2] = G.wave(t * (0.35 + 0.5 * s), i) * (0.7 + 3.2 * s) + 2.4 * s; n.rot[0] = G.wave(t * 0.4, i + 40) * (0.5 + 1.6 * s); }
     S.fog.level = lerp(lerp(0.13, 0.2, s), 0.5, d); S.fog.by = lerp(0.032, 0.075, s) * (1 - 0.4 * d); S.fog.from = lerp(7, 5, s); S.fog.ramp = S.sky.ramp = d > 0 ? 'dawn' : 'sky';
-    const sky = S.sky; sky.top = lerp(lerp(0.13, 0.17, s), 0.42, d); sky.low = lerp(lerp(0.24, 0.23, s), 0.86, d); sky.stars = d > 0.3 ? 0 : 0.8 * (1 - s) * (1 - d * 3); sky.moon.light = lerp(1, 0.55, s); sky.moon.to = [moonSky[0], lerp(moonSky[1], -0.25, clamp(d * 1.6, 0, 1)), moonSky[2]]; S.moon.to = d > 0 ? [lerp(moonTo[0], 0.8, d), lerp(moonTo[1], 0.31, d), lerp(moonTo[2], 0.46, d)] : moonTo;
+    const sky = S.sky; sky.top = lerp(lerp(0.13, 0.17, s), 0.42, d); sky.low = lerp(lerp(0.24, 0.23, s), 0.86, d); sky.stars = d > 0.3 ? 0 : 0.8 * (1 - s) * (1 - d * 3); sky.moon.light = lerp(1, 0.55, s); skyAt = [sky.top, sky.low, sky.stars, sky.moon.light]; sky.moon.to = [moonSky[0], lerp(moonSky[1], -0.25, clamp(d * 1.6, 0, 1)), moonSky[2]]; S.moon.to = d > 0 ? [lerp(moonTo[0], 0.8, d), lerp(moonTo[1], 0.31, d), lerp(moonTo[2], 0.46, d)] : moonTo;
     it.labLamp.rot[2] = Math.sin(t * 1.7) * 9; it.labLamp.rot[0] = Math.sin(t * 1.31 + 1) * 5; { const a = it.labLamp.rot[2] / DEG, b = it.labLamp.rot[0] / DEG; it.labL.at[0] = 0.25 + Math.sin(a) * 0.54; it.labL.at[1] = LAB + 2.8 - 0.56; it.labL.at[2] = 0.8 - Math.sin(b) * 0.54; } it.labL.on = G.wave(t * 1.1, 77) > 0.72 ? 0.25 + 0.6 * G.hash(Math.floor(t * 18), 7) : 1; it.straps.rot[2] = Math.sin(t * 1.2) * 1.5;
     lights(t);
   }
@@ -653,7 +654,7 @@
     let L = it.headL; const a = set.figs.brace, b = set.figs.resurfacer; it.beamL.on = L.on = 0;
     if (b && !b.hide && b.place && b.place !== 'chimney') { const y = b.rot[1] / DEG; L.at[0] = b.at[0] + Math.sin(y) * 2.3; L.at[1] = b.at[1] + 0.8; L.at[2] = b.at[2] + Math.cos(y) * 2.3; L.power = 1.3; L.reach = 9; L.warm = 0.5; L.on = 1; }
     if (b && !b.hide && b.place === 'chimney') { L.at[0] = 0; L.at[1] = 0.86; L.at[2] = -2.05; L.power = 0.12; L.reach = 2.4; L.warm = 0.2; L.on = 1; }
-    L = it.beamL; if (a && !a.hide && (a.place === 'path' || a.place === 'door' || a.place === 'face')) { const y = a.rot[1] / DEG; L.at[0] = a.at[0] + Math.sin(y) * 0.5; L.at[1] = a.at[1] + 1.8; L.at[2] = a.at[2] + Math.cos(y) * 0.5; L.power = 0.3; L.reach = 5; L.warm = 0.1; L.on = 1; }
+    L = it.beamL; if (a && !a.hide && (a.place === 'path' || a.place === 'door' || a.place === 'face')) { const y = a.rot[1] / DEG; L.at[0] = a.at[0] + Math.sin(y) * 0.5; L.at[1] = a.at[1] + 1.8; L.at[2] = a.at[2] + Math.cos(y) * 0.5; L.power = 0.3 * (rise > 0 ? 1 : clamp(cur.beam + cur.dawn, 0.06, 1)); L.reach = 5; L.warm = 0.1; L.on = 1; }
   }
 
   let sparkT = 0;
@@ -663,7 +664,7 @@
   const want = { L: { p: [0, 0, 0], r: [0, 0, 0], e: [0, 0, 0], s: 'grip' }, R: { p: [0, 0, 0], r: [0, 0, 0], e: [0, 0, 0], s: 'grip' } };
   const put3 = (o, a, b, c) => { o[0] = a; o[1] = b; o[2] = c; };
   function body(dt, t, at, walking) {
-    const L = want.L, R = want.R, u = clamp(st.u, 0, 1), use = st.use, tab = rise > 0; let lampOn = st.lantern && !tab;
+    const L = want.L, R = want.R, u = clamp(st.u, 0, 1), use = st.use, tab = rise > 0; let lampOn = false;
     put3(L.p, -0.34, -0.95, -0.3); put3(L.r, 0, 0, 0); put3(L.e, -0.42, -1.3, 0); L.s = 'grip'; put3(R.p, 0.34, -0.95, -0.3); put3(R.r, 0, 0, 0); put3(R.e, 0.42, -1.3, 0); R.s = 'grip'; hands.log.hide = true; hands.bellows.node.hide = true; it.flying.hide = true; it.bellows.hide = use === 'bellows';
     if (at === 'door' && use === 'door') { view([-2.365, 1.46 + G.wave(t * 5, 1) * 0.008 * cur.push, 0.21], L.p); put3(L.r, 82, 14, 0); put3(L.e, -0.34, -0.42, -0.12); L.s = 'flat'; view([-2.365, 1.27, -0.2], R.p); put3(R.r, 80, -12, 0); put3(R.e, 0.36, -0.46, -0.1); R.s = 'flat'; lampOn = false; }
     else if (at === 'door' && (cur.crack > 0.02 || st.crack > 0)) { const a = it.door.rot[1] / DEG; view([-2.47 - Math.sin(a) * 0.86 + Math.cos(a) * 0.1, 1.02, 0.485 - Math.cos(a) * 0.86 - Math.sin(a) * -0.1], L.p); L.p[1] -= 0.005; put3(L.r, 0, -90, -90); put3(L.e, -0.3, -0.6, -0.1); }
@@ -679,14 +680,16 @@
       put3(L.r, 0, -8, 112); put3(R.r, 0, 8, -66); put3(L.e, -0.36, -0.55, 0.1); put3(R.e, 0.42, -0.42, 0.12); lampOn = false;
     }
     if (tab) { const B_ = tabletAt(); const y = B_.y - B_.h * 0.14, z = B_.z - 0.14 * B_.h * Math.sin(B_.tilt / DEG) + 0.012; put3(L.p, B_.x0, y, z); put3(R.p, B_.x1, y, z); put3(L.r, B_.tilt, 0, 0); put3(R.r, B_.tilt, 0, 0); put3(L.e, B_.x0 - 0.16, y - 0.5, -0.12); put3(R.e, B_.x1 + 0.16, y - 0.5, -0.12); L.s = R.s = 'hold'; }
+    /* no hands in the picture, but for the wood. What they would hold works by itself */
+    if (use !== 'log') { put3(L.p, -0.34, -0.95, -0.3); put3(R.p, 0.34, -0.95, -0.3); } lampOn = false;
     for (const k of ['L', 'R']) { const h = hands[k], w = want[k], low = w.p[1] < -0.9; if (!low && h.p[1] < -0.8 && !tab) put3(h.p, w.p[0] * 1.2, w.p[1] - 0.5, w.p[2] + 0.12), put3(h.e, w.e[0], w.e[1] - 0.4, w.e[2]); const q = !V6.motion || dt === 0 || tab ? 1 : 1 - Math.exp(-(low ? 9 : 17) * dt); for (let i = 0; i < 3; i++) { h.p[i] += (w.p[i] - h.p[i]) * q; h.e[i] += (w.e[i] - h.e[i]) * q; h.r[i] = w.s === h.shape && !low ? h.r[i] + (w.r[i] - h.r[i]) * q : low ? h.r[i] : w.r[i]; } if (!low) h.shape = w.s; poseHand(h); }
 
-    /* the lantern in his right hand. It follows the pointer a little, so the shadows on the wall move with it */
+    /* the flashlight: only its light is seen. It comes from a little under the eyes and follows the pointer, so the shadows on the wall move with it */
     const l = hands.lamp, c = at === 'door' ? cur.crack : 0, by = walking && V6.motion ? 1 : 0, q = !V6.motion || dt === 0 ? 1 : 1 - Math.exp(-12 * dt); swingL += ((by ? Math.sin(t * 6.04) * 0.02 : 0) - swingL) * Math.min(1, dt * 8 + (dt ? 0 : 1));
-    const cw = at === 'window' ? cur.beam : 0, hh = 0.52 * Math.tan(cam.fov / 2 / DEG), lx = lerp(lerp(Math.min(0.31, hh * W / H * 0.7), 0.03, c), 0.2, cw) + lkx * 0.2 + swingL, foot = set.area ? hh * (1 - 2 * (set.area.y + set.area.h + 6) / H) + 0.062 : -9, ly = (lampOn ? lerp(lerp(Math.max(-Math.max(0.235, hh * 0.62), Math.min(-0.12, foot)), -0.29, c), -0.215, cw) - lky * 0.09 : -0.78) + (by ? Math.abs(Math.sin(t * 6.04)) * -0.012 : 0), lz = lerp(lerp(-0.52, -0.62, c), -0.66, cw); l.p[0] += (lx - l.p[0]) * q; l.p[1] += (ly - l.p[1]) * q; l.p[2] += (lz - l.p[2]) * q; l.node.hide = l.p[1] < -0.7 || !st.lantern; put3(l.node.at, l.p[0], l.p[1], l.p[2]); l.node.rot[1] = lerp(14, 4, c) - lkx * 14; l.node.rot[2] = swingL * 240; l.node.rot[0] = 4 + lky * 6;
+    const cw = at === 'window' ? cur.beam : 0, hh = 0.52 * Math.tan(cam.fov / 2 / DEG), lx = lerp(lerp(Math.min(0.31, hh * W / H * 0.7), 0.03, c), 0.2, cw) + lkx * 0.2 + swingL, foot = set.area ? hh * (1 - 2 * (set.area.y + set.area.h + 6) / H) + 0.062 : -9, ly = (lampOn ? lerp(lerp(Math.max(-Math.max(0.235, hh * 0.62), Math.min(-0.12, foot)), -0.29, c), -0.215, cw) - lky * 0.09 : -0.78) + (by ? Math.abs(Math.sin(t * 6.04)) * -0.012 : 0), lz = lerp(lerp(-0.52, -0.62, c), -0.66, cw); l.p[0] += (lx - l.p[0]) * q; l.p[1] += (ly - l.p[1]) * q; l.p[2] += (lz - l.p[2]) * q; l.node.hide = true; put3(l.node.at, l.p[0], l.p[1], l.p[2]); l.node.rot[1] = lerp(14, 4, c) - lkx * 14; l.node.rot[2] = swingL * 240; l.node.rot[0] = 4 + lky * 6;
     if (!l.node.hide && hands.R.p[1] < -0.8) { const h = hands.R; h.lamp = true; put3(h.p, l.p[0] + 0.012, l.p[1] - 0.02, l.p[2] + 0.185); put3(h.r, 0, 6, 86); h.shape = 'grip'; put3(h.e, l.p[0] + 0.16, l.p[1] - 0.42, 0.06); poseHand(h); put3(h.p, h.side * 0.34, -0.95, -0.3); }
-    const spot = S.spot, on = cur.beam * (st.lantern ? 1 : 0) * (V6.motion ? 0.94 + 0.06 * G.wave(t * 8, 15) : 1) * blink; spot.on = on; l.lens.glowing = on; { const w = V6.motion ? G.wave(t * 3.1, 17) * 0.09 : 0; l.vent.glowing = 0.62 + w + 0.8 * on; l.flame.glowing = 0.8 + w + 0.2 * on; l.flame.scale = [1, 0.8 + 0.5 * on + w, 1]; } l.body.glowing = 0.74 + 0.26 * (1 - smooth(st.p * 1.5)) + 0.12 * on; hands.R.grip.glowing = hands.R.arm.glowing = hands.R.p[1] < -0.8 && !l.node.hide ? l.body.glowing : 0; const P = VIEW[at] || VIEW.middle, far = at === 'door' && c > 0.3 ? 9 : at === 'window' ? 4 : 2.2; const bk = set.figs.backup, br = set.figs.brace, out = at === 'window' && bk && !bk.hide && bk.place && bk.place !== 'glass' && bk.place !== 'couch' ? bk : at === 'door' && br && !br.hide && (br.place === 'path' || br.place === 'face') ? br : null; spot.power = at === 'door' ? lerp(1.2, 15, c * c) : at === 'window' ? (bk && !bk.hide && bk.place === 'glass' ? 1.6 : 5.5) : 5; spot.reach = at === 'door' || at === 'window' ? 26 : 16; spot.cone = at === 'door' ? 13 + 11 * c : 16;
-    cam.from(l.p[0], l.p[1], -l.p[2] + 0.08, spot.at); if (at && P.aim && !lkOn()) { put3(tmp, P.aim[0], P.aim[1], P.aim[2]); if (out && out.place === 'face') { out.where('head', FACE, tmp); spot.cone = 15; } else if (out) put3(tmp, out.at[0], out.at[1] + 1.1, out.at[2]); else if (at === 'window') put3(tmp, 9, 0.2, 0.5); else if (c > 0.05) put3(tmp, -9, 0.9, pathZ(-9) * 0.4 - 0.1); } else { cam.dir(tmp2); const h = Math.tan(cam.fov / 2 / DEG), rx = lkx * h * W / H * 0.75, uy = -lky * h * 0.75; cam.from(rx * far, uy * far, far, tmp); } spot.dir[0] = tmp[0] - spot.at[0]; spot.dir[1] = tmp[1] - spot.at[1]; spot.dir[2] = tmp[2] - spot.at[2];
+    const spot = S.spot, on = cur.beam * (V6.motion ? 0.94 + 0.06 * G.wave(t * 8, 15) : 1) * blink; spot.on = on; l.lens.glowing = on; { const w = V6.motion ? G.wave(t * 3.1, 17) * 0.09 : 0; l.vent.glowing = 0.62 + w + 0.8 * on; l.flame.glowing = 0.8 + w + 0.2 * on; l.flame.scale = [1, 0.8 + 0.5 * on + w, 1]; } l.body.glowing = 0.74 + 0.26 * (1 - smooth(st.p * 1.5)) + 0.12 * on; hands.R.grip.glowing = hands.R.arm.glowing = hands.R.p[1] < -0.8 && !l.node.hide ? l.body.glowing : 0; const P = VIEW[at] || VIEW.middle, far = at === 'door' && c > 0.3 ? 9 : at === 'window' ? 4 : 2.2; const bk = set.figs.backup, br = set.figs.brace, out = at === 'window' && bk && !bk.hide && bk.place && bk.place !== 'glass' && bk.place !== 'couch' ? bk : at === 'door' && br && !br.hide && (br.place === 'path' || br.place === 'face') ? br : null; spot.power = at === 'door' ? lerp(1.2, 15, c * c) : at === 'window' ? (bk && !bk.hide && bk.place === 'glass' ? 1.6 : 5.5) : 5; spot.reach = at === 'door' || at === 'window' ? 26 : 16; spot.cone = at === 'door' ? 13 + 11 * c : 16;
+    cam.from(0.14 + lkx * 0.1, -0.2, 0.3, spot.at); if (at && P.aim && !lkOn()) { put3(tmp, P.aim[0], P.aim[1], P.aim[2]); if (out && out.place === 'face') { out.where('head', FACE, tmp); spot.cone = 15; } else if (out) put3(tmp, out.at[0], out.at[1] + 1.1, out.at[2]); else if (at === 'window') put3(tmp, 9, 0.2, 0.5); else if (c > 0.05) put3(tmp, -9, 0.9, pathZ(-9) * 0.4 - 0.1); } else { cam.dir(tmp2); const h = Math.tan(cam.fov / 2 / DEG), rx = lkx * h * W / H * 0.75, uy = -lky * h * 0.75; cam.from(rx * far, uy * far, far, tmp); } spot.dir[0] = tmp[0] - spot.at[0]; spot.dir[1] = tmp[1] - spot.at[1]; spot.dir[2] = tmp[2] - spot.at[2];
     if (at === 'window' && spot.dir[0] > 0.5 && spot.at[0] < 2.72) { const k2 = (2.72 - spot.at[0]) / spot.dir[0]; for (let i = 0; i < 3; i++) spot.at[i] += spot.dir[i] * k2; const d = Math.hypot(tmp[0] - spot.at[0], tmp[1] - spot.at[1], tmp[2] - spot.at[2]); spot.cone = out ? clamp(Math.atan(1.05 / d) * DEG + 3, 14, 36) : 20; spot.core = spot.cone * 0.4; } else spot.core = 6;      // it shines from the pane on: what is lit is outside, and not the frost and the frame
     if (out && c + cur.beam > 0.5) { const d2 = (tmp[0] - spot.at[0]) ** 2 + (tmp[1] - spot.at[1]) ** 2 + (tmp[2] - spot.at[2]) ** 2; spot.power = Math.min(spot.power, (at === 'door' ? 0.3 : 0.27) * (d2 + 0.35)); }      // no more than makes a white thing pale: a face in the beam has to be read
 
@@ -760,13 +763,13 @@
   const fo = {}, gone = { brace: 0 }, cu = { u: 0 };
   set.follow = function (R) {
     const y = R.you, tb = R.tablet, b = R.backup, k = R.brace, c = R.case, r = R.resurfacer, h = y.hold, wind = h === 'wind', f = h === 'door' ? k : h === 'shutters' ? b : h === 'bellows' ? r : null, o = fo; o.spot = y.spot; o.p = y.p; o.goal = y.goal; o.use = wind ? null : h; o.u = h === 'log' ? y.done : f && f.need ? clamp(f.held / f.need, 0, 1) : 0; o.wind = wind ? 1 : 0;
-    o.beam = y.beam && !h && !tb.want ? 1 : 0; o.crack = y.open; o.shutters = h === 'shutters' ? 1 : 0; o.fire = R.fire; o.swing = R.wound <= 0 ? null : R.swing; o.wound = R.wound; o.tablet = tb.want ? 1 : 0; o.cam = tb.cam; o.charge = tb.charge; o.dead = tb.black; o.storm = R.storm; o.hour = R.clock ? R.clock.h : R.lesson ? -1 : R.hour; if (R.clock) o.clock = R.clock.text.split(' ')[0]; o.lamp = R.lesson && R.lesson.id !== 'end' ? 1 : 0;
+    o.beam = y.beam && !h && !tb.want ? 1 : 0; o.crack = y.open; o.shutters = h === 'shutters' ? 1 : 0; o.fire = R.fire; o.swing = R.wound <= 0 ? null : R.swing; o.wound = R.wound; o.tablet = tb.want ? 1 : 0; o.cam = tb.cam; o.charge = tb.charge; o.dead = tb.black; o.storm = R.storm; o.hour = R.clock ? R.clock.h : R.lesson ? -1 : R.hour; if (R.clock) o.clock = R.clock.face; o.lamp = R.lesson && R.lesson.id !== 'end' ? 1 : 0;
     o.feet = k.place === 'door' ? 1 : 0; o.soot = r.there ? 1 : r.place === 'roof' ? 0.18 : 0; o.couch = R.scare === 'couch'; o.mask = R.scare === 'mask'; o.stranger = R.scare === 'extra'; o.breath = R.scare === 'breath' ? 1 : 0; set.state(o);
     if (!k.isLit) gone.brace = k.place === 'path' && k.wait > -1 ? k.since / Math.max(0.01, k.since + Math.max(0, k.wait)) : 0; const back = b.isLit ? (b.lit > 0.74 ? 'back' : 'lit') : null, rec = k.isLit && k.place === 'path' ? (k.lit < 0.42 ? 'seen' : 'recoil') : null;
     stand('backup', b.place, back); stand('brace', k.place === 'door' && y.spot === 'door' ? 'face' : k.place, rec, gone.brace); stand('resurfacer', r.place, null, r.place === 'rink' ? (T0 / 21) % 1 : r.there ? smooth(r.since / 1.4) : 1);
     caseOut = c.place === 'loose'; cu.u = c.out; if (!caseOut) set.put('case', 'shut'); else set.put('case', c.out < 1 ? 'out' : c.hide, cu); going(); return set;
   };
-  /* how one goes that he can see: the machine pulls itself back up the chimney; and when the light has sent one away, the lantern dies for a moment, and
+  /* how one goes that he can see: the machine pulls itself back up the chimney; and when the light has sent one away, the light dies for a moment, and
      when it is back nobody is there. Without motion they are just gone */
   const leave = { id: null, at: 0, place: null, pose: null }, goes = { u: 1, pose: 'recoil', secs: 0.34 }; let blink = 1;
   function going() {
@@ -776,7 +779,7 @@
     if (u < 0.09) set.put(leave.id, leave.place, leave); blink = u < 0.04 ? 0.4 : u < 0.3 ? 0 : u < 0.35 ? 0.7 : u < 0.41 ? 0.15 : 1;
   }
   const stands = { u: 0, pose: null };
-  function stand(id, place, pose, u) { stands.u = u; stands.pose = pose || null; const m = set.put(id, place, stands); if (id === 'brace') m.shade = place === 'path' ? 0.35 : 1; else if (id === 'backup') m.shade = place === 'snow' ? lerp(6, 1.4, cur.beam) : 1; }      // on the path it is a dark thing on pale snow, from the door and from the camera. The Backup on the snow has black firs behind it: the moon gets on its mask and its shoulders until the lantern does
+  function stand(id, place, pose, u) { stands.u = u; stands.pose = pose || null; const m = set.put(id, place, stands); const lit = clamp(cur.beam + cur.dawn, 0, 1); if (id === 'brace') m.shade = place === 'path' ? lerp(rise > 0 ? 0.35 : 0.08, 0.35, lit) : place === 'face' || place === 'door' ? lerp(0.1, 1, lit) : 1; else if (id === 'backup') m.shade = place === 'snow' ? lerp(0.1, 1.4, lit) : place === 'glass' ? lerp(0.16, 1, lit) : 1; }      // on the path it is a dark thing on pale snow, from the door and from the camera. The Backup on the snow has black firs behind it: the moon gets on its mask and its shoulders until the lantern does
 
   /* the Case on the table: a kick from inside lifts it, and the metronome beside it jumps; when it has gone there is a pale place, and the red lining on the floor */
   function loose(t) {
@@ -820,7 +823,7 @@
   function tabletAt() {                           // the same rectangle, in metres before the eye; while it rises it is lower and tipped
     const b = tabletPx(), D = 0.46, k = 2 * D * Math.tan(cam.fov / 2 / DEG) / H, e = 1 - Math.pow(1 - rise, 3), o = TV_; o.w = b.w * k; o.h = b.h * k; o.x = (b.x + b.w / 2 - W / 2) * k; o.y = (H / 2 - b.y - b.h / 2) * k - (1 - e) * (o.h * 0.75 + H * k * 0.42); o.z = -D; o.tilt = -62 * (1 - e); o.x0 = o.x - o.w / 2; o.x1 = o.x + o.w / 2; o.sx = (b.sx + b.sw / 2 - W / 2) * k; o.sw = b.sw * k; o.sh = b.sh * k; o.sy = (b.y + b.h / 2 - b.sy - b.sh / 2) * k; return o;
   }
-  const hourWord = h => { if (h < 0) return '11 p.m.'; const n = Math.floor(clamp(h, 0, 6)); return (n === 0 ? 12 : n) + ' a.m.'; };
+  const hourWord = h => { if (h < 0) return '11 PM'; const n = Math.floor(clamp(h, 0, 6)); return (n === 0 ? 12 : n) + ' AM'; };
   function drawTablet(g) {
     const P = V6.PAL, b = tabletPx(), sl = P.slate, dead = st.dead || st.charge <= 0; if (!camSurf || camSurf.W !== b.sw || camSurf.H !== b.sh) { camSurf = G.surface(b.sw, b.sh); camAge = 9; }
     if (dead) { g.r(b.sx, b.sy, b.sw, b.sh, sl[0]); const x = b.sx + (b.sw >> 1) - 13, y = b.sy + (b.sh >> 1) - 7; if (!V6.motion || (T0 % 1.4) < 0.9) { g.box(x, y, 25, 13, P.flame[1]); g.r(x + 25, y + 4, 2, 5, P.flame[1]); g.r(x + 2, y + 2, 2, 9, P.flame[1]); } camWas = ''; }
@@ -836,7 +839,7 @@
     }
     for (const [x, y] of [[b.sx, b.sy], [b.sx + b.sw - 1, b.sy], [b.sx, b.sy + b.sh - 1], [b.sx + b.sw - 1, b.sy + b.sh - 1]]) g.p(x, y, sl[0]);
     /* the clock and the charge over the screen */
-    const ty = b.y + 5, lit = dead ? sl[3] : sl[6]; g.text(st.clock ? st.clock + (st.hour < 0 ? ' p.m.' : ' a.m.') : hourWord(st.hour), b.sx + 1, ty, lit); const n = 10, cw = n * 3 + 3, cx = b.sx + b.sw - cw - 3, c = clamp(st.charge, 0, 1), low = c < 0.25; g.box(cx, ty - 1, cw, 9, lit); g.r(cx + cw, ty + 1, 2, 5, lit); const full = Math.ceil(c * n - 0.001); for (let i = 0; i < full; i++) if (!(low && V6.motion && (T0 % 0.5) < 0.25 && !dead)) g.r(cx + 2 + i * 3, ty + 1, 2, 5, low ? P.flame[2] : lit);
+    const ty = b.y + 5, lit = dead ? sl[3] : sl[6]; g.text(st.clock || hourWord(st.hour), b.sx + 1, ty, lit); const n = 10, cw = n * 3 + 3, cx = b.sx + b.sw - cw - 3, c = clamp(st.charge, 0, 1), low = c < 0.25; g.box(cx, ty - 1, cw, 9, lit); g.r(cx + cw, ty + 1, 2, 5, lit); const full = Math.ceil(c * n - 0.001); for (let i = 0; i < full; i++) if (!(low && V6.motion && (T0 % 0.5) < 0.25 && !dead)) g.r(cx + 2 + i * 3, ty + 1, 2, 5, low ? P.flame[2] : lit);
     /* five keys */
     for (const q of b.keys) { const me = q.id === st.cam && !dead, dn = me ? 1 : 0; g.rr(q.x, q.y, q.w, q.h + 1, sl[0]); if (!me) g.rr(q.x, q.y + 1, q.w, q.h - 1, sl[1]); g.rr(q.x, q.y + dn, q.w, q.h - 1 - dn, me ? P.flame[3] : sl[2]); g.hl(q.x + 1, q.y + dn, q.w - 2, me ? P.flame[4] : sl[3]); g.text(set.camNames[q.id], q.x + (q.w >> 1), q.y + ((q.h - 9) >> 1) + dn, me ? P.ink : dead ? sl[4] : sl[7], { align: 'center' }); }
   }
@@ -865,16 +868,17 @@
     if (rise > 0) { const b = tabletAt(), s = b.tilt / DEG, z = -b.z - b.h / 2 * Math.sin(s); if (z > 0.05) m.top = H / 2 - (b.y + b.h / 2 * Math.cos(s)) / z * H / 2 / Math.tan(cam.fov / 2 / DEG); }      // the tablet on its way up goes in front of it
   }
   function digits(g, m) {
-    if (!m.on) return; const s = st.clock, ring = ringing(), P = V6.PAL.flame; if (ring && V6.motion && (T0 % 0.5) > 0.32) return;
+    if (!m.on) return; const s = String(parseInt(st.clock, 10) || 12), pm = /p/i.test(st.clock), ring = ringing(), P = V6.PAL.flame; if (ring && V6.motion && (T0 % 0.5) > 0.32) return;
     const h = Math.max(7, Math.round(m.uy * 0.118)), k = m.rx / m.uy, t = Math.max(1, Math.round(h / 8.5)), tx = Math.max(1, Math.round(h * 0.17 * k)), c = V6.col(ring ? P[4] : P[3]), mid = (h - t) >> 1, room = m.rx * (set.clockW - 0.056) - 4;
-    /* before the hour's second digit stands a 1 or nothing, so that 1 has only its own width; any other 1 stands in the middle of its place, with as much room on both sides, and nothing moves when a minute passes. All of it always stays two pixels clear of the rim */
-    const lone = s.length > 4 && s[0] === '1', n = s.length - 1; let w = Math.max(3, Math.round(h * 0.6 * k)), gap = Math.max(1, Math.round(h * 0.2 * k)), wide; for (;;) { wide = (lone ? n - 1 : n) * w + (lone ? 2 : 1) * tx + n * gap; if (wide <= room || gap + w <= 4) break; if (gap > 2 || w <= 3) gap--; else w--; }
+    /* the hour, and after it a small AM or PM if there's room for it. The 1 of 10, 11, and 12 has only its own width */
+    const w = Math.max(3, Math.round(h * 0.6 * k)), gap = Math.max(1, Math.round(h * 0.2 * k)), one = i => s[i] === '1', num = [...s].reduce((a, _, i) => a + (one(i) ? tx : w) + (i ? gap : 0), 0), q = Math.max(1, Math.round(h / 12)), lw = 9 * q, lh = Math.max(5, Math.round(h * 0.5)), small = num + 2 * gap + lw <= room, wide = num + (small ? 2 * gap + lw : 0);
     const x0 = Math.round(m.x - wide / 2), y0 = Math.round(m.y - h / 2), sl = m.ry / m.rx, sk = -m.ux / m.uy;
     const bar = (u, v, a, b) => { for (let i = 0; i < a; i++) { const x = u + i, dy = Math.round((x - wide / 2) * sl); for (let j = 0; j < b; j++) { const y = y0 + v + j + dy; if (y < m.top) g.p(x0 + x + Math.round((v + j - h / 2) * sk), y, c); } } };
     let u = 0; for (let i = 0; i < s.length; i++) {
-      if (s[i] === ':') { const q = Math.max(1, Math.round(h * 0.26)); bar(u, q, tx, t); bar(u, h - q - t, tx, t); u += tx + gap; continue; } const d = DIG[s.charCodeAt(i) - 48]; if (d === undefined) continue; if (s[i] === '1') { const one = !i && lone; bar(one ? 0 : u + ((w - tx) >> 1), 0, tx, h); u += (one ? tx : w) + gap; continue; }
+      if (one(i)) { bar(u, 0, tx, h); u += tx + gap; continue; } const d = DIG[s.charCodeAt(i) - 48];
       if (d & 1) bar(u, 0, w, t); if (d & 8) bar(u, mid, w, t); if (d & 64) bar(u, h - t, w, t); if (d & 2) bar(u, 0, tx, mid + t); if (d & 4) bar(u + w - tx, 0, tx, mid + t); if (d & 16) bar(u, mid, tx, h - mid); if (d & 32) bar(u + w - tx, mid, tx, h - mid); u += w + gap;
     }
+    if (small) { const a = num + 2 * gap, v = h - lh, hm = lh >> 1; bar(a, v, 3 * q, q); bar(a, v, q, lh); bar(a + 2 * q, v, q, pm ? hm + q : lh); bar(a, v + hm, 3 * q, q); bar(a + 4 * q, v, 5 * q, q); for (const e of [0, 2, 4]) bar(a + (4 + e) * q, v, q, e === 2 ? hm + q : lh); }
   }
 
   /* ================================================================ for mouse and finger
@@ -886,8 +890,8 @@
     fire: () => ({ fire: [[-0.6, 0.06, -1.72], [0.6, 0.98, -1.72]], basket: [[1.16, 0, -1.4], [1.76, 0.5, -1.4]], bellows: [[-1.28, 0.05, -1.5], [-0.96, 0.8, -1.3]] })
   };
   set.boxes = function (place) {
-    const o = {}; if (!S) return o; if (place === 'lantern') { const l = hands.lamp, p = l.p, k = H / 2 / Math.tan(cam.fov / 2 / DEG) / -p[2]; if (l.node.hide) return o; o.lantern = { x: W / 2 + p[0] * k - 0.075 * k, y: H / 2 - p[1] * k - 0.1 * k, w: 0.15 * k, h: 0.25 * k }; return o; } if (place === 'tablet') { const b = tabletPx(); o.screen = { x: b.sx, y: b.sy, w: b.sw, h: b.sh }; for (const q of b.keys) o[q.id] = b.side ? { x: q.x - 2, y: q.y - 1, w: q.w + 8, h: q.h + 2 } : { x: q.x - 1, y: b.sy + b.sh, w: q.w + 2, h: Math.min(H, b.y + b.h + 4) - b.sy - b.sh }; if (st.cam === 'cabin' && !st.dead && st.charge > 0) { const q = b.wind; o.wind = { x: q.x - 3, y: q.y - 3, w: q.w + 6, h: q.h + 6 }; } o.case = { x: b.x, y: b.y, w: b.w, h: b.h }; return o; }
-    const T = (THINGS[place || set.at] || THINGS.middle)(); for (const k in T) { const r = cam.rect(T[k][0], T[k][1]); if (r && r.w > 3 && r.h > 3) o[k] = r; } if ((place || set.at || 'middle') === 'middle') Object.assign(o, set.boxes('lantern')); return o;
+    const o = {}; if (!S) return o; if (place === 'tablet') { const b = tabletPx(); o.screen = { x: b.sx, y: b.sy, w: b.sw, h: b.sh }; for (const q of b.keys) o[q.id] = b.side ? { x: q.x - 2, y: q.y - 1, w: q.w + 8, h: q.h + 2 } : { x: q.x - 1, y: b.sy + b.sh, w: q.w + 2, h: Math.min(H, b.y + b.h + 4) - b.sy - b.sh }; if (st.cam === 'cabin' && !st.dead && st.charge > 0) { const q = b.wind; o.wind = { x: q.x - 3, y: q.y - 3, w: q.w + 6, h: q.h + 6 }; } o.case = { x: b.x, y: b.y, w: b.w, h: b.h }; return o; }
+    const T = (THINGS[place || set.at] || THINGS.middle)(); for (const k in T) { const r = cam.rect(T[k][0], T[k][1]); if (r && r.w > 3 && r.h > 3) o[k] = r; } return o;
   };
 
   /* ================================================================ the beginning, the end, and being caught */

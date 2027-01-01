@@ -32,6 +32,7 @@ html[data-view="games"]:not([data-game=""]) body { -webkit-user-select: none; us
   padding: calc(var(--t) * 3) calc(var(--t) * 4);
   line-height: var(--lh);
 }
+.game-bar[hidden] { display: none; }        /* a game without one: Escape pauses it, and its windows have the ways out (Night Shift) */
 .game-name { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .game-score { margin-left: auto; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .game-best { color: var(--sub); white-space: nowrap; }

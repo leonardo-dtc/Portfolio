@@ -10,8 +10,8 @@
    What each picture has to say within half a second, and how it says it:
      pond    the Backup is a big pale shape in the goal, on the ice, or right in front of the camera; if it isn't there, the net is empty and its tracks say which way it went
      path    a pale lane between black firs, and the Brace a black shape on it: the larger, the nearer. At the door it stands in the light of the lantern there, with its back to us
-     lab     the stand in the moonlight: with the Brace on it, or empty. If the Brace is nowhere in the lab, its door is open and wet steps lead out
-     roof    the chimney with thick smoke (the fire is over the pale stone), a thread of it, or none; the Resurfacer on the snow, and its ruts.
+     lab     the stand in the light from the window: with the Brace on it, or empty. If the Brace is nowhere in the lab, its door is open and wet steps lead out
+     roof    the chimney with thick smoke (the fire is well up), a thread of it, or none; the Resurfacer on the snow, and its ruts.
              While it is in the chimney it stands beside it with its pipe down the hole (px.figs.resurfacer.place says so), and no smoke comes out
      cabin   the metronome in front, its spring as a bright bar in the motor's box; the case beside it, or the empty place in the dust; himself from behind
 
@@ -108,15 +108,11 @@
   const UP = {}; for (const [a, b] of [[NI[0], NI[0]], [DEEP, WD[0]], [WD[0], WD[1]], [WD[1], WD[2]], [WD[2], WD[3]], [WD[3], WD[4]], [SL[0], SL[1]], [SL[1], SL[2]], [SL[2], SL[3]], [SL[3], SL[4]], [SL[4], SL[5]], [NI[2], WD[0]]]) UP[a] = b;
   function lift(s, q, lvl, steps) { const w = s.W, m = px.scratch(w, s.H); px.poly(m, q, 1, lvl === undefined ? undefined : { lvl }); for (let i = 0; i < m.buf.length; i++) if (m.buf[i]) { let c = s.buf[i]; for (let n = steps || 1; n > 0; n--) c = UP[c] || c; s.buf[i] = c; } px.free(m); }
 
-  /** the sky: bands that meet in dither, stars, and the moon if it is in this picture */
+  /** the sky: bands that meet in dither, and stars */
   function sky(s, w, y1, dawn, seed) {
     const L = dawn > 1 ? [DU[0], DU[1], DU[2], DU[3], DU[4], DU[5]] : dawn ? [NI[2], NI[4], NI[6], DU[1], DU[2], DU[3]] : [NI[1], NI[2], NI[3], NI[4], NI[5], NI[6]], n = L.length;
     for (let y = 0; y < y1; y++) { const f = y / y1 * n * 0.999, i = Math.floor(f), t = clamp((f - i - 0.6) / 0.4, 0, 1); for (let x = 0; x < w; x++) s.p(x, y, L[Math.min(n - 1, i + (t > bay(x, y) ? 1 : 0))]); }
     if (dawn < 2) { const r = V6.rng(seed), m = Math.round(w * y1 / 260); for (let i = 0; i < m; i++) { const x = Math.floor(r() * w), y = Math.floor(r() * y1 * 0.9), k = r(); s.p(x, y, k > 0.8 ? SL[8] : k > 0.45 ? SL[5] : SL[3]); } }
-  }
-  function moon(s, x, y, r) {
-    x = Math.round(x); y = Math.round(y); r = Math.max(3, Math.round(r)); for (let j = -r * 2; j <= r * 2; j++) for (let i = -r * 2; i <= r * 2; i++) { const d = Math.hypot(i, j) / r; if (d > 1.1 && d < 1.95 && (1.95 - d) * 0.55 > bay(x + i, y + j)) s.p(x + i, y + j, SL[2]); }
-    s.ell(x, y, r, r, SL[8]); s.ell(x - Math.round(r * 0.16), y - Math.round(r * 0.16), Math.round(r * 0.8), Math.round(r * 0.8), SL[9]); for (const [a, b, q] of [[-0.3, -0.2, 0.26], [0.32, 0.18, 0.2], [-0.1, 0.45, 0.16], [0.25, -0.45, 0.12]]) s.ell(x + Math.round(a * r), y + Math.round(b * r), Math.round(q * r), Math.max(0, Math.round(q * r * 0.8)), SL[7]);
   }
   /** snow in the air. Steps of a tenth of a second; storm: more of it, and it flies sideways */
   function flakes(g, w, h, t, storm, seed, top) {
@@ -154,13 +150,13 @@
   KEY.pond = v => Math.round(v.dawn * 2);
   PAINT.pond = (s, V, S, dawn) => {
     const w = V.w, h = V.h, k = V.S, r = V6.rng(11); s.clear(SL[4]);
-    const hz = x => V.at(-40 + x / w * 80, 0, 46)[1], hy = Math.round((hz(0) + hz(w)) / 2); sky(s, w, hy + 6 * k, +dawn, 5); if (+dawn < 2) moon(s, w * 0.775, h * 0.105, 5.6 * k);
+    const hz = x => V.at(-40 + x / w * 80, 0, 46)[1], hy = Math.round((hz(0) + hz(w)) / 2); sky(s, w, hy + 6 * k, +dawn, 5);
     /* the far wood: a black edge, then single firs before it */
     const edge = [0, hy + 9 * k]; for (let x = 0; x <= w + 4; x += Math.max(2, Math.round(2.4 * k))) edge.push(x, hz(x) - (2.5 + 5.5 * hash(Math.round(x / k), 4, 7) + 2 * Math.sin(x / k * 0.09)) * k); edge.push(w + 4, hy + 9 * k); px.poly(s, edge, +dawn ? NI[3] : NI[1]);
     /* the snow all round, and the pond in it */
     V.fill(s, [[-60, 0, 46], [60, 0, 46], [40, 0, 2.2], [-40, 0, 2.2]], SL[4]); const oval = (kx, kz, dz) => { const o = []; for (let i = 0; i < 56; i++) { const a = i / 56 * Math.PI * 2, q = 1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7); o.push([ICE.x + Math.cos(a) * ICE.rx * kx * q, 0, ICE.z + (dz || 0) + Math.sin(a) * ICE.rz * kz * q]); } return o; };
     V.fill(s, oval(1.18, 1.14), SL[5]); V.fill(s, oval(1.07, 1.05, 0.1), SL[6]); V.fill(s, oval(1.005, 1.0, 0.1), SL[1]); V.fill(s, oval(1, 0.985), SL[3]);
-    /* what lies in the ice: the wood upside down, the moon's road, old scratches */
+    /* what lies in the ice: the wood upside down, a pale streak of light, old scratches */
     for (let x = 0; x < w; x += Math.max(1, Math.round(k))) { const y0 = V.at(-40 + x / w * 80, 0, 19)[1], n = (4 + 13 * hash(Math.round(x / k) >> 1, 8, 3)) * k; for (let y = y0; y < y0 + n; y++) if (((y + x) | 0) % 3 && s.get(x, y) === SL[3]) s.p(x, y, SL[2]); }
     for (let i = 0; i < 70; i++) { const z = 6 + i * 0.185, q = V.at(4.3 + (z - 6) * 0.42 + (r() - 0.5) * 0.7, 0, z), n = near(2 + r() * 7, V.k(4, 0, z) / 40); dash(s, q[0] - n / 2, q[1], n, r() > 0.45 ? SL[6] : SL[8], [SL[3], SL[2]]); }
     for (let i = 0; i < 26; i++) { const a = r() * 6.28, x = ICE.x + (r() - 0.5) * 13, z = 6.4 + r() * 10; let q = V.at(x, 0, z); const c = r() > 0.5 ? SL[4] : SL[2]; for (let j = 1; j < 9; j++) { const t = V.at(x + Math.cos(a + j * 0.16) * j * 0.22, 0, z + Math.sin(a + j * 0.16) * j * 0.3); if (s.get(q[0], q[1]) === SL[3]) s.line(q[0], q[1], t[0], t[1], c); q = t; } }
@@ -188,7 +184,7 @@
   const NB = { id: 'case', place: 'stand', t: 0 };                          // behind the goal and clear of its post, on its four legs, with the dark ice behind its teeth
   LIVE.pond = (g, S, v, figs) => {
     const V = S.V, w = V.w, h = V.h, T = px.at(v.t, 8), k = V.S, back = has(figs, 'backup'), list = [];
-    /* the moon's road glitters */
+    /* the pale streak glitters */
     for (let i = 0; i < 12; i++) if (hash(i, Math.floor(T * 2), 5) > 0.55) { const z = 6.4 + i, q = V.at(4.3 + (z - 6) * 0.42 + (hash(i, 3, 3) - 0.5) * 0.5, 0, z); if ([SL[3], SL[6], SL[2]].indexOf(g.get(q[0], q[1])) >= 0) g.r(q[0], q[1], near(2, V.k(4, 0, z) / 50), 1, SL[9]); }
     /* its tracks: scratches over the ice, holes in the snow, from the net to where it is now (or on to the window) */
     if (!back || back.place !== 'net') { const to = !back ? [-1, 2.6] : POND[back.place] || POND.snow, a = [GOAL.x - 0.5, 7.7], way = smooth([a, [0.1, 6.6], POND.ice, [-1.15, 4.8], POND.snow, [-1.0, 2.6]], 5); for (let i = 1; i < way.length; i++) { if (way[i][1] < to[1] + 0.05) break; const s = i & 1 ? 0.17 : -0.17, dx = way[i][0] - way[i - 1][0], dz = way[i][1] - way[i - 1][1], l = Math.hypot(dx, dz) || 1, x = way[i][0] - dz / l * s, z = way[i][1] + dx / l * s, q = V.at(x, 0, z), m = V.k(x, 0, z), snow = z < 4.95; g.r(q[0] - m * 0.09, q[1] - m * 0.03, near(m * 0.2, 1), near(m * (snow ? 0.09 : 0.03), 1), snow ? SL[2] : SL[6]); if (snow) g.r(q[0] - m * 0.09, q[1] + near(m * 0.07, 1), near(m * 0.2, 1), 1, SL[8]); } }
@@ -211,7 +207,7 @@
     V.fill(s, [[-60, 0, 40], [60, 0, 40], [40, 0, 1.5], [-40, 0, 1.5]], SL[3]);
     for (let i = 0; i < 130; i++) { const x = -9 + r() * 16, z = 2.6 + Math.pow(r(), 1.5) * 16, q = V.at(x, 0, z), m = V.k(x, 0, z); dash(s, q[0], q[1], near(4 + r() * 10, m / 60), r() > 0.45 ? SL[4] : SL[2], [SL[3]]); dash(s, q[0] + 1, q[1] + 1, near(2 + r() * 5, m / 60), SL[5], [SL[4]]); }
     for (const [x, z, a, b] of [[-3.4, 4.3, 1.9, 0.5], [-1.2, 3.1, 1.7, 0.34], [0.4, 2.75, 1.2, 0.2], [-6, 6.3, 2.2, 0.8], [2, 6.6, 1.6, 0.6]]) { const o = []; for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2, n = 1 + 0.12 * Math.sin(t * 3 + x); o.push([x + Math.cos(t) * a * n, 0, z + Math.sin(t) * b * n]); } V.fill(s, o, SL[4]); V.fill(s, o.map(p => [x + (p[0] - x) * 0.8 - 0.1, 0, z + (p[2] - z) * 0.55 + b * 0.3]), SL[5]); }
-    /* the lane: trodden snow with the moon on it, a bank on each side */
+    /* the lane: trodden snow, a bank on each side */
     const way = smooth(LANE, 5), wide = t => 1.15 + 0.25 * Math.sin(t * 9); V.fill(s, [[-1.9, 0, 9.5], [-0.6, 0, 9.5], [0.2, 0, 15], [-0.6, 0, 24], [-1.5, 0, 34], [-6.5, 0, 34], [-4.8, 0, 22], [-3.2, 0, 14]], SL[5]); V.fill(s, ribbon(way, t => wide(t) + 0.75), SL[5]); V.fill(s, ribbon(way, t => wide(t) + 0.45), SL[7]); V.fill(s, ribbon(way, wide), SL[6]);
     { const F2 = [HUT.a[0] + HUT.d[0] * HUT.door - 0.724 * 0.95, HUT.a[1] + HUT.d[1] * HUT.door - 0.69 * 0.95], pool = (kx) => { const o = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; const n = kx * (1 + 0.07 * Math.sin(a * 3 + 0.6) + 0.04 * Math.sin(a * 5)); o.push([F2[0] + Math.cos(a) * 1.15 * n, 0, F2[1] + Math.sin(a) * 0.95 * n]); } return o; }; V.fill(s, pool(1.05), PL[4], { lvl: 0.4 }); V.fill(s, pool(0.92), PL[5], { lvl: 0.8 }); V.fill(s, pool(0.72), PL[5]); V.fill(s, pool(0.5), PL[6]); V.fill(s, pool(0.27), FL[4]);
       /* snow that somebody has walked through */ for (let i = 0; i < 26; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 0.95, q = V.at(F2[0] + Math.cos(a) * d * 1.1, 0, F2[1] + Math.sin(a) * d * 0.9), n = near(2 + r() * 4, k); dash(s, q[0], q[1], n, PL[4], [PL[5], PL[6], FL[4]]); dash(s, q[0], q[1] + 1, n, PL[7], [PL[5], PL[6]]); } }
@@ -260,7 +256,7 @@
     L.rect(s, -3, 0.95, LAB.X + 3, 0.06, TE[1]); R.rect(s, 0, 0.95, LAB.Z + 3, 0.06, TE[0]);
     Fl.rect(s, -3, -3, LAB.X + 3, LAB.Z + 3, SL[1]); for (let i = -4; i < 10; i++) for (let j = -4; j < 10; j++) if (hash(i, j, 3) > 0.72) Fl.rect(s, i * 0.5, j * 0.47, 0.5, 0.47, NI[3]); for (let i = -5; i <= 10; i++) { Fl.seg(s, i * 0.5, -2, i * 0.5, LAB.Z, SL[0]); Fl.seg(s, -2, i * 0.47, LAB.X, i * 0.47, SL[0]); }
     L.seg(s, -3, 0.02, LAB.X, 0.02, SL[0]); R.seg(s, 0, 0.02, LAB.Z, 0.02, SL[0]); { const a = L.at(LAB.X, 0), b = L.at(LAB.X, LAB.H); V.seg(s, a, b, NI[0]); L.seg(s, -3, LAB.H - 0.02, LAB.X, LAB.H - 0.02, SL[3]); }
-    /* the window and the moon in it; its light falls across the floor onto the stand */
+    /* the window; the light from it falls across the floor onto the stand */
     const wx = 2.2, wy = 1.3, ww = 1.3, wh = 1.1; L.rect(s, wx - 0.09, wy - 0.09, ww + 0.18, wh + 0.18, INK); L.rect(s, wx - 0.05, wy - 0.05, ww + 0.1, wh + 0.1, SL[7]); L.rect(s, wx, wy, ww, wh, dawn ? DU[2] : NI[5]); L.rect(s, wx, wy, ww, wh * 0.34, SL[5]); L.fill(s, [[wx, wy + wh * 0.34], [wx + 0.1, wy + 0.56], [wx + 0.22, wy + 0.42], [wx + 0.36, wy + 0.62], [wx + 0.52, wy + 0.44], [wx + 0.7, wy + 0.6], [wx + 0.86, wy + 0.42], [wx + 1.04, wy + 0.58], [wx + 1.2, wy + 0.44], [wx + ww, wy + 0.5], [wx + ww, wy + wh * 0.34]], NI[0]); { const q = L.px(wx + ww * 0.72, wy + wh * 0.76); if (dawn < 2) s.ell(q[0], q[1], near(2.1, k), near(2.1, k), SL[9]); }
     L.rect(s, wx + ww / 2 - 0.03, wy, 0.06, wh, SL[7]); L.rect(s, wx, wy + wh * 0.5, ww, 0.05, SL[7]); L.rect(s, wx - 0.16, wy - 0.16, ww + 0.32, 0.08, SL[8]);
     const beam = (g, x, z, c, o, kx) => { for (const i of [0, 1]) for (const j of [0, 1]) { const e = c === SL[5] ? 0.05 : 0, z0 = z - j * 0.98 - e, z1 = z0 - 0.9 + e; Fl.fill(g, [[x + i * 0.62 * kx - (z - z0) * 0.3, z0], [x + (i * 0.62 + 0.54) * kx - (z - z0) * 0.3, z0], [x + (i * 0.62 + 0.54) * kx - (z - z1) * 0.3, z1], [x + i * 0.62 * kx - (z - z1) * 0.3, z1]], c, o); } };
@@ -326,7 +322,7 @@
     const edge = [[0, 0], [W, 0], [W, len], [0, len]]; N.fill(s, edge, SL[5]); N.fill(s, [[0, 0], [W, 0], [W, 0.42], [W * 0.8, 0.55], [W * 0.5, 0.38], [W * 0.2, 0.6], [0, 0.4]], SL[7]); N.fill(s, [[0.0, len * 0.56], [1.2, len * 0.5], [2.6, len * 0.6], [4, len * 0.5], [5.4, len * 0.62], [W, len * 0.55], [W, len * 0.8], [5, len * 0.9], [3, len * 0.8], [1.4, len * 0.88], [0, len * 0.8]], SL[6]);
     for (let i = 0; i < 120; i++) { const u = r() * W, vv = r() * len, q = N.px(u, vv), c = s.get(q[0], q[1]); dash(s, q[0], q[1], near(3 + r() * 9, k), c === SL[5] ? (r() > 0.5 ? SL[4] : SL[6]) : c === SL[6] ? SL[7] : SL[8], [SL[5], SL[6], SL[7]]); }
     { const E = plane(V, [RF.x0, RF.y, RF.z], [1, 0, 0], [0, -1, 0]); E.rect(s, 0, -0.05, W, 0.24, SL[8]); E.rect(s, 0, 0.19, W, 0.1, DEEP); for (let i = 0; i < 26; i++) { const u = 0.1 + i * 0.28 + r() * 0.1, l = 0.12 + r() * 0.42; if (u < W - 0.1) E.fill(s, [[u, 0.16], [u + 0.09, 0.16], [u + 0.045, 0.16 + l]], SL[8]); } } V.seg(s, [RF.x0, 0, 0], [RF.x1, 0, 0], SL[9]); V.seg(s, [RF.x0, 0, 0], [RF.x0, RF.y, RF.z], SL[8]);
-    /* the chimney's shade on the snow, away from the moon */
+    /* the chimney's shade on the snow, away from the light */
     { const x = RF.cx, z = RF.cz; V.fill(s, [[x, roofY(z) + 0.01, z], [x + RF.cw, roofY(z) + 0.01, z], [x + RF.cw + 1.5, roofY(z - 1.5) + 0.01, z - 1.5], [x + 0.55 + RF.cw * 0.25, roofY(z - 1.5) + 0.01, z - 1.5]], SL[3]); }
     vignette(s);
     /* the chimney: rough stones, a snowy rim, and the hole */
@@ -342,10 +338,10 @@
     { const c = S.chimney, a = V.at(x - 0.1, t, Z + 0.1), b = V.at(x - 0.1, t, z - 0.1), d = V.at(X + 0.1, t, z - 0.1), i = V.at(x + 0.1, t, Z - 0.1), j = V.at(x + 0.1, t, z + 0.1), e = V.at(X - 0.1, t, z + 0.1), keep = V6.make(c.W, c.H, m => { m.push(-c.px, -c.py); px.poly(m, [a[0] - 1, a[1], i[0], i[1], j[0], j[1], e[0], e[1], d[0] + 1, d[1], d[0] + 9, h + 9, a[0] - 9, h + 9], 1); m.pop(); }); S.front = V6.make(c.W, c.H, m => m.blit(c, 0, 0)); for (let n = 0; n < keep.buf.length; n++) if (!keep.buf[n]) S.front.buf[n] = 0; S.front.px = c.px; S.front.py = c.py; }
     S.mouth = V.at((x + X) / 2, t, (z + Z) / 2); S.mk = V.k((x + X) / 2, t, (z + Z) / 2);
   };
-  /** smoke out of the chimney: one thick body of it while the fire is over the pale stone, a thread when it's lower, none when it's out */
+  /** smoke out of the chimney: one thick body of it while the fire is well up, a thread when it's low, none when it's out */
   function smoke(g, S, v, k) {
     const fire = v.fire, T = px.at(v.t, 8), w = 1 + v.storm, fall = 1 - v.storm * 0.45, [mx, my] = S.mouth; if (fire <= 0.02) return;
-    if (fire < (v.stone || 0.45)) { let x0 = mx, y0 = my; const n = 14, W = near(k * 1.5, 1); for (let i = 1; i <= n; i++) { const a = i / n, x1 = mx + (Math.pow(a, 1.5) * 30 * w + Math.sin(a * 9 - T * 1.5) * 4.5 * a) * k, y1 = my - a * 50 * k * fall, lvl = a > 0.8 ? 0.4 : a > 0.55 ? 0.7 : 1; for (let y = Math.round(y0); y > y1; y--) { const u = (y0 - y) / Math.max(1, y0 - y1), l = a > 0.6 ? W + 1 : W; for (let d = 0; d < l; d++) { const X = Math.round(lerp(x0, x1, u)) + d; if (lvl === 1 || V6.bay(X, y) < lvl) g.p(X, y, d ? SL[4] : SL[6]); } } x0 = x1; y0 = y1; } return; }
+    if (fire < LOW) { let x0 = mx, y0 = my; const n = 14, W = near(k * 1.5, 1); for (let i = 1; i <= n; i++) { const a = i / n, x1 = mx + (Math.pow(a, 1.5) * 30 * w + Math.sin(a * 9 - T * 1.5) * 4.5 * a) * k, y1 = my - a * 50 * k * fall, lvl = a > 0.8 ? 0.4 : a > 0.55 ? 0.7 : 1; for (let y = Math.round(y0); y > y1; y--) { const u = (y0 - y) / Math.max(1, y0 - y1), l = a > 0.6 ? W + 1 : W; for (let d = 0; d < l; d++) { const X = Math.round(lerp(x0, x1, u)) + d; if (lvl === 1 || V6.bay(X, y) < lvl) g.p(X, y, d ? SL[4] : SL[6]); } } x0 = x1; y0 = y1; } return; }
     const n = 15, m = S.mk, off = T * 0.5;
     for (let pass = 0; pass < 3; pass++) for (let i = n - 1; i >= 0; i--) {
       const id = i - Math.floor(off), a = (i + off % 1) / n, z = hash(id, 5, 6), e = hash(id, 6, 6), R = m * (0.3 + a * 0.62) * (0.82 + z * 0.4), lvl = a > 0.86 ? 0.35 : a > 0.7 ? 0.7 : 1;
@@ -372,7 +368,7 @@
   /* ==================================================================== CABIN */
   LENS.cabin = { at: [0.35, 2.42, -0.95], to: [0.12, 0.74, 2.3], fov: 68, roll: 2.5, bend: 0.12, wide: 1.28 };
   const CB = { X: 2.6, Z: 4.3, H: 2.75, table: { x0: -1.95, x1: 1.95, z0: 0.3, z1: 1.16, y: 0.78 }, me: [-0.42, 2.4], couch: [2.12, 1.95], caseAt: [-0.98, 0.72], met: [0.86, 0.66], beam: [-0.95, 1.5] };
-  const heat = v => (v.fire <= 0.02 ? 0 : v.fire < (v.stone || 0.45) ? 1 : 2);
+  const LOW = 0.45, heat = v => (v.fire <= 0.02 ? 0 : v.fire < LOW ? 1 : 2);
   KEY.cabin = v => heat(v) + ' ' + (v.loose ? 1 : 0) + ' ' + Math.round(v.dawn * 2);
   PAINT.cabin = (s, V, S, key) => {
     const w = V.w, h = V.h, k = V.S, hot = +key[0], loose = key[2] === '1', dawn = +key.slice(-1), r = V6.rng(19); s.clear(NI[0]);
@@ -389,7 +385,7 @@
       spot(1.22, 0.5); spot(1.06); spot(0.8); spot(0.52); for (const d of [-1, 1]) for (const [e, o] of [[1.05, 0.5], [0.85]]) lift(s, V.face([[d * 1.1, 0, Z], [d * (1.1 + 0.95 * a * e), 0, Z], [d * (1.1 + 1.2 * a * e), 0.7 * e, Z], [d * (1.1 + 0.8 * a * e), 1.6 * a * e, Z], [d * 1.1, 1.9 * a * e, Z]]), o);
     }
 
-    /* the door on the left, its Z, and the window on the right with the moon behind it */
+    /* the door on the left, its Z, and the window on the right with the night behind it */
     { const u = 1.5, d = 0.98; Lw.rect(s, u - 0.1, 0, d + 0.2, 2.1, DEEP); Lw.rect(s, u - 0.05, 0, d + 0.1, 2.05, hot ? WD[2] : SL[2]); Lw.rect(s, u + 0.03, 0.03, d - 0.06, 1.95, hot ? WD[1] : SL[1]); for (const y of [0.3, 1.55]) Lw.rect(s, u + 0.03, y, d - 0.06, 0.16, hot ? WD[2] : SL[2]); Lw.fill(s, [[u + 0.05, 1.55], [u + 0.22, 1.55], [u + d - 0.05, 0.46], [u + d - 0.22, 0.46]], hot ? WD[2] : SL[2]); Lw.rect(s, u + d - 0.16, 0.95, 0.06, 0.14, SL[7]); }
     { const u = 1.35, y = 1.0, a = 1.1, b = 1.0; Rw.rect(s, u - 0.1, y - 0.1, a + 0.2, b + 0.2, DEEP); Rw.rect(s, u - 0.06, y - 0.06, a + 0.12, b + 0.12, WD[2]); Rw.rect(s, u, y, a, b, dawn ? DU[2] : NI[6]); Rw.rect(s, u, y, a, b * 0.36, SL[6]); Rw.fill(s, [[u, y + b * 0.34], [u, y + b * 0.6], [u + a * 0.12, y + b * 0.74], [u + a * 0.24, y + b * 0.52], [u + a * 0.36, y + b * 0.66], [u + a * 0.5, y + b * 0.5], [u + a * 0.66, y + b * 0.7], [u + a * 0.82, y + b * 0.5], [u + a, y + b * 0.62], [u + a, y + b * 0.34]], NI[0]); Rw.rect(s, u + a / 2 - 0.03, y, 0.06, b, WD[2]); Rw.rect(s, u, y + b / 2, a, 0.05, WD[2]); Fl.fill(s, [[2 * X - 0.05, Z - u - 0.05], [2 * X - 0.05, Z - u - a], [2 * X - 1.25, Z - u - a - 0.35], [2 * X - 1.25, Z - u - 0.4]], SL[4], { lvl: 0.6 }); Fl.fill(s, [[2 * X - 0.12, Z - u - 0.12], [2 * X - 0.12, Z - u - a + 0.06], [2 * X - 1.0, Z - u - a - 0.2], [2 * X - 1.0, Z - u - 0.42]], SL[5]); }
     /* the chimney breast: stones, the mantel, the mask over two sticks, the hearth */

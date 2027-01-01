@@ -30,7 +30,7 @@ The [front page notes](docs/front-page.md) explain how the pieces fit, what to c
 
 ## Published
 
-Every push to `main` publishes to GitHub Pages at `https://leonardo-dtc.github.io/Portfolio/` through `.github/workflows/pages.yml`. The workflow copies a fixed list of folders: a new site has to be added to that list or it will not go out. Sources, references, tools, tests and notes stay in the repository. Each page keeps its `noindex`, so search engines leave it alone for now.
+Every push to `main` publishes to GitHub Pages through `.github/workflows/pages.yml`. The address is `https://leonardo-carvalho.online/`, set in the repository under Settings, Pages (a `CNAME` file is ignored for this kind of publishing). Every path is relative, so the site also works under `https://leonardo-dtc.github.io/Portfolio/`. The workflow copies a fixed list of folders: a new site has to be added to that list or it will not go out. Sources, references, tools, tests and notes stay in the repository. Each page keeps its `noindex`, so search engines leave it alone for now.
 
 ## Checks
 

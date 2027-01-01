@@ -566,6 +566,7 @@
    a line, who made it under them, then the note of a CC BY one, as it was given
    (its addresses are plainly links: no arrow after each). */
 .pg-crs { max-width: var(--measure); }
+.pg-p + .pg-crs { margin-top: calc(var(--t) * 6); }
 .pg-cr {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

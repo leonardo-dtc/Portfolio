@@ -24,7 +24,7 @@
    Without the rules (a model's page, a test):
      A.ears({ x, z, yaw, lean, atDoor, atWindow, door, shutters, tablet, hiss, wind, wound, near, storm, fire, breath })      once a frame. Only what is
                               given changes. x, z: metres, where the head is; yaw as in night-gl.js; atDoor, atWindow 0 .. 1 you stand there (or by x and z);
-                              lean 0 .. 1 how close the ear is to the wood or the glass (left out: by those); door 0 .. 1 the crack; shutters 0 .. 1;
+                              lean 0 .. 1 how close the ear is to the wood or the glass (left out: by those); door 0 .. 1 how far it stands open; shutters 0 .. 1;
                               tablet 0 .. 1; wind 0 | 1 the metronome's motor, wound 0 .. 1 how far it is; near 0 .. 1 the low note; storm; fire
      A.figure(who, what, { near, secs, led })      a presence that goes on, until the next call. what: null, or
                               backup: ice, window, last, push, leave, recoil        resurfacer: rink, roof, chimney, last, push, leave
@@ -32,7 +32,7 @@
                               The Brace and the Case have none, on purpose: see the next part.
 
    ==== WHAT MAY BE HEARD OF WHOM
-     The Brace: nothing at all on its way, at the door, or once it is ready. A small servo tick when the lantern finds it in the crack, face to face. Then
+     The Brace: nothing at all on its way, at the door, or once it is ready. A small servo tick when the flashlight finds it in the doorway, face to face. Then
        only when it is over: it turns round, and its steps go away. And its scream. (While you hold the door shut the door itself jumps in its frame.)
      The Case: its metronome, slower and a little lower the less it is wound, and its kicks. When it stops, four strings wind up and snap, the lid falls, and
        claws climb off the wood. After that a plucked string or a claw on a beam now and then, at your left, your right, or behind you. They say
@@ -56,7 +56,7 @@
      the loudest other things, for 30 ms: a kick -18 (peak -10), the ring at the fire -16 (peak -9), a last chance in the storm -19 (peak -6.5)
      how far something stands over the bed in the band where it is clearest (calm / storm):
        the metronome 21 / 12 dB in the middle, 15 / 5 at the fire         a pluck or a claw 13 to 20 / 3 to 9, on purpose easy to miss in the storm
-       the tick in the crack 22 / 5                                       its steps away 17 down to 11 / 11 down to 4
+       the tick in the doorway 22 / 5                                       its steps away 17 down to 11 / 11 down to 4
        the clock's click 15 / 7                                           its hum: only within 2 m, and there under the fire
        the table through the tablet's speaker 13 (it is 8 without)        the motor 11
      tools/v6-sound-levels.mjs measures every name; its --night part plays whole nights and checks what is said above about the Brace and the screams.
@@ -401,7 +401,16 @@
   bake('shutters.shut', 2, -26, w => { const d = w.z(0.75), n = w.fil(w.noise(0.2, 'pink'), 'bp', [[0, 500], [0.18, 1200]], 0.7); w.env(n, [[0, 0], [0.15, 1], [0.2, 0]]); w.add(d, n, 0, 0.5); leaf(w, d, 0.17, 0.9, 1.05); leaf(w, d, 0.235, 1, 0.94); w.crumb(d, 0.28, 1300, 1, 0.04, 0.3); hook(w, d, 0.4, 1); hook(w, d, 0.43, 0.5); return d; });
   bake('shutters.open', 2, -32, w => { const d = w.z(0.9), c = creak(w, 0.45, [[0, 30], [0.25, 74], [0.45, 40]], [[0, 0], [0.15, 1], [0.45, 0]], HINGE); hook(w, d, 0, 1); hook(w, d, 0.05, 0.6); w.add(d, w.norm(c), 0.1, 0.35); leaf(w, d, 0.52, 0.45, 1.1); leaf(w, d, 0.6, 0.35, 1); return d; });
 
-  /* ---- the lantern, the fire */
+  /* ---- the plush Freddy's nose: the honk Leonardo gave (audio/honk.mp3). If the file doesn't come, a rubber bulb with a reed in it, made here */
+  bake('boop', 1, -23, w => {
+    const x = w.take('honk', 0); if (x) { const h = w.z(0.8); return w.add(h, x, 0, 1); }
+    const d = w.z(0.46), k = 1, a = 0.13, b = 0.1;
+    const q = w.osc(a, [[0, 520 * k], [0.03, 610 * k], [a, 470 * k]], 'saw'); w.fil(q, 'bp', [[0, 900], [0.04, 1700], [a, 1050]], 1.4); w.env(q, [[0, 0], [0.008, 1], [0.08, 0.8], [a, 0]]); w.add(d, w.norm(q), 0, 0.9);
+    const c = w.osc(b, [[0, 760 * k], [b, 1080 * k]], 'tri'); w.env(c, [[0, 0], [0.02, 0.8], [0.07, 0.5], [b, 0]]); w.add(d, w.norm(c), 0.2, 0.34);
+    const n = w.fil(w.noise(0.3, 'pink'), 'bp', [[0, 1500], [0.3, 2900]], 0.9); w.env(n, [[0, 0.5], [0.1, 0.25], [0.2, 0.6], [0.3, 0]]); w.add(d, n, 0, 0.16); thump(w, d, 0, 210, 0.22); return d;
+  }, { rec: ['honk'] });
+
+  /* ---- the flashlight, the fire */
   bake('beam.on', 2, -37, w => { const d = w.z(0.3), x = w.take('lab.knob', 0, 1.1); if (x) w.add(d, w.norm(x), 0, 0.25); w.crumb(d, 0, 2900, 2, 0.012, 0.9); w.ring(d, 0, 1650, 0.2, 0.03); w.crumb(d, 0.034, 2100, 2.4, 0.016, 1.1); w.ring(d, 0.034, 880, 0.3, 0.05); w.bell(d, 0.035, 3100, 0.07, STEEL, { t: 0.6 }); return d; }, { rec: ['lab.knob'] });
   bake('beam.off', 2, -40, w => { const d = w.z(0.2); w.crumb(d, 0, 1800, 2.2, 0.016, 1); w.ring(d, 0, 760, 0.3, 0.05); return d; });
   const spray = (w, d, at, n, span, f, a) => { for (let i = 0; i < n; i++) w.crumb(d, at + span * Math.pow(w.r(), 1.7), f * Math.pow(2, w.rr(-0.8, 0.9)), 1.6, w.rr(0.003, 0.012), a * Math.pow(w.r(), 2)); };
@@ -723,8 +732,9 @@
   const strokes = (n, gap) => { const p = []; for (let i = 0; i < n; i++) p.push(['strike', 0.6 + i * gap, i ? 0.92 : 1]); return p; };
   const WHO = { backup: 'backup', brace: 'brace', case: 'case', resurfacer: 'resurfacer', machine: 'resurfacer' };
   const SHOT = {
-    'night.step': ['me', 4, o => (o.cloth === false ? [['step', 0, 1]] : [['step', 0, 1], ['cloth', 0.04, 0.55]])],
+    'night.step': ['me', 4, o => (o.run ? [['step', 0, 1.3, -1, { rate: 0.95 }]] : o.cloth === false ? [['step', 0, 1]] : [['step', 0, 1], ['cloth', 0.04, 0.55]])],      // run: harder, on the whole foot
     'night.cloth': ['me', 2, ONE('cloth')],
+    'night.boop': ['clock', 3, () => [['boop', 0, 1, 0]]],
     'night.breath': ['me', 1, o => [[o.gasp ? 'gasp' : o.out ? 'breath.out' : 'breath.in', 0, 1]]],
     'night.latch': ['door', 2, ONE('latch')],
     'night.crack': ['door', 1, o => [[o.shut ? 'door.shut' : 'door.crack', 0, 1]]],
@@ -828,7 +838,9 @@
       w.onerror = () => { const l = Object.values(waits); w = null; for (const f of l) self(f.l.filter(([n, i]) => !(STORE[n] && STORE[n][i]))).then(f); };
     } catch (e) { w = null; }
     loading = Promise.resolve();
-    const a = make(jobs(b => !b.rec)), b = Promise.race([cuts, new Promise(ok => setTimeout(() => ok({}), 6000))]).then(x => { takes = x; return make(jobs(k => !!k.rec), { takes: x }); });
+    const honk = AUDIO ? get(AUDIO + 'honk.mp3').then(r => r.arrayBuffer()).then(ab => decode(ab, 1, 44100)).then(b => [b.getChannelData(0).slice()]).catch(() => null) : Promise.resolve(null);
+    const all = Promise.all([cuts, honk]).then(([c, h]) => (h ? Object.assign({ honk: h }, c) : c));
+    const a = make(jobs(b => !b.rec)), b = Promise.race([all, new Promise(ok => setTimeout(() => ok({}), 6000))]).then(x => { takes = x; return make(jobs(k => !!k.rec), { takes: x }); });
     return (loading = Promise.all([a, b, bed('wind', 'amb.wind'), bed('fire', 'amb.fire')]).then(() => { if (w) { w.terminate(); w = null; } return true; }));
   };
   A.start = o => { A.load(); hears = null; want.awake = true; want.paused = false; want.morning = false; want.haunt = !(o && o.haunt === false); want.ears = Object.assign(EARS(), o && o.ears); };
@@ -848,14 +860,14 @@
   /* ---------------------------------------------------------- the rules' night, heard: their state is where everything is, their events are what happens.
      The Brace has no line here for coming nearer, for standing at the door, or for being ready: nothing may give it away */
   function Follower(H) {
-    const HOLD = { backup: 'shutters', resurfacer: 'bellows' }, IDS = Object.keys(HOLD); let gone = 0, clock = 0, last = 0, pump = 0, crack = false; const p = H.play, soon = (t, name, o) => p(name, Object.assign({ delay: t }, o));
+    const HOLD = { backup: 'shutters', resurfacer: 'bellows' }, IDS = Object.keys(HOLD); let gone = 0, clock = 0, last = 0, pump = 0; const p = H.play, soon = (t, name, o) => p(name, Object.assign({ delay: t }, o));
     const SPAN = [0.25, 0.35, 0.35, 0.35], mic = s => s.tablet.up && !s.tablet.black && s.tablet.cam === 'cabin';
     /** something at the table: there, and through the tablet when the Cabin camera is on (a touch later, and its own pitch: a small speaker) */
     const table = (s, name, o, g) => { p(name, o); if (mic(s)) p(name, Object.assign({}, o, { mic: true, delay: 0.035, rate: (o && o.rate || 1) * 0.985, gain: g || 0.7 })); };
     const ON = {
-      go: (e, s, o) => { p('night.cloth'); if (o.steps === false) return; const n = Math.max(1, Math.round(e.secs / 0.42)); for (let i = 0; i < n; i++) soon(0.12 + i * Math.max(0.3, (e.secs - 0.1) / n), 'night.step', { gain: 0.9, cloth: false }); },
-      hold: e => { if (e.what === 'door') p(e.on ? 'night.hold' : 'night.letgo', { at: 'door' }); else if (e.what === 'shutters') p('night.shutters', { open: !e.on }); else if (e.what === 'bellows') pump = 0; },
-      beam: e => { p('night.beam', { off: !e.on }); if (e.on && e.place === 'door') { crack = true; p('night.latch'); soon(0.05, 'night.crack'); } else if (!e.on && crack) { crack = false; p('night.crack', { shut: true }); } },
+      go: (e, s, o) => { p('night.cloth'); if (o.steps === false) return; const n = Math.max(2, Math.round(e.secs * 0.5 / 0.16)); for (let i = 0; i < n; i++) soon(e.secs * 0.36 + i * 0.16, 'night.step', { gain: 0.9, run: true }); },      // first the turn, then the run
+      hold: e => { if (e.what === 'door') { if (e.on) { p('night.crack', { shut: true }); soon(0.16, 'night.hold', { at: 'door' }); } else { p('night.letgo', { at: 'door' }); soon(0.06, 'night.crack', { gain: 0.7 }); } } else if (e.what === 'shutters') p('night.shutters', { open: !e.on }); else if (e.what === 'bellows') pump = 0; },
+      beam: e => p('night.beam', { off: !e.on }),
       snow: () => p('night.snow'), log: e => { if (e.what === 'start') p('night.log'); else if (e.what === 'on') p('night.log', { on: true }); else if (e.what === 'drop') p('night.log', { on: true, gain: 0.35 }); },
       fire: e => { if (e.what === 'low' || e.what === 'out') p('night.snow', { gain: 0.3 }); },
       /* the metronome and the Case. Under the slow mark the beat sags a little, too: it isn't only later */

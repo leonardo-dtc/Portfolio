@@ -1,8 +1,8 @@
 'use strict';
-/* v6 · night-game.js: Night Shift, put together (rounds ten and eleven). V6.night.create(api) -> a game for games.js.
+/* v6 · night-game.js: Night Shift, put together (rounds ten to twelve). V6.night.create(api) -> a game for games.js.
    The rules are night-rules.js's, the pictures night-set.js's and night-px.js's, the sound sound-night.js's, the words night.js's. This file
-   has the windows, the hands (mouse, keys, touch), and the order in which things happen. It draws only the tablet's edge at the foot
-   of the picture and, when they are turned on, the visual cues.
+   has the windows, the hands (mouse, keys, touch), and the order in which things happen. It draws only the visual cues, when they are
+   turned on: while it's played there is nothing on the screen but the picture. Escape pauses it, and the pause window has the way out.
 
    PHASES     'title' (behind the title window), 'intro' (midnight strikes on a black screen), 'night' (a night, or the tutorial, which
               runs into the intro by itself), 'scare', 'dark' (behind the last window after it), 'dawn', 'day' (behind the last window).
@@ -13,12 +13,13 @@
    EDGES      A mouse walks by touching an edge of the window: left the door, right the window, top the fire, bottom back to the middle, and from there
               the tablet. With the tablet up the bottom edge puts it down, and any other one puts it down and walks. It has to stay there for DWELL s, and it
               counts again only after it has left. With your hands full it waits for them. What counts is where the pointer is in the window, not what
-              lies under it. Only in the middle the bar's two buttons, and the way down to them, are no edge, or the tablet would come up on the way.
+              lies under it.
    HANDS      Everything that holds has a name in `using` or `lighting` (a key, a pointer), so two fingers and a key get along:
               the thing is let go when the last of them is. `down` are the keys that are down right now, whatever they hold. After a pause the grip lasts a
               moment longer (GRACE), so nobody is caught by it. When the window loses the focus or the tab is hidden, everything is let go.
    BUTTONS    Real buttons over the picture, and none of them shows: the door, the window, and the fire (for a mouse where they are in the picture, for a
-              finger the edges), the foot (back), the thing (whatever he stands at), the lantern, the tablet's edge, the five cameras, and Wind.
+              finger the edges), the foot (back, or the tablet), the thing (whatever he stands at), the light (for a finger the dark outside: the doorway, the
+              glass), the five cameras, Wind, and the plush Freddy's nose. A finger has no Escape: only then a small Pause stands in the corner.
    KEPT       localStorage 'v6.night2' = { v: 2, won, stars: [ids], best: s, taught: 2 (this tutorial, not round ten's), easy, cues, press, dials }.
    FOR CHECKS ?night=1 | tutorial | custom, &seed=7, &levels=20,0,5,10 (backup, brace, case, resurfacer) starts it at once, &shift=pixel in the other picture.
               V6.instance('game-night')._night = { N, S, phase, kind, kept, press(what, v), go(want), fast (steps a frame), on(event), edge, down }. */
@@ -46,7 +47,7 @@
 
   NIGHT.create = function (api) {
     const W0 = NIGHT.words, P = V6.PAL, R = NIGHT.rules, A = NIGHT.sound, IDS = R.IDS;
-    const layer = api.layer, focusEl = layer.querySelector('.game-focus'), win = layer.querySelector('.game-win'), bar = layer.querySelector('.game-bar');
+    const layer = api.layer, focusEl = layer.querySelector('.game-focus'), win = layer.querySelector('.game-win');
     const kept = load(), keep = () => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, kept, { taught: kept.taught ? 2 : 0 }))); } catch (e) { /* a private window */ } };
     const root = doc.documentElement;
 
@@ -65,7 +66,7 @@
       if (coming || failed[k] || !away(k)) return; coming = k;                 // once for each time it's asked for
       V6.load(FILES[k]).then(ok => { coming = ''; failed[k] = !ok; if (onScreen && phase !== 'scare') hang(); if (onpic) onpic(); });
     }
-    const asked = () => (V6.state && V6.state.night3 === 'pixel' ? 'pixel' : '3d');
+    const asked = () => (V6.state && V6.state.night3 === '3d' ? '3d' : 'pixel');
     const choose = () => { const a = asked(), b = other(a); return can(a) ? a : can(b) ? b : ''; };
 
     /* neither of them: a plain window, and the way back */
@@ -81,7 +82,7 @@
       const was = pic; pic = picture(k); kind = k;
       if (was) { was.onstep = was.onlog = null; if (was.rest) was.rest(); if (was === NIGHT.set && G) G.rest(); }
       if (pic === NIGHT.set) G.wake();
-      pic.onstep = () => { if (V6.motion && onScreen && (phase === 'night' || phase === 'dawn') && !(S && S.mods.deaf)) V6.sound.play('night.step', { gain: 0.9, cloth: false }); };      // a step sounds as the foot lands
+      pic.onstep = () => { if (V6.motion && onScreen && (phase === 'night' || phase === 'dawn') && !(S && S.mods.deaf)) V6.sound.play('night.step', { gain: 0.9, run: true }); };      // a step sounds as the foot lands
       pic.area = Z.area; for (const c of R.CAMS) V6.ui.relabel(B[c], (pic.camNames || {})[c] || c);
       if (gal) gal.sized = ''; boxT = 0;
       try { if (!pic.isBuilt()) pic.build(G); dress(); } catch (e) { broken[k] = true; if (!choose() && !away(other(k))) throw e; console.error(e); swap(); }
@@ -100,7 +101,7 @@
     function swap() { if (choose()) hang(); else bring(other(kind)); }                          // dark until it has come
 
     let phase = 'title', page = 'main', want = null, now = null, N = null, S = null, fresh = false, fast = 1, listen = null;
-    let clockT = 0, dawnT = 0, endT = 0, sc = null, last = null, lossRow = 0, shown = null, short = '12:00', wasMode = 'title', lastDraw = 0, onScreen = false, creepAt = -9, creepTo = 'back';
+    let clockT = 0, dawnT = 0, endT = 0, sc = null, last = null, lossRow = 0, shown = null, short = '12 AM', wasMode = 'title', lastDraw = 0, onScreen = false, creepAt = -9, creepTo = 'back';
     const evs = [];
 
     /* ================================================================ the start of things */
@@ -127,10 +128,10 @@
     const W0hour = h => R.words.hours[h];
     function again() { want = Object.assign({}, now, { seed: (Math.random() * 2 ** 32) >>> 0 }); api.start(); }
     function go(w) { want = Object.assign(plain(w.kind || 'main'), w); if (want.seed === undefined) want.seed = 1; api.start(); }
-    /** the clock in the bar, and on the mantel: minutes after midnight, and before it below 0 */
+    /** the clock on the mantel and on the tablet: only the hour. The frame's score is the same in minutes after midnight */
     function showTime() {
-      const q = S && (S.over ? R.time(S.t) : S.clock), n = !S || phase === 'title' ? 0 : phase === 'dawn' || phase === 'day' ? 360 : q.h * 60 + q.m;
-      if (n !== shown) { shown = n; short = api.def.format(n).replace(/ .*/, ''); api.score(n); }
+      const q = S && (S.over ? R.time(S.t) : S.clock), day = phase === 'dawn' || phase === 'day', n = !S || phase === 'title' ? 0 : day ? 360 : q.h * 60;
+      if (n !== shown) { shown = n; short = !S || phase === 'title' ? '12 AM' : day ? '6 AM' : q.face; api.score(n); }
     }
 
     /* ================================================================ the hands */
@@ -168,7 +169,7 @@
     let closing = -1e9;
     function key(ev) {
       const c = ev.code, r = ev.repeat;
-      /* Ctrl is the lantern, but Ctrl with a letter or a number is the browser's */
+      /* Ctrl is the flashlight, but Ctrl with a letter or a number is the browser's */
       if (ev.ctrlKey && /^(Key|Digit)/.test(c)) { if (c === 'KeyW' && !MAC && live()) closing = performance.now(); return false; }
       if (!N || !live()) return phase === 'scare' ? c !== 'Escape' && c !== 'KeyP' : phase === 'dawn' ? dawnKey(ev) : false;
       if (USE.test(c) || BEAM.test(c)) down.add(c);
@@ -191,18 +192,15 @@
 
     /* ---------------------------------------------------------------- the mouse: where it is, and the edges */
     const E = { at: null, since: 0, spent: false, x: -1, y: -1, dx: 0, dy: 0, buttons: 0, fired: -1e9, did: -9, lesson: '' }, look = [0, 0]; let looking = false, gt = 0;      // gt: s of play; the edges count in it
-    /** which edge a point of the window lies on. The bottom one begins at the tablet's edge and goes on under the bar; the others are strips */
-    const side = () => clamp(innerWidth * 0.035, 26, 60), top = () => clamp(innerHeight * 0.05, 26, 48), foot = () => (Z.bar.y - 2) * (V6.stage.px || 1);
+    /** which edge a point of the window lies on: four strips */
+    const side = () => clamp(innerWidth * 0.035, 26, 60), top = () => clamp(innerHeight * 0.05, 26, 48), foot = () => innerHeight - clamp(innerHeight * 0.05, 26, 46);
     const edgeOf = (x, y) => (y >= foot() ? 'bottom' : x <= side() ? 'left' : x >= innerWidth - side() ? 'right' : y <= top() ? 'top' : null);
     const WALKS = { left: 'door', right: 'window', top: 'fire' };
-    /** in the middle the two buttons of the bar, and the way straight down to them, are no edge: he wants to pause or to leave, not the tablet */
-    function barred(x) { for (const b of bar.querySelectorAll('button')) { const q = b.getBoundingClientRect(); if (q.width && x >= q.left - 6 && x <= q.right + 6) return true; } return false; }
     /** the edge under the pointer, with what lies there counted in */
     function edgeAt(x, y, on) {
       const near = n => !!(on && on.closest && on.closest(n));
-      if (near('.night-skip, .hud')) return null;
-      const e = edgeOf(x, y); if (e !== 'bottom') return near('.night-b--cam, .game-ui button') ? null : e;
-      return S && S.you.goal === 'middle' && !S.tablet.want && !(E.at === 'bottom' && E.spent) && barred(x) ? null : e;
+      if (near('.night-skip, .night-halt, .hud')) return null;
+      const e = edgeOf(x, y); return e && e !== 'bottom' && near('.night-b--cam, .night-b--nose') ? null : e;
     }
     /** would this edge do anything now? */
     function leads(e) {
@@ -242,7 +240,7 @@
     ui.addEventListener('focusin', e => e.stopPropagation());            // these are the game: the frame does not pause for them
     const refocus = () => focusEl.focus({ preventScroll: true });
     const B = {}, SEAT = {}, DOES = {};
-    /** Ctrl and a click on a Mac: some browsers call that the right button. With the lantern on it is still a click */
+    /** Ctrl and a click on a Mac: some browsers call that the right button. With the light on it is still a click */
     const menuClick = e => MAC && e.button === 2 && e.ctrlKey;
     /** down(id), up(id): a pointer or a key on it. Without up it is a click */
     function spot(name, cls, label, downFn, upFn) {
@@ -258,14 +256,14 @@
       const off = e => { if (upFn) { b.classList.remove('is-held'); upFn('p' + e.pointerId); } };
       for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off);
       b.addEventListener('contextmenu', e => e.preventDefault());
-      /* a click that didn't begin here doesn't count: a finger that comes off the lantern would press what lies under it */
+      /* a click that didn't begin here doesn't count: a finger that comes off the glass would press what lies under it */
       b.addEventListener('click', e => { if (!e.detail && !upFn) downFn('k', e); if (e.detail) refocus(); });
       b.addEventListener('keydown', e => { if (!PRESS.test(e.code)) return; e.stopPropagation(); if (!upFn || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (!e.repeat) downFn('k' + e.code, e); });
       b.addEventListener('keyup', e => { if (upFn && PRESS.test(e.code)) { e.preventDefault(); e.stopPropagation(); upFn('k' + e.code); } });
       return b;
     }
     /* The two buttons of a mouse, each by itself. Only the first one that goes down is a pointerdown, and only the last one that comes up is a pointerup: what
-       happens in between is in the `buttons` of a pointermove. 1: the thing he pressed it on. 2: the lantern, anywhere in the picture */
+       happens in between is in the `buttons` of a pointermove. 1: the thing he pressed it on. 2: the light, anywhere in the picture */
     let held = null, lit = false;
     function chord(e) {
       const menu = held ? held.menu : MAC && e.ctrlKey, left = e.buttons & 1 || menu && e.buttons & 2, right = e.buttons & 2 && !menu, turned = e.type === 'pointerdown' || e.button === 2;
@@ -287,20 +285,21 @@
     spot('back', 'night-b--down', L0.middle, () => { E.spent = true; walk('middle'); });
     spot('fire', 'night-b--up', L0.fire, () => walk('fire'));
     spot('thing', 'night-b--thing', '', id => use(id, true), id => use(id, false));
-    spot('lantern', 'night-b--thing', L0.lantern, id => light(id, true), id => light(id, false));
-    spot('tablet', 'night-b--tablet', L0.tablet, (id, e) => { if (e.pointerType === 'mouse') { if (performance.now() - E.fired < 600) return; E.spent = true; } bottom(); });      // the mouse was here already, and has just lifted it
+    spot('light', 'night-b--light', L0.light, id => light(id, true), id => light(id, false));
+    spot('nose', 'night-b--nose', L0.nose, () => boop());
+    spot('tablet', 'night-b--tablet', L0.tablet, (id, e) => { if (e.pointerType === 'mouse') { if (performance.now() - E.fired < 600) return; E.spent = true; } lift(); });      // the mouse was here already, and has just lifted it
     for (const c of R.CAMS) spot(c, 'night-b--cam', c, () => press('cam', c));
     spot('wind', 'night-b--cam', W0.use.wind, id => use(id, true), id => use(id, false));
     addEventListener('pointerup', e => { if (e.pointerType === 'mouse') E.since = Math.max(E.since, gt); });
-    /** a press on the tablet's edge. While the tutorial only wants him back in the middle, it is the bottom edge and nothing else */
-    function bottom() { if (S.lesson && !S.tablet.want && S.you.goal !== 'middle' && !lessonLets('tablet up') && lessonLets('middle')) walk('middle'); else lift(); }
-    /* for a finger the bottom edge goes on over the bar, wherever there is no button */
-    bar.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || !live() || phase !== 'night' || e.target.closest('button')) return; if (e.cancelable) e.preventDefault(); refocus(); by('touch'); if (!S.tablet.want && S.you.goal !== 'middle') walk('middle'); else lift(); });
+    /** the plush Freddy beside the clock has a nose that honks */
+    let boops = 0; function boop() { if (!pic.boop) return; pic.boop(); if (!(S && S.mods.deaf)) V6.sound.play('night.boop', { n: boops++ }); }
     /* no menu ever opens over the game */
     layer.addEventListener('contextmenu', e => { if (onScreen) e.preventDefault(); });
 
     const say = el('div', 'night-say'), sayP = el('p', 'night-say-p'), skip = button('btn night-skip', W0.skip, () => { if (S && S.lesson) N.skip(); refocus(); });
     sayP.setAttribute('role', 'status'); say.append(sayP, skip); say.hidden = true; ui.append(say);
+    /* a finger has no Escape */
+    const halt = button('btn night-halt', '', () => { if (api.mode() === 'play') api.pause(); }); halt.setAttribute('aria-label', W0.pause); halt.append(el('span', 'night-halt-i')); halt.hidden = true; ui.append(halt);
     const cardEl = el('p', 'night-card'); cardEl.hidden = true; cardEl.setAttribute('aria-hidden', 'true'); ui.append(cardEl);
     function card(t) { cardEl.hidden = !t; if (t && cardEl.textContent !== t) cardEl.textContent = t; cardEl.classList.remove('is-going'); }
     let told = '';
@@ -311,21 +310,17 @@
       const q = SEAT[name] || (SEAT[name] = [-1, 0, 0, 0]); x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
       if (q[0] === x && q[1] === y && q[2] === w && q[3] === h) return; q[0] = x; q[1] = y; q[2] = w; q[3] = h; V6.place(B[name], x, y, w, h);
     }
-    const Z = { bar: { x: 0, y: 0, w: 0, h: 0 }, foot: 0, side: 0, x: 0, w: 0, h: 0, hit: 0, area: { x: 0, y: 0, w: 0, h: 0 } };
-    /* on a phone on its side the site's own bar is away while the game runs: the tablet may use that strip, or what's left of it under the tutorial's two lines */
-    function tabletRoom() { const up = Z.low ? Math.max(0, Z.top - (S && S.lesson ? Math.ceil(54 / (V6.stage.px || 1)) : 3)) : 0; Z.area.y = Z.top - up; Z.area.h = Z.high + up; }
+    const Z = { strip: 0, side: 0, x: 0, w: 0, h: 0, low: false, area: { x: 0, y: 0, w: 0, h: 0 } };
+    /* the site's own bar is away while the game runs, so the tablet has the whole picture: down to the strip that puts it away, and up to the tutorial's line */
+    function tabletRoom() { const px = V6.stage.px || 1, a = Z.area, y = S && S.lesson ? Math.ceil((Z.low ? 54 : innerWidth < 760 ? 112 : 66) / px) : 2; a.y = y; a.h = Z.h - y; }
     function layout() {
-      const a = api.area, px = V6.stage.px || 1, W = api.W, c = finger(), min = Math.ceil((c ? 44 : 28) / px), y1 = a.y + a.h + 3, b = Z.bar;
-      Z.side = Math.max(min, Math.round(W * 0.17));
-      b.w = clamp(Math.round(a.w * 0.42), 84, 170) & ~1; b.h = 10; b.x = Math.round(a.x + (a.w - b.w) / 2); b.y = y1 - b.h;
-      const hit = Math.max(min, b.h); Z.foot = Math.max(min, Math.round(a.h * (c ? 0.17 : 0.1)));
-      Z.area.x = a.x; Z.area.y = a.y; Z.area.w = a.w; Z.area.h = a.h - 9; if (pic) pic.area = Z.area;       // the tablet stands clear of its own edge
-      root.style.setProperty('--night-foot', Math.round(innerHeight - bar.getBoundingClientRect().top) + 'px');      // the custom night's window ends above the bar
-      Z.top = a.y; Z.high = a.h - 9; Z.low = a.h < 160 && a.w > a.h * 1.9; tabletRoom();
-      const yf = y1 - hit - (c ? Z.foot : 0);
-      seat('back', 0, yf, W, y1 - yf);
-      Z.x = Z.side; Z.w = W - Z.side * 2; Z.h = yf; Z.hit = hit; seat('tablet', b.x - 4, y1 - hit, b.w + 8, hit); boxT = 0;
+      const px = V6.stage.px || 1, W = api.W, H = api.H, c = finger();
+      Z.side = Math.max(Math.ceil((c ? 44 : 28) / px), Math.round(W * 0.17)); Z.x = Z.side; Z.w = W - Z.side * 2;
+      Z.strip = Math.ceil((c ? clamp(innerHeight * 0.1, 44, 76) : innerHeight - foot()) / px); Z.h = H - Z.strip; Z.low = innerHeight < 520 && W > H * 1.6;
+      Z.area.x = 0; Z.area.w = W; tabletRoom(); if (pic) pic.area = Z.area;
+      seat('back', 0, Z.h, W, Z.strip); seat('tablet', 0, Z.h, W, Z.strip); root.classList.toggle('night-finger', c); boxT = 0;
     }
+    const strip_ = () => Math.round(Math.min(Math.max(api.H * 0.14, 64 / (V6.stage.px || 1)), Z.h * 0.28));
     const edgeW = () => Math.max(14, Math.round(side() / (V6.stage.px || 1)));
     const vis = (n, on) => { if (B[n].hidden === on) B[n].hidden = !on; };
     let thingWas = '', camWas = '', tabWas = null, goalWas = '', boxT = 0, boxes = {}, edgeWas = '';
@@ -334,20 +329,22 @@
     function buttons() {
       const on = live() && phase === 'night' && !(S.lesson && S.lesson.id === 'end'), tab = on && up(), room = on && !tab, g = S && S.you.goal, tip = finger(), mid = g === 'middle';
       if (room) {
-        if (g !== goalWas || boxT-- <= 0) { goalWas = g; boxT = 3; boxes = pic.boxes(mid ? 'middle' : g) || {}; if (!boxes.lantern) { const q = pic.boxes('lantern'); boxes.lantern = q && q.lantern || null; } }      // where they are now: the head turns
+        if (g !== goalWas || boxT-- <= 0) { goalWas = g; boxT = 3; boxes = pic.boxes(mid ? 'middle' : g) || {}; }      // where they are now: the head turns
         /* a finger: the edges, everywhere. From the middle the fire is the whole of what he sees; from any other place the top edge leads there. At the door there is no edge
            to the left any more, and at the window none to the right: the thing takes that strip, so a finger that tapped it to walk there can hold on it.
            A mouse: the three things where they are in the picture (its edges do the rest), and at a place the whole picture is the thing */
-        const x0 = g === 'door' || !tip ? 0 : Z.x, x1 = g === 'window' || !tip ? api.W : Z.x + Z.w, strip = g === 'fire' || !tip ? 0 : Math.round(Math.min(Math.max(Z.foot, 64 / (V6.stage.px || 1)), Z.h * 0.28));
+        const x0 = g === 'door' || !tip ? 0 : Z.x, x1 = g === 'window' || !tip ? api.W : Z.x + Z.w, strip = g === 'fire' || !tip ? 0 : strip_();
         if (tip) { seat('door', 0, 0, Z.side, Z.h); seat('window', api.W - Z.side, 0, Z.side, Z.h); seat('fire', x0, 0, x1 - x0, mid ? Z.h : strip); for (const n of ['door', 'window', 'fire']) vis(n, g !== n); }
         else for (const n of ['door', 'window', 'fire']) vis(n, mid && (seatBox(n, boxes[n]) || n !== 'fire' && seatBox(n, { x: n === 'door' ? 0 : api.W - edgeW(), y: Z.area.y, w: edgeW(), h: Z.h - Z.area.y })));      // out of the picture: a strip at that side, or nobody who can't see it would find it
         seat('thing', x0, strip, x1 - x0, Z.h - strip);
         const what = mid ? 'middle' : (N.does() || g); if (what !== thingWas) { thingWas = what; if (W0.use[what]) V6.ui.relabel(B.thing, W0.use[what]); }
       } else for (const n of ['door', 'window', 'fire']) vis(n, false);
-      vis('back', room && !mid); vis('thing', room && !mid); vis('tablet', on);
-      /* the lantern: in his hand, and for a finger never smaller than one. Where the picture has none it is at the right, over the foot */
-      const px = V6.stage.px || 1, m = Math.ceil((tip ? 56 : 36) / px), lb = room && !S.mods.dark ? boxes.lantern || (tip && !mid ? { x: api.W - m - 4, y: Z.h - m, w: m, h: m } : null) : null; vis('lantern', !!lb);
-      if (lb) { const w = Math.max(lb.w, m), h = Math.max(lb.h, m); seat('lantern', clamp(lb.x + lb.w / 2 - w / 2, 0, api.W - w), Math.min(lb.y + lb.h / 2 - h / 2, Z.bar.y + 6 - h), w, h); }
+      vis('back', room && !mid); vis('thing', room && !mid); vis('tablet', on && (mid || tab));
+      /* the light: a finger holds the dark itself, the doorway or the glass. A mouse has its right button for it, and goes through this one (night.css) */
+      const px = V6.stage.px || 1, lb = room && !S.mods.dark && (g === 'door' || g === 'window') ? boxes.light || { x: api.W * 0.3, y: Z.h * 0.2, w: api.W * 0.4, h: Z.h * 0.55 } : null; vis('light', !!lb);
+      if (lb) { const y0 = Math.max(lb.y, tip ? strip_() : 0); seat('light', lb.x, y0, lb.w, Math.min(lb.y + lb.h, Z.h) - y0); }
+      const nb = room && mid && boxes.nose; vis('nose', !!nb); if (nb) { const m = Math.ceil((tip ? 44 : 22) / px); seat('nose', nb.x + nb.w / 2 - m / 2, nb.y + nb.h / 2 - m / 2, m, m); }
+      const wait = tip && api.mode() === 'play' && (phase === 'night' || phase === 'dawn') && !(S && S.lesson && S.lesson.id === 'end'); if (halt.hidden === wait) halt.hidden = !wait;
       const t = on && S.tablet.want; if (t !== tabWas) { tabWas = t; V6.ui.relabel(B.tablet, t ? L0.lower : L0.tablet); }
       const cams = tab && S.tablet.up, b = cams ? pic.boxes('tablet') : null; if (cams) for (const c of R.CAMS) if (b[c]) seat(c, b[c].x, b[c].y, b[c].w, b[c].h);
       for (const c of R.CAMS) vis(c, !!cams && !!b[c]);
@@ -426,13 +423,13 @@
         else if (D.p < 1) { D.p = Math.min(1, D.p + dt / WALK[D.spot] * 0.75); if (D.p === 1) { D.wait = stay; if (to === 'door') { walkIs = 2; dawnT = Math.max(dawnT, 8); } } }
         else if ((D.wait -= dt) <= 0) { walkIs++; D.goal = 'middle'; D.wait = PLAN[walkIs][1]; }
       }
-      pic.state({ spot: D.spot, p: D.p, goal: D.goal, use: null, beam: 0, lantern: false, crack: 0, shutters: 0, tablet: 0, storm: Math.max(0, S.storm - dawnT / 5), feet: 0, soot: 0, couch: false, mask: false, stranger: false, breath: 0, look: null, swing: Math.sin(dawnT * 3.2), fire: 0.36, hour: 6, clock: '6:00', wind: 0, dark: 0,
+      pic.state({ spot: D.spot, p: D.p, goal: D.goal, use: null, beam: 0, crack: 0, shutters: 0, tablet: 0, storm: Math.max(0, S.storm - dawnT / 5), feet: 0, soot: 0, couch: false, mask: false, stranger: false, breath: 0, look: null, swing: Math.sin(dawnT * 3.2), fire: 0.36, hour: 6, clock: '6 AM', wind: 0, dark: 0,
         dawn: calm ? 1 : smooth((dawnT + 0.6) / 7), door: walkIs === 2 && dawnT > 8.4 || calm ? 1 : 0 });
       if (dawnT > (calm ? 8.2 : 12.4) && phase === 'dawn') finish();
     }
     function dawnKey(ev) { if (ev.code === 'Escape' || ev.code === 'KeyP') return false; if (!ev.repeat && !MODS.test(ev.code) && dawnT > 1) finish(); return true; }
     /** after a loss: the room as it is now, with the one that got you beside the embers */
-    function embers() { pic.reset(); pic.state({ place: 'middle', fire: 0.07, lantern: false, stars: kept.stars.length, dark: 1, hour: S.over.hour, clock: short }); pic.put(last.id, 'after'); pic.snap(); }
+    function embers() { pic.reset(); pic.state({ place: 'middle', fire: 0.07, stars: kept.stars.length, dark: 1, hour: S.over.hour, clock: short }); pic.put(last.id, 'after'); pic.snap(); }
     function finish() {
       phase = last.won ? 'day' : 'dark'; page = 'main'; overAt = performance.now(); root.classList.remove('night-scare');
       if (!last.won) { embers(); endT = 0; }
@@ -510,7 +507,7 @@
       const pick = el('div', 'night-pick'), pl = el('p', 'night-sub'), label = el('span', 'night-pick-l', W0.picture), two = {}; pick.setAttribute('role', 'group'); label.id = 'night-pick-l'; pick.setAttribute('aria-labelledby', label.id); pl.id = 'night-set-picture'; pick.append(label);
       const mark = () => { for (const k in two) { two[k].setAttribute('aria-pressed', String(k === (coming || kind))); two[k].disabled = k !== kind && !can(k) && !away(k); } pl.textContent = !can('3d') && !away('3d') ? W0.no3d : !can('pixel') && !away('pixel') ? W0.noPixel : failed['3d'] || failed.pixel ? W0.notCome : W0.pictureLine; };
       onpic = () => { if (pick.isConnected) mark(); };
-      for (const k of ['3d', 'pixel']) { two[k] = button('opt night-opt', W0.pictures[k], () => { failed[k] = false; V6.go({ night3: k }); hang(); mark(); }); two[k].setAttribute('aria-describedby', pl.id); pick.append(two[k]); }
+      for (const k of ['pixel', '3d']) { two[k] = button('opt night-opt', W0.pictures[k], () => { failed[k] = false; V6.go({ night3: k }); hang(); mark(); }); two[k].setAttribute('aria-describedby', pl.id); pick.append(two[k]); }
       mark(); list.append(pick, pl);
       box.replaceChildren(list, acts(act(W0.back, to('main'), true))); return first;
     }
@@ -553,13 +550,6 @@
     }
 
     /* ================================================================ on top of the picture */
-    /** the edge of the tablet at the foot of the picture, with its charge */
-    function edge(g) {
-      const b = Z.bar, s = P.slate, t = S.tablet, busy = !!S.you.hold && S.you.hold !== 'wind' || S.you.goal !== 'middle', y = b.y + (busy ? 3 : 0), h = b.h + 3, dead = t.dead > 0;
-      g.r(b.x + 1, y, b.w - 2, h, s[0]); g.r(b.x, y + 1, b.w, h, s[0]); g.r(b.x + 1, y + 1, b.w - 2, h, busy ? s[1] : s[2]); g.hl(b.x + 2, y + 1, b.w - 4, busy ? s[2] : s[4]);
-      const n = Math.ceil(t.charge * 6 - 0.001), x = b.x + (b.w >> 1) - 14;
-      for (let i = 0; i < 6; i++) g.r(x + i * 5, y + 4, 3, 2, dead || i >= n ? s[0] : n <= 1 ? P.flame[2] : busy ? s[4] : s[6]);
-    }
     /* the visual cues: who is heard where, and how loudly. Only when they are turned on */
     let icons = null; const DIRS = { left: [1, 0], right: [-1, 0], front: [0, 1], back: [0, -1] };
     function cues(g) {
@@ -572,7 +562,7 @@
         const f = S[id], open = id === 'case' && f.place === 'loose', side = open ? creepTo : R.SIDE[id], d = DIRS[side], loud = N.loud(id), now_ = f.last > 0, slow = id === 'case' && !open && S.wound < R.K.slow;
         /* the metronome is behind you all night; once the case is out, a mark for each of its small sounds, where it came from */
         if (open ? clockT - creepAt > 1.2 : id === 'case' ? !(f.level > 0 || S.lesson && S.wound < 1) : loud < 0.09) continue;
-        const cx = side === 'left' ? a.x + 11 : side === 'right' ? a.x + a.w - 12 : side === 'back' && tab ? Z.bar.x + Z.bar.w + 13 : W >> 1, cy = side === 'front' ? a.y + 11 : side === 'back' ? Z.bar.y - (tab ? -1 : 14) : my;
+        const cx = side === 'left' ? a.x + 11 : side === 'right' ? a.x + a.w - 12 : side === 'back' && tab ? W - 14 : W >> 1, cy = side === 'front' ? a.y + 11 : side === 'back' ? api.H - 14 : my;
         const hot = now_ && (!V6.motion || (clockT * 2 % 1) < 0.6), col = now_ || slow ? (hot || slow ? P.flame[3] : P.flame[1]) : tab ? P.slate[7] : P.white;
         g.ell(cx, cy, 9, 9, P.slate[0]); if (id === 'case' && !open) { const sw = V6.motion ? S.swing : 0; g.line(cx, cy + 5, Math.round(cx + sw * 5), cy - 5, col); g.hl(cx - 4, cy + 6, 9, col); g.r(Math.round(cx + sw * 3) - 1, cy - 2, 3, 2, col); } else g.blit(now_ ? hotIcon(id) : icons[id], cx - 4, cy - 4);
         if (id === 'case' && !open) continue;
@@ -596,7 +586,7 @@
     /* behind the title window: the cabin as it is before anybody has come */
     let titleT = 0;
     function tableau() { if (sc) { sc.end(); sc = null; } N = S = null; titleT = 0; A.quiet(0.4); card(''); shown = null; showTime(); ev = null; evIn = 5; scenery(); }
-    function scenery() { pic.reset(); pic.state({ place: 'middle', fire: LOW, lantern: false, stars: kept.stars.length, hour: 0, clock: '12:00' }); pic.put('case', 'shut'); pic.snap(); if (ev) { ev = null; evIn = 5; } }
+    function scenery() { pic.reset(); pic.state({ place: 'middle', fire: LOW, stars: kept.stars.length, hour: 0, clock: '12 AM' }); pic.put('case', 'shut'); pic.snap(); if (ev) { ev = null; evIn = 5; } }
     /* the title is quiet, and every 8 to 15 s one thing in the room is wrong for a moment. None of them makes a sound */
     const LOW = 0.38, EVENTS = [
       { s: 4.2, on: () => pic.state({ mask: true }), off: () => pic.state({ mask: false }) },                                                        // the mask over the fireplace looks at the door
@@ -634,7 +624,7 @@
       /* a picture that stays away (the graphics card was taken from the page) makes room for the other one */
       lostT = ok || !dt ? 0 : lostT + dt; if (lostT > 3 && !broken[kind]) { broken[kind] = true; swap(); }
       if (S.lesson && mode !== 'pause') tell(S.lesson.done ? '' : lessonText());
-      if (phase === 'night' && !out) { edge(g); if (kept.cues) cues(g); }
+      if (phase === 'night' && !out && kept.cues) cues(g);
       buttons();
       const still = mode === 'play' && performance.now() - idleAt > 2600; if (still !== hidden) { hidden = still; layer.classList.toggle('night-still', still); root.classList.toggle('night-still', still); }
     }
@@ -663,7 +653,7 @@
       get _night() { return handle; },
       reset() { fresh = true; if (api.mode() === 'over' && !want && now) want = Object.assign({}, now, { seed: (Math.random() * 2 ** 32) >>> 0 }); if (api.mode() === 'pause' && !want && now) want = Object.assign({}, now, { seed: (Math.random() * 2 ** 32) >>> 0 }); },
       enter() { onScreen = true; failed['3d'] = failed.pixel = false; page = 'main'; phase = 'title'; want = now = null; wasMode = 'title'; direct = direct0; lastDraw = 0; idleAt = performance.now(); down.clear(); if (!hang() && pic === NIGHT.set) G.wake(); A.load(); tableau(); layout(); expose(); },
-      leave() { if (!onScreen) return; onScreen = false; letGo(); if (sc) { sc.end(); sc = null; } phase = 'title'; N = S = null; evs.length = 0; tell(''); card(''); stopGallery(); root.classList.remove('night-on', 'night-still', 'night-scare', 'night-custom', 'night-how'); delete root.dataset.nightEdge; edgeWas = ''; buttons(); A.quiet(0.3); A.rest(); pic.reset(); if (pic.rest) pic.rest(); if (pic === NIGHT.set) G.rest(); },
+      leave() { if (!onScreen) return; onScreen = false; letGo(); if (sc) { sc.end(); sc = null; } phase = 'title'; N = S = null; evs.length = 0; tell(''); card(''); stopGallery(); root.classList.remove('night-on', 'night-still', 'night-scare', 'night-custom', 'night-how', 'night-finger'); halt.hidden = true; delete root.dataset.nightEdge; edgeWas = ''; buttons(); A.quiet(0.3); A.rest(); pic.reset(); if (pic.rest) pic.rest(); if (pic === NIGHT.set) G.rest(); },
       update, draw, key, keyup,
       window: fillWindow,
       escape() { if (page === 'main') return false; page = 'main'; api.window(); return true; },

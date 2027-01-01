@@ -1,13 +1,13 @@
 'use strict';
-/* v6 · night-rules.js: the rules of Night Shift (round eleven). Pure: no page, no drawing, no sound, no clock of its own.
+/* v6 · night-rules.js: the rules of Night Shift (round twelve). Pure: no page, no drawing, no sound, no clock of its own.
    V6.night.rules. The same seed and the same presses give the same night, to the step. The rules in plain words, every number and
-   why it is what it is: notes/round-eleven/night.md. The simulated players the numbers were found with: notes/round-eleven/night-sim.mjs.
+   why it is what it is: notes/round-twelve/night.md. The simulated players the numbers were found with: notes/round-twelve/night-sim.mjs.
    Change a number in K, MAIN or CURVE only together with a run of those players.
 
    ==== 1. A NIGHT
      const N = V6.night.rules.night({ seed: 7 });                                    the main night
      const N = rules.night({ seed, levels: { backup: 10, brace: 0, case: 20, resurfacer: 5 }, mods: { cold: true } });      a custom one, dials 0 to 20
-       mods: dark (the lantern has no beam) · cold (the fire burns twice as fast) · deaf (for the game: play no sound; the rules don't change)
+       mods: dark (the flashlight doesn't work) · cold (the fire burns twice as fast) · deaf (for the game: play no sound; the rules don't change)
              easy ("Longer warnings") · once ("Press once instead of holding")
      const T = rules.tutorial({ seed, mods });      the same thing with a script in it: section 5. Everything below works on it.
      N.press(what, value)      a hand does something, whenever it happens. Section 2.
@@ -20,7 +20,7 @@
                                SIDE[id] ('left' 'right' 'front' 'back'), as strong as this; S[id].last > 0 makes it the urgent one. The Brace: 0, but for the few
                                seconds in which it walks away. The loose Case: only for a second after each of its small sounds.
      N.does()                  what "use" would do here and now: 'door' | 'shutters' | 'log' | 'bellows' | 'wind' | null
-     rules.time(t)             { h, m, text } of a moment of the night (t in s; below 0 it is still before midnight): '3:24 a.m.'
+     rules.time(t)             { h, m, text, face } of a moment of the night (t in s; below 0 it is still before midnight). It is only ever told by the hour: '3 a.m.', on a clock '3 AM'
 
    ==== 2. WHAT A PLAYER CAN DO        N.press(what, value)
      'go', 'left' | 'right' | 'up' | 'down'          an edge of the picture, or an arrow key: left the door, right the window, up the fire, down back to the
@@ -29,7 +29,7 @@
      'use', true | false       true when it goes down, false when it comes up. At a place it holds the thing there. With the tablet up and the Cabin camera on it
                                winds the metronome. In the last steps of a walk it counts from the moment you arrive. With mods.once only true matters: it
                                takes hold, and again lets go (or it is over by itself).
-     'beam', true | false      the lantern. At the door it opens the door a crack. "use" goes before it. (Held with mods.once, too: give true and false
+     'beam', true | false      the flashlight. Without it there's nothing to see outside. "use" goes before it. (Held with mods.once, too: give true and false
                                from a key that toggles.)
      'tablet', true | false | undefined (the other one)          up or down. Asked for at a place or on a walk, he goes back to the middle first, and it comes up
                                when he is there; any other walk calls that off.
@@ -39,20 +39,20 @@
 
    ==== 3. THE STATE        N.S
      t, len (s)   hour 0 .. 5   part 0 .. 1 of the hour   storm 0 .. 1 (rises at 5 a.m.)   hush: true in a quiet stretch
-     clock    { h: -1 .. 6, m: 0 .. 59, text: '3:24 a.m.' }: 11:52 to 11:59 p.m. in the tutorial, 6:00 a.m. when it's won
+     clock    { h: -1 .. 6, m: 0 .. 59, text: '3 a.m.', face: '3 AM' }: 11 PM in the tutorial, 6 AM when it's won. m is for nobody to see
      over     null | { won, by, why, at, t, hour }        at: where you were: 'middle' 'door' 'window' 'fire'
      you      at: 'middle' | 'door' | 'window' | 'fire', or null on the way
               spot, p     the place this walk belongs to, and how far out there you are, 0 (the middle) .. 1 (there): the camera's path. goal: where to.
               hold: null | 'door' | 'shutters' | 'log' | 'bellows' | 'wind'    held: for how long    done 0 .. 1 of a log
-              beam: the light is on    open 0 .. 1: the door's crack (only at the door)
+              beam: the light is on    open 0 .. 1: how far the door stands open. Its latch is broken, so it's 1 unless you hold it shut
      tablet   up (it can be read)   k 0 .. 1 how far it has risen   cam   charge 0 .. 1   dead: s until it works again   black: up, with nothing on it
-     fire 0 .. 1    K.stone is the height of the pale stone    wound 0 .. 1    bpm    swing -1 .. 1 the pendulum (0 when it has stopped)
+     fire 0 .. 1    K.stone is where a fire is low    wound 0 .. 1    bpm    swing -1 .. 1 the pendulum (0 when it has stopped)
      backup   place 'net' 'ice' 'snow' 'glass'       brace   place 'stand' 'floor' 'path' 'door'        resurfacer   place 'rink' 'roof' 'chimney'
               each: i (0 is home), there (at the last place), since: s in this place, wait: s left before it comes nearer (so since / (since + wait) is how far along the
-              path it is), held, need (s), lit 0 .. 1 of the light it takes to send it back, isLit, level (its speed in this hour, 1 to 21; it isn't the
+              path it is), held, need (s), lit 0 .. 1 of the light it takes to send it back, isLit, glare (s of light on the Backup at the glass), level (its speed in this hour, 1 to 21; it isn't the
               dial), pose (the name of the figure's pose there). On Path the Brace stands still for K.shy.brace s from when that camera first shows it there
      backup, resurfacer    last: s left of its last chance (0: none), lastOf, bold (how many last chances it has had without being sent off before one: each leaves you less time to spare)
-     brace    ready: it will come in behind you if you arrive at the window or the fire (nothing tells you)        faced: light falls on it right at the door
+     brace    ready: it will come in behind you if you arrive at the window or the fire (nothing tells you)        faced: light falls on it right outside the door
      case     place 'shut' | 'loose'      strings 0 .. 4 of them gone (they snap before the lid opens)       out 0 .. 1 while it climbs off the table, then 1
               hide: null | 'cabin' | 'lab' | 'path' | 'roof' | 'pond': the camera it hides on       watched: that camera shows it right now
               (there is false and last is 0 for good, so code that asks all four gets an answer)
@@ -64,7 +64,7 @@
      the night     hour { hour }   storm   hush { on }   won   caught { id, why, at }
      you           go { from, to, secs }   there { place }   hold { what, on, there: it pushes back }   beam { on, place }
      the fire      snow { by }  the Resurfacer dropped some of its snow down the chimney from the roof: a hiss, and lower flames
-                   log { what: 'start' | 'on' | 'drop' | 'full' }   fire { what: 'low' | 'high' | 'out' }      the pale stone passed, up or down; the last ember
+                   log { what: 'start' | 'on' | 'drop' | 'full' }   fire { what: 'low' | 'high' | 'out' }      K.stone passed, down or up; the last ember
      the case      tick { tock, bpm, wound }   wind { on }   wound (full)   kick { by }  it kicks inside its lid, and the metronome jumps and loses that much
                    slow (under K.slow: you should hear it by now)   stop   string { n: 1 .. 4 }   lid { open: true }   loose {}
                    hide { cam, from }  it hides somewhere else now (from: null the first time)
@@ -72,7 +72,7 @@
                          there is none in the last K.loose.mute s before that
      a figure      moved { id, from, to, near, back }   for the pictures; for the ears only the ones below. The Brace makes NO sound when it comes nearer
                    seen { id, cam }  it moved in the camera you look at: the picture jumps         lit { id, on }  light on it
-                   face { on }  light falls on the Brace right behind the door, face to face. It doesn't move
+                   face { on }  light falls on the Brace in the doorway, face to face. It doesn't move
                    gone { id, how: 'held' | 'lit' | 'hot' }  sent home
      last chances  last { id, secs }   safe { id }  met   alarm { id, n }  again and again in it        only the Backup and the Resurfacer have them
      its sounds    step { near, long, away: true }  the Brace WALKING AWAY, one foot a time: long, short, long, short. It has no other steps
@@ -84,8 +84,8 @@
      the tablet    tablet { what: 'up' | 'down' | 'low' | 'dead' | 'ready' }   cam { cam }
      small ones    scare { kind, on }
      the tutorial  say { step, text, done }   oops { id, why, text }   lamp   strike   midnight
-     Who lets you know by ear also shows it, quietly: the Backup's shape before the moon, two dim lights and falling soot in the chimney, the pendulum and the
-     gauge on the Cabin camera. The Brace is only to be seen: on Path, in the crack, and as two feet in the light under the door.
+     Who lets you know by ear also shows it, quietly: the Backup's breath on the glass, two dim lights and falling soot in the chimney, the pendulum and the
+     gauge on the Cabin camera. The Brace is only to be seen: on Path, and by the flashlight in the doorway. It's too dark outside to see anybody without that.
      why: brace 'left' · backup 'lit' 'early' 'late' · resurfacer 'early' 'late' · case 'loose'
 
    ==== 5. THE TUTORIAL        const T = rules.tutorial({ seed, mods, say: { touch: true } });
@@ -104,9 +104,10 @@
     hours: 6, hourSecs: 45,                                     // 4 min 30 s
 
     /* you */
-    walk: { door: 0.85, window: 0.85, fire: 0.6 },              // s from the middle, and back
+    walk: { door: 0.95, window: 0.95, fire: 0.75 },             // s from the middle, and back: first he turns, then he runs (TURN of it, night-px.js)
     buffer: 0.5,                                                // s a direction pressed with your hands full is remembered
-    crack: { door: 0.7, window: 0.1 },                          // s until the beam is out there: the door opens slowly
+    crack: { door: 0.1, window: 0.1 },                          // s until the beam is out there
+    glare: 0.4,                                                 // s of light on the Backup at the glass until it comes in: a flash as short as that shows it, and you get away with it
     grip: 0.5,                                                  // s from the start of a hold in which you may still let go of it: it hasn't leaned on it yet
     slid: 1.2,                                                  // the same when your hand went from a log to the bellows by itself, because the key was still down
     slip: 0.35,                                                 // s your grip may slip while you hold somebody back
@@ -119,7 +120,7 @@
     /* the fire: 1 is a full hearth */
     fire: 0.85,                                                 // at midnight
     lasts: [58, 54, 50, 46, 42, 40],                            // s from full to the last ember
-    stone: 0.45,                                                // the pale stone: the Resurfacer can only come down under it
+    stone: 0.45,                                                // a low fire: the Resurfacer can only come down under it. Nothing marks it: the flames are small then, and the room gets dark
     snow: [0.17, 0.3],                                          // what the Resurfacer's snow costs the fire when it climbs on the roof
     log: 2, logAdd: 0.45, logFull: 0.93,                        // s for one; what it gives; from here on none goes on
     bellows: 0.05,                                              // what a second of them gives
@@ -155,7 +156,7 @@
     after: { lit: { to: 0, rest: [9, 14] }, held: { to: 1, rest: [1, 2.5] }, resurfacer: { to: 0, rest: [4, 6] }, brace: { lit: { to: 0, rest: [20, 28] }, held: { to: 1, rest: [0, 0.4] } } },
     shy: { backup: 7, brace: 8 },                               // s the Backup stays where it is after a camera was on it: it can't tell when you stopped watching. And s the Brace stands still on the path from when the Path camera first shows it there
     push: [1.8, 2.6],                                           // s of holding before it first pushes back
-    most: 21, alone: { backup: 28, brace: 27, case: 23, resurfacer: 28 },       // no level counts for more than this; and when the other three are asleep
+    most: 21, alone: { backup: 28, brace: 27, case: 15, resurfacer: 28 },       // no level counts for more than this; and when the other three are asleep
 
     /* what sends it back */
     light: { brace: 1, backup: 2 },                             // s of the beam: on the path; on the ice or the snow
@@ -187,10 +188,10 @@
   };
   /* the main night: the level of each, hour by hour */
   const MAIN = {
-    backup: [8.5, 12.5, 15, 15.5, 16, 16],
-    brace: [10, 15, 17.5, 18.5, 19.5, 20],
-    case: [8.5, 12, 13, 14, 14.5, 14.5],
-    resurfacer: [9, 13, 15.5, 16, 16.5, 17]
+    backup: [7.5, 11, 13.5, 14, 14.5, 15],
+    brace: [9, 13.5, 16, 17, 18, 18.5],
+    case: [7.5, 10.5, 11.5, 12.5, 13, 13],
+    resurfacer: [8, 11.5, 14, 14.5, 15, 15.5]
   };
   /* a custom night: the dial times this */
   const CURVE = [0.9, 1.25, 1.5, 1.58, 1.66, 1.7];
@@ -226,10 +227,10 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const between = (pair, level) => pair[0] * Math.pow(pair[1] / pair[0], (level - 1) / 19);      // level 1 .. 20 and a little over, by equal ratios
   const NONE = [];
-  /** minutes since midnight (below 0: before it) into o: { h, m, text } */
+  /** minutes since midnight (below 0: before it) into o: { h, m, text, face } */
   function clockAt(mins, o) {
-    const h = Math.floor(mins / 60), m = mins - h * 60;
-    o.h = h; o.m = m; o.text = (h < 0 ? 12 + h : h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 0 ? ' p.m.' : ' a.m.');
+    const h = Math.floor(mins / 60), n = h < 0 ? 12 + h : h % 12 || 12;
+    o.h = h; o.m = mins - h * 60; o.text = n + (h < 0 ? ' p.m.' : ' a.m.'); o.face = n + (h < 0 ? ' PM' : ' AM');
     return o;
   }
   const minutes = t => Math.floor(t * 60 / K.hourSecs + 1e-6);
@@ -247,12 +248,12 @@
 
     const one = id => ({
       id, i: 0, place: WAY[id][0], pose: POSE[id][WAY[id][0]], level: 0, since: 0, wait: 0, there: false, patience: 0, last: 0, lastOf: 0, need: 0, held: 0, slip: 0, lit: 0,
-      isLit: false, shy: 0, bold: 0, grip: 0, sound: 0, pushes: 0, n: 0, visits: 0, lasts: 0, mercy: 0
+      isLit: false, shy: 0, bold: 0, grip: 0, sound: 0, glare: 0, pushes: 0, n: 0, visits: 0, lasts: 0, mercy: 0
     });
     const S = {
       seed, main: !dials, dials, mods, t: 0, len: K.hours * K.hourSecs, hour: 0, part: 0, storm: 0, hush: false, over: null,
-      clock: clockAt(script ? -8 : 0, { h: 0, m: 0, text: '' }),
-      you: { at: 'middle', spot: 'fire', p: 0, goal: 'middle', use: false, hold: null, held: 0, done: 0, beam: false, open: 0, lightFor: 0, next: null, nextFor: 0, lift: false, still: 0, grip: 0 },
+      clock: clockAt(script ? -8 : 0, { h: 0, m: 0, text: '', face: '' }),
+      you: { at: 'middle', spot: 'fire', p: 0, goal: 'middle', use: false, hold: null, held: 0, done: 0, beam: false, open: 1, lightFor: 0, next: null, nextFor: 0, lift: false, still: 0, grip: 0 },
       tablet: { up: false, want: false, k: 0, cam: 'pond', charge: 1, dead: 0, black: false, warned: false },
       fire: K.fire, wound: K.wound, bpm: 0, swing: 0,
       backup: one('backup'), brace: Object.assign(one('brace'), { ready: false, readyIn: 0, readyFor: 0, faced: false }),
@@ -412,7 +413,7 @@
     function canMeet(f, secs) {
       const g = f === LASTS[0] ? LASTS[1] : LASTS[0], spare = left(f), p = COMES_TO[f.id], q = COMES_TO[g.id];
       let t = leaving();
-      /* what you hold back has to be finished first, the door as well: nothing tells you whether the Brace behind it is ready */
+      /* what you hold back has to be finished first, the door as well: nothing tells you whether the Brace outside is ready */
       if (g.held > 0) t = Math.max(t, g.need - g.held + 0.1); else if (B.held > 0) t = Math.max(t, B.need - B.held + 0.1);
       const first = t + reach(p);
       takes = first + f.need;
@@ -449,7 +450,7 @@
     function put(f, i) {                                        // it is somewhere else now
       const from = f.place, was = f.i;
       if (S.sees[f.id]) emit('seen', { id: f.id, cam: tab.cam });
-      f.i = i; f.place = WAY[f.id][i]; f.pose = POSE[f.id][f.place]; f.since = 0; f.lit = 0; f.held = 0; f.slip = 0; f.last = 0; f.sound = 0; f.n = 0; f.pushes = 0; f.mercy = 0;
+      f.i = i; f.place = WAY[f.id][i]; f.pose = POSE[f.id][f.place]; f.since = 0; f.lit = 0; f.held = 0; f.slip = 0; f.last = 0; f.sound = 0; f.n = 0; f.pushes = 0; f.mercy = 0; f.glare = 0;
       if (f.isLit) { f.isLit = false; emit('lit', { id: f.id, on: false }); }
       f.there = f.id !== 'case' && i === WAY[f.id].length - 1;
       if (f === B) { unface(); B.shy = 0; B.ready = false; B.readyFor = 0; B.readyIn = f.there ? K.brace.ready[S.hour] * give(K.brace.vary) * EASY.waits * Math.max(K.brace.least, 1 - K.brace.per * (f.level - 10)) : 0; }
@@ -510,7 +511,7 @@
       if (f.pushes <= 0) { f.pushes = 0.55 + 0.45 * R(); emit('push', { id: f.id }); }
       if (f.held >= f.need) home(f, 'held');
     }
-    /** the Brace, right behind the door. It waits. After a while it is ready, and nothing says so. Letting go of the door costs you the time, and that's all */
+    /** the Brace, right outside the door. It waits. After a while it is ready, and nothing says so. Letting go of the door costs you the time, and that's all */
     function behind(dt) {
       if (you.hold === 'door') { leaning(B, dt); return; }
       if (B.held > 0) {
@@ -562,19 +563,19 @@
     function quietSounds(f, dt) {
       f.sound -= dt;
       if (f.sound > 0) return;
-      if (f.id === 'backup') { emit('drag'); f.sound = 1.1 + 0.7 * R(); } else { emit('scrape'); f.sound = 1.4 + 1.2 * R(); }
+      if (f.id === 'backup') { emit('drag'); f.sound = 0.9 + 0.5 * R(); } else { emit('scrape'); f.sound = 1.4 + 1.2 * R(); }
     }
 
-    /** is somebody looking at the Backup? */
-    const watched = () => (shows() && CAM_OF.backup[S.backup.place] === tab.cam) || (you.at === 'window' && you.hold !== 'shutters' && tab.k === 0);
+    /** does somebody see the Backup? Outside it's dark: at the window that takes the light */
+    const watched = () => (shows() && CAM_OF.backup[S.backup.place] === tab.cam) || (you.at === 'window' && you.beam && !you.hold && tab.k === 0);
 
     function light(dt) {
       const at = you.at, out = you.beam && !you.hold && tab.k === 0 && (at === 'door' || at === 'window'), f = at === 'door' ? B : S.backup;
       if (out) you.lightFor += dt; else you.lightFor = 0;
-      you.open = at === 'door' && out ? Math.min(1, you.open + dt / K.crack.door) : Math.max(0, you.open - dt / 0.12);
+      you.open = you.hold === 'door' ? Math.max(0, you.open - dt / 0.14) : Math.min(1, you.open + dt / 0.45);
       const on = out && you.lightFor >= K.crack[at];
       if (on && at === 'door' && B.there) { if (!B.faced) { B.faced = true; emit('face', { on: true }); } } else unface();
-      if (on && at === 'window' && f.there && f.since > K.fresh) { caught(f, 'lit'); return; }
+      if (on && at === 'window' && f.there) { if (f.since > K.fresh) f.glare += dt; if (f.glare >= K.glare) { caught(f, 'lit'); f.glare = 0; return; } } else S.backup.glare = Math.max(0, S.backup.glare - dt / 3);
       const hit = on && !f.there && (f === B ? f.place === 'path' : f.i > 0);
       for (let i = 0; i < 2; i++) {
         const g = i ? S.backup : B, h = hit && g === f;
@@ -780,23 +781,23 @@
      The arrow keys go with F: on a Mac, Ctrl and an arrow is another desktop */
   const HANDS = {
     mouse: {
-      door: 'Move the mouse to look around, and to the left edge to walk to the door', window: 'Move the mouse to the bottom edge to go back, and then to the right edge for the window', fire: 'Go back, and then move the mouse to the top edge for the fire',
+      door: 'Move the mouse to look around, and to the left edge to run to the door', window: 'Move the mouse to the bottom edge to go back, and then to the right edge for the window', fire: 'Go back, and then move the mouse to the top edge for the fire',
       lift: 'Move the mouse to the bottom edge to go back, and there again for the tablet', lower: 'Move the mouse to the bottom edge', again: 'Move the mouse to the left edge',
-      hold: 'Hold Shift', light: 'Hold Ctrl', shine: 'Hold Ctrl', path: 'Click Path', cabin: 'Click Cabin', wind: 'Hold Shift, or the mouse button on Wind,'
+      hold: 'Hold Shift', shut: 'Hold Shift', cover: 'Hold Shift', light: 'Hold Ctrl', shine: 'Hold Ctrl', path: 'Click Path', cabin: 'Click Cabin', wind: 'Hold Shift, or the mouse button on Wind,'
     },
     keys: {
-      door: 'Press ← to walk to the door', window: 'Press ↓ to go back, and then → for the window', fire: 'Press ↓ to go back, and then ↑ for the fire',
+      door: 'Press ← to run to the door', window: 'Press ↓ to go back, and then → for the window', fire: 'Press ↓ to go back, and then ↑ for the fire',
       lift: 'Press ↓ to go back, and then T for the tablet', lower: 'Press T', again: 'Press ←',
-      hold: 'Hold Shift', light: 'Hold F', shine: 'Hold F', path: 'Press → until you see the path', cabin: 'Press → until you see the cabin', wind: 'Hold Shift'
+      hold: 'Hold Shift', shut: 'Hold Shift', cover: 'Hold Shift', light: 'Hold F', shine: 'Hold F', path: 'Press → until you see the path', cabin: 'Press → until you see the cabin', wind: 'Hold Shift'
     },
     touch: {
-      door: 'Tap the left edge to walk to the door', window: 'Tap the bottom edge to go back, and then the right edge for the window', fire: 'Tap the bottom edge to go back, and then the top edge for the fire',
-      lift: 'Tap the bottom edge to go back, and then the small bar above the clock for the tablet', lower: 'Tap the small bar above the clock', again: 'Tap the left edge',
-      hold: 'Press and hold', light: 'Hold a finger on the lantern', shine: 'Hold a finger on the lantern', path: 'Tap Path', cabin: 'Tap Cabin', wind: 'Hold a finger on Wind'
+      door: 'Tap the left edge to run to the door', window: 'Tap the bottom edge to go back, and then the right edge for the window', fire: 'Tap the bottom edge to go back, and then the top edge for the fire',
+      lift: 'Tap the bottom edge to go back, and there again for the tablet', lower: 'Tap the bottom edge', again: 'Tap the left edge',
+      hold: 'Hold a finger on the fire', shut: 'Hold a finger on the door itself', cover: 'Hold a finger on a shutter', light: 'Hold a finger on the dark', shine: 'Hold a finger on the glass', path: 'Tap Path', cabin: 'Tap Cabin', wind: 'Hold a finger on Wind'
     },
-    once: { hold: 'Press Shift', light: 'Press Ctrl', shine: 'Press Ctrl and leave it on', wind: 'Press Shift, or click Wind,' },
-    onceKeys: { hold: 'Press Shift', light: 'Press F', shine: 'Press F and leave it on', wind: 'Press Shift' },
-    onceTouch: { hold: 'Tap', light: 'Tap the lantern', shine: 'Turn the lantern on', wind: 'Tap Wind' }
+    once: { hold: 'Press Shift', shut: 'Press Shift', cover: 'Press Shift', light: 'Press Ctrl', shine: 'Press Ctrl', wind: 'Press Shift, or click Wind,' },
+    onceKeys: { hold: 'Press Shift', shut: 'Press Shift', cover: 'Press Shift', light: 'Press F', shine: 'Press F', wind: 'Press Shift' },
+    onceTouch: { hold: 'Tap the fire', shut: 'Tap the door itself', cover: 'Tap a shutter', light: 'Tap the dark', shine: 'Tap the glass', wind: 'Tap Wind' }
   };
   /** the words of a line for these hands: { touch, keys, once } */
   function fill(text, how) {
@@ -811,7 +812,7 @@
   /* the ready-made nights. Home alone takes the one who isn't asleep: ready('alone', 'case') */
   const READY = [
     { id: 'twenty', name: 'All twenty', line: 'All four of them at 20.', levels: { backup: 20, brace: 20, case: 20, resurfacer: 20 }, mods: {} },
-    { id: 'dark', name: 'Lights out', line: 'The lantern has no beam.', levels: { backup: 7, brace: 7, case: 7, resurfacer: 7 }, mods: { dark: true } },
+    { id: 'dark', name: 'Lights out', line: 'The flashlight doesn\'t work.', levels: { backup: 7, brace: 7, case: 7, resurfacer: 7 }, mods: { dark: true } },
     { id: 'cold', name: 'Cold snap', line: 'The fire burns twice as fast.', levels: { backup: 8, brace: 8, case: 8, resurfacer: 8 }, mods: { cold: true } },
     { id: 'deaf', name: 'Deaf ear', line: 'There is no sound at all. Visual cues are allowed.', levels: { backup: 10, brace: 10, case: 10, resurfacer: 10 }, mods: { deaf: true } },
     { id: 'alone', name: 'Home alone', line: 'One of them at 20. The other three stay asleep.', levels: { backup: 0, brace: 20, case: 0, resurfacer: 5 }, mods: {} }
@@ -830,28 +831,28 @@
      does). pause: s before the next. warn: s after somebody has come until its last chance starts (1.8), which never runs out here. wrong: the line for a
      mistake, by its why (nothing happens to you). */
   const TUTORIAL = [
-    { id: 'clock', say: 'The alarm clock over the fire says it\'s 11:52. At midnight, four of my own things will come for you.', secs: 5, set: { fire: 0.4, wound: 0.3 } },
+    { id: 'clock', say: 'It\'s almost midnight. When the clock over the fire says 12 AM, four of my own things will come for you.', secs: 5, set: { fire: 0.4, wound: 0.3 } },
     { id: 'door', say: '{Door}.', put: { brace: 'path' }, may: ['door'], want: ['there', 'door'], pause: 0.4 },
-    { id: 'path', say: 'The Brace, my knee exoskeleton, comes up the path without a sound. {Light} to look for it.', may: ['beam'], want: ['gone', 'brace'], pause: 0.6 },
-    { id: 'hold', say: 'Now it\'s back, right behind the door. {Hold} to keep the door shut until you hear it walk away.', put: { brace: 'path' }, come: ['brace', 0.1], need: 2, may: ['use', 'beam'], want: ['gone', 'brace'], pause: 0.5,
-      wrong: { early: 'It\'s still there. {Hold} to keep the door shut, and don\'t let go until it walks away.' } },
+    { id: 'path', say: 'The latch is broken, so the door never stays shut. {Light} to see who\'s out there.', may: ['beam'], want: ['gone', 'brace'], pause: 0.9 },
+    { id: 'hold', say: 'That was the Brace, my knee exoskeleton, and it\'s already back in the doorway. {Shut} to keep the door shut until you hear it walk away.', put: { brace: 'path' }, come: ['brace', 0.1], need: 2, may: ['use', 'beam'], want: ['gone', 'brace'], pause: 0.5,
+      wrong: { early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
     { id: 'window', say: '{Window}.', put: { backup: 'snow' }, may: ['middle', 'window'], want: ['there', 'window'], pause: 0.4 },
-    { id: 'snow', say: 'The Backup is my goalie gear, and it only moves when nobody looks. {Shine} for two seconds to send it back.', may: ['beam'], want: ['gone', 'backup'], pause: 0.6 },
-    { id: 'glass', say: 'Now it\'s at the glass, and light would bring it in. {Hold} to close the shutters until the pounding stops.', put: { backup: 'snow' }, come: ['backup', 0.3], need: 2, may: ['use', 'beam'], want: ['gone', 'backup'], pause: 0.5,
-      wrong: { lit: 'Leave the light off, it\'s right there. {Hold} to close the shutters.', early: 'That was too soon. Don\'t let go until the pounding stops.' } },
+    { id: 'snow', say: 'The Backup is my goalie gear, and it\'s too dark to see it coming. {Shine} for two seconds to send it back.', may: ['beam'], want: ['gone', 'backup'], pause: 0.6 },
+    { id: 'glass', say: 'Now it\'s breathing on the glass, and light would bring it in. {Cover} to close the shutters until the pounding stops.', put: { backup: 'snow' }, come: ['backup', 0.3], need: 2, may: ['use', 'beam'], want: ['gone', 'backup'], pause: 0.5,
+      wrong: { lit: 'Leave the light off, it\'s right there. {Cover} to close the shutters.', early: 'That was too soon. Don\'t let go until the pounding stops.' } },
     { id: 'fire', say: '{Fire}.', may: ['middle', 'fire'], want: ['there', 'fire'], pause: 0.3 },
-    { id: 'log', say: 'Keep the flames above the pale stone. {Hold} to put a log on.', may: ['use'], want: ['log', 'on'], pause: 0.4 },
-    { id: 'chimney', say: 'When they\'re lower, the Resurfacer comes down the chimney. {Hold} to work the bellows until its engine is gone.', put: { resurfacer: 'roof' }, come: ['resurfacer', 0.1], need: 2.1, may: ['use'], want: ['gone', 'resurfacer'], pause: 0.5,
+    { id: 'log', say: 'The fire is getting low. {Hold} to put a log on.', may: ['use'], want: ['log', 'on'], pause: 0.4 },
+    { id: 'chimney', say: 'When it\'s low, the Resurfacer comes down the chimney. {Hold} to work the bellows until its engine is gone.', put: { resurfacer: 'roof' }, come: ['resurfacer', 0.1], need: 2.1, may: ['use'], want: ['gone', 'resurfacer'], pause: 0.5,
       wrong: { early: 'That was too soon. Don\'t stop until the engine is gone.' } },
     { id: 'tablet', say: '{Lift}.', put: { brace: 'door' }, may: ['middle', 'tablet up'], want: ['tablet', 'up'], pause: 0.5 },
     { id: 'silent', say: 'You won\'t hear the Brace coming, so look for it on the cameras. {Path}.', may: ['cam'], want: ['cam', 'path'], pause: 0.5 },
-    { id: 'behind', say: 'It\'s at the door again. If you walk to the window or the fire now, it can come in behind you.', secs: 5, may: ['cam'] },
+    { id: 'behind', say: 'It\'s in the doorway again. If you go to the window or the fire now, it can come in behind you.', secs: 5, may: ['cam'] },
     { id: 'cabin', say: 'The metronome behind you keeps my viola case shut. {Cabin}.', may: ['cam'], want: ['cam', 'cabin'], pause: 0.5 },
     { id: 'wind', say: '{Wind} to wind it up. If it stops, the Case gets out, hides, and comes for you.', may: ['use'], want: ['wound'], pause: 0.5 },
     { id: 'lower', say: 'The tablet lasts {charge} seconds and charges while it\'s down. {Lower} to put it down.', may: ['cam', 'use', 'tablet down'], want: ['tablet', 'down'], pause: 0.4 },
-    { id: 'last', say: 'The Brace is still at the door. {Again}, and hold the door shut.', need: 1.6, may: ['door', 'use', 'beam'], want: ['gone', 'brace'], pause: 0.6,
-      wrong: { early: 'It\'s still there. {Hold} to keep the door shut, and don\'t let go until it walks away.' } },
-    { id: 'ready', say: 'When you hear pounding on the glass or an engine in the chimney, that\'s your last warning. Don\'t let any of the four get you before 6 a.m.', secs: 5.6 }
+    { id: 'last', say: 'The Brace is still in the doorway. {Again}, and hold the door shut.', need: 1.6, may: ['door', 'use', 'beam'], want: ['gone', 'brace'], pause: 0.6,
+      wrong: { early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
+    { id: 'ready', say: 'Pounding on the glass or an engine in the chimney is your last warning. Don\'t let any of the four get you before 6 a.m.', secs: 5.6 }
   ];
   const ENDING = { lamp: 0.9, strike: 2 };                    // s in the dark before the clock strikes; s from there to midnight
 

@@ -38,8 +38,9 @@
                                      runs without an instance of the game)
        pointerOnTitle: false,        true: pointer events reach the game on its title screen
        hidden: false,                true: not among the games to choose from (night.js)
-       mods: true,                   key(ev) also gets the keys that go down while Ctrl does, and Ctrl itself: Night Shift (its lantern). The
+       mods: true,                   key(ev) also gets the keys that go down while Ctrl does, and Ctrl itself: Night Shift (its flashlight). The
                                      game takes only its own and leaves Ctrl with a letter to the browser. Never those with Cmd or Alt
+       bare: false,                  true: no bar at all. Escape pauses it, and its windows have the ways out (Night Shift)
        out: { go, word, label },     where its way back leads instead of the games
        create(api) -> game
      }
@@ -186,7 +187,7 @@
     scoreEl.setAttribute('aria-live', 'off');
     const bestEl = el('span', 'game-best');
     const pauseBtn = button('btn game-pause', 'Pause', () => { if (mode === 'play') pause(); else if (mode === 'pause') resume(); });
-    bar.append(back, titleEl, scoreEl, bestEl, pauseBtn);
+    bar.append(back, titleEl, scoreEl, bestEl, pauseBtn); bar.hidden = !!def.bare;
 
     const win = el('section', 'game-ui game-win frame');
     const winId = 'game-win-' + id;

@@ -80,7 +80,7 @@
      in the archive, the lists or the count. The sound credits: the licences ask
      that they stay reachable, so every page links them at its foot. */
   const extra = [
-    { slug: 'credits', t: 'Sound credits', d: null, when: '', icon: 'note', note: '', noteRich: '' }
+    { slug: 'credits', t: 'Sound credits', d: null, when: '', icon: 'note', note: 'Night Shift is my thank-you to Scott Cawthon, whose Five Nights at Freddy\'s gave me the idea. The four who come in the night are my own, and the four plush toys on the mantel are his characters. Apart from the honk of the bear\'s nose, the recordings I used are in this list, and the game isn\'t connected with him or his games.', noteRich: 'Night Shift is my thank-you to Scott Cawthon, whose Five Nights at Freddy\'s gave me the idea. The four who come in the night are my own, and the four plush toys on the mantel are his characters. Apart from the honk of the bear\'s nose, the recordings I used are in this list, and the game isn\'t connected with him or his games.' }
   ];
   const pages = entries.concat(extra);
   pages.forEach((e, i) => { e.i = i; });

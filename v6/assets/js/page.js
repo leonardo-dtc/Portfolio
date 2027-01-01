@@ -252,7 +252,7 @@
     E.when.textContent = e.when + (c.where ? ' · ' + c.where : '');
     E.when.hidden = !E.when.textContent;
     E.lede.textContent = '';
-    if (c.lede) runs(E.lede, c.lede); else runs(E.lede, plain ? CREDITS.line : e.noteRich);
+    if (c.lede) runs(E.lede, c.lede); else runs(E.lede, e.noteRich);
     E.lede.hidden = !E.lede.textContent;
 
     // the bar and the foot
@@ -290,7 +290,7 @@
     if (c.refs) E.body.appendChild(refs(c.refs));
     const more = plain ? null : others(e, tp);
     if (more) E.body.appendChild(more);
-    if (plain) soundCredits();
+    if (plain) { E.body.appendChild(runs(h('p', 'pg-p'), CREDITS.line)); soundCredits(); }      // the thank-you leads the page; this line sits over its list
 
     E.scroll.scrollTop = 0;
     if (dlg.open) fit();

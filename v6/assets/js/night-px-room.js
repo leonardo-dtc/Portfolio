@@ -1,5 +1,5 @@
 'use strict';
-/* v6 · night-px-room.js: the cabin at night, from inside, drawn by hand (round eleven). V6.night.px.room
+/* v6 · night-px-room.js: the cabin at night, from inside, drawn by hand (rounds eleven and twelve). V6.night.px.room
    Four paintings for night-px.js: the middle, wide enough to turn the head over, and three close ones, the door, the window, and the fire.
    They know no rules. v says what the night looks like (night-px.js, part 2 of its header); they paint it.
 
@@ -7,16 +7,15 @@
      room.build(W, H)          a new size: every painting is made anew when it's first asked for. ahead() in night-px.js asks for all of them before they are wanted
      room.middle(g, v)         the whole room, seen from its middle: the fire ahead, the door at the left, the window at the right. v.head turns it
      room.door(g, v) · room.window(g, v) · room.fire(g, v)
-     room.boxes(place, v)      { name: { x, y, w, h } } in the picture as it is now.   middle: door, window, fire, clock (what is in the picture, cut at its edge)
-                               door: door, handle, crack (the opening, as wide as it is now)     window: window     fire: fire, basket, bellows
-     room.marks(place, v)      { hands: [[x, y], [x, y]] } where his hands go for what he uses there.  They move with push, knock, and u
-     room.toward(place)        [x, y] in the middle's picture, with his head at that side: what he walks to
+     room.ground(g, v, o)      the floor under his feet on a run, when he looks down: o = { y0, d, side, sway, lift, far, away }
+     room.boxes(place, v)      { name: { x, y, w, h } } in the picture as it is now.   middle: door, window, fire, clock, nose (what is in the picture, cut at its edge)
+                               door: door (its leaf), handle, light (the opening)     window: window, light (the glass)     fire: fire, basket, bellows
      room.stand(id, place, v)  { x, y, h } where a figure stands in the picture of its place
-     The log on its way into the fire and the bellows at work belong to the painting; his hands and the lantern are drawn over it by night-px.js.
+     The log on its way into the fire and the bellows at work belong to the painting. Nobody's hands are ever seen.
 
    ==== 2. HOW A PAINTING IS MADE
      A painting isn't a picture but a plate: every pixel holds what it is made of (a ramp of up to 16 tones), how pale it is there (its base), how
-     far the fire's light has to go to reach it, and which cold light can fall on it (the moon through the window, the gap under the door, a lantern).
+     far the fire's light has to go to reach it, and which cold light can fall on it (the morning outside, the alarm clock's on what sits beside it). By night there is no moon: what is outside is black until a flashlight finds it.
      So a plate is painted once for a size, and lit again for every frame: tone = base + light. Stones and boards carry one number each, so they
      change their tone one by one as the fire goes down, like a palette that is cycled by hand. No pixel is ever blended.
      What moves (flames, digits, snow, the leaf of the door, the shutters) is painted over it, on the frame rates of the rest of the site.
@@ -47,12 +46,15 @@
     blue:  [[K0, S0, SL[1], TP.rink[0], TP.rink[0], TP.rink[1], TP.rink[2]], [K0, S0, SL[1], TP.rink[0], TP.rink[0], TP.rink[1], TP.rink[2]]],
     cloth: [[K0, S0, DEEP, INK, PL[2], PL[3], PL[4], ROSE, PL[5]], [K0, S0, NI[2], SL[1], HR[1], HR[2], HR[3], SL[5]]],
     iron:  [[K0, S0, SL[1], SL[2], PL[2], PL[3], PL[4], PL[5], DU[5], FL[4], FL[5]], [K0, S0, SL[1], SL[2], SL[3], SL[4], SL[5], SL[6], SL[7], SL[8], SL[9]]],
-    snow:  [[K0, NI[2], SL[1], PL[2], PL[3], PL[4], PL[5], PL[6], PL[7], FL[5], FL[5]], [K0, NI[2], NI[4], SL[1], SL[2], SL[3], SL[5], SL[6], SL[7], SL[8], SL[9]]],
-    fir:   [[K0, K0, S0, DEEP, INK, WD[0], PL[2], PL[3], PL[4]], [K0, K0, S0, DEEP, SL[1], SL[2], SL[3], SL[5]]]
+    snow:  [[K0, NI[2], SL[1], PL[2], PL[3], PL[4], PL[5], PL[6], PL[7], FL[5], FL[5]], [K0, NI[1], NI[2], NI[4], SL[1], SL[2], SL[3], SL[5], SL[6], SL[7], SL[8]]],
+    fir:   [[K0, K0, S0, DEEP, INK, WD[0], PL[2], PL[3], PL[4]], [K0, K0, S0, DEEP, SL[1], SL[2], SL[3], SL[5]]],
+    felt:  [[K0, DEEP, WD[0], '#4a2f2a', '#70462f', '#9a643c', '#c98f58', '#e2b680', '#f2d6ae'], [K0, DEEP, WD[0], '#4a2f2a', '#70462f', '#9a643c', '#c98f58']],
+    hide:  [[K0, DEEP, PL[1], PL[2], PL[3], PL[4], PL[5], PL[6]], [K0, DEEP, PL[1], PL[2], PL[3], PL[4], PL[5], PL[6]]]
   };
   const TONES = 16, LUT = new Uint32Array(512 * TONES * 2), ID = {}; let rows = 1;
   const row = (id, warm, cold) => { for (let i = 0; i < TONES; i++) { LUT[id * 32 + i] = col(warm[Math.min(i, warm.length - 1)]); LUT[id * 32 + 16 + i] = col(cold[Math.min(i, cold.length - 1)]); } };
-  for (const k in RAMPS) { ID[k] = rows++; row(ID[k], RAMPS[k][0], RAMPS[k][1]); }
+  const night = a => [K0].concat(a);                                       // where no light falls, everything is a step darker than its own shade
+  for (const k in RAMPS) { ID[k] = rows++; row(ID[k], RAMPS[k][0], night(RAMPS[k][1])); }
   const DAWNC = {                                                          // the same stuffs in the morning's light: what is cold at night is rose then
     wall: [K0, S0, INK, HR[1], PL[2], PL[3], MAUVE, ROSE, DU[5], DU[6]], floor: [K0, S0, INK, PL[2], PL[3], MAUVE, PL[4], ROSE, DU[5], DU[6]], beam: [K0, S0, INK, HR[1], PL[2], PL[3], MAUVE, ROSE, DU[5], DU[6]],
     stone: [K0, S0, SL[1], SL[2], PL[3], MAUVE, PL[4], ROSE, PL[5], DU[5]], slate: [K0, S0, SL[1], SL[2], PL[2], PL[3], PL[4], ROSE], snow: [K0, NI[2], DU[1], HR[2], HR[3], PL[4], PL[5], DU[5], DU[6], FL[5], FL[5]],
@@ -63,14 +65,14 @@
   const fix = c => { c = col(c); let id = FIXED.get(c); if (!id) { id = rows++; FIXED.set(c, id); row(id, [c], [c]); } return id; };
   /* the sky's steps are rows of their own: they turn from night to morning */
   const SKY = [0, 1, 2, 3, 4, 5].map(() => rows++), STARS = [0, 1, 2].map(() => rows++), MOONS = [0, 1, 2].map(() => rows++);
-  const SKIES = [[0, 1, 2, 3, 4, 5].map(i => NI[i]), [NI[1], NI[2], DU[0], DU[0], DU[1], DU[1]], [DU[0], DU[1], DU[1], DU[2], DU[2], DU[3]], [DU[1], DU[2], DU[3], DU[4], DU[5], DU[6]]];
+  const SKIES = [[NI[0], NI[0], NI[0], NI[0], NI[1], NI[1]], [NI[1], NI[2], DU[0], DU[0], DU[1], DU[1]], [DU[0], DU[1], DU[1], DU[2], DU[2], DU[3]], [DU[1], DU[2], DU[3], DU[4], DU[5], DU[6]]];
   let dawnNow = -1;
   function dawnTo(d) {
     const k = d <= 0.02 ? 0 : d < 0.4 ? 1 : d < 0.8 ? 2 : 3; if (k === dawnNow) return; dawnNow = k;
     SKY.forEach((id, i) => row(id, [SKIES[k][i]], [SKIES[k][i]]));
-    [PL[3], PL[6], FL[3]].forEach((c, i) => { const q = k === 0 ? c : k === 1 ? [NI[3], PL[4], PL[4]][i] : SKIES[k][2]; row(STARS[i], [q], [q]); });
+    [PL[3], PL[6], FL[3]].forEach((c, i) => { const q = k === 0 ? NI[1] : k === 1 ? [NI[3], PL[4], PL[4]][i] : SKIES[k][2]; row(STARS[i], [q], [q]); });
     [PL[7], SL[7], SL[6]].forEach((c, i) => { const q = k < 3 ? c : [DU[6], DU[5], DU[5]][i]; row(MOONS[i], [q], [q]); });
-    for (const r in DAWNC) row(ID[r], RAMPS[r][0], k >= 2 ? DAWNC[r] : RAMPS[r][1]);
+    for (const r in DAWNC) row(ID[r], RAMPS[r][0], k >= 2 ? DAWNC[r] : night(RAMPS[r][1]));
   }
   dawnTo(0);
 
@@ -145,7 +147,9 @@
   /* the fire's light. A way is 24 for every halving of the light: near the hearth it's about 20, in a corner about 200 */
   const TF = new Uint8Array(256), TC = new Uint8Array(256), TD = new Uint8Array(256);
   const STEP = 24, FLICK = [0, 3, -3, 4, -1, -5, 2, -2];
-  const reach = f => (f <= 0.015 ? 30 : 58 + 146 * Math.pow(clamp(f, 0, 1), 0.72));
+  /** how high the fire looks. Under 0.45, where the chimney stops being safe, only small tongues are left, and the room goes dark with them: nobody needs a mark to see it */
+  const seen = f => (f < 0.45 ? f * 0.6 : 0.27 + (f - 0.45) * 1.327);
+  const reach = f => (f <= 0.015 ? 26 : 46 + 112 * Math.pow(seen(clamp(f, 0, 1)), 0.8));
   function lightFire(v, most) {
     const k = V6.motion ? FL0(v.t * 9) & 7 : 0, a = reach(v.fire), j = v.fire > 0.02 ? FLICK[k] : 0; most = most || 8;
     /* only what is near the fire flickers. On a wall far away one step of light is so wide that its edge would sweep up and down it */
@@ -262,12 +266,13 @@
     6: ['.####.', '##....', '##....', '##....', '.####.', '##..##', '##..##', '##..##', '.####.'], 7: ['.####.', '....##', '....##', '....##', '......', '....##', '....##', '....##', '....##'],
     8: ['.####.', '##..##', '##..##', '##..##', '.####.', '##..##', '##..##', '##..##', '.####.'], 9: ['.####.', '##..##', '##..##', '##..##', '.####.', '....##', '....##', '....##', '.####.']
   };
-  /** h:mm, its right end at x. n: whole pixels to a pixel */
-  const digitsWide = t => { let w = -1; for (const c of String(t || '12:00')) w += c === ':' ? 3 : 7; return w; };
-  function digits(g, text, x, y, n, c, colon) {
-    const s = String(text || '12:00');
+  const SMALL = { A: ['.##.', '#..#', '#..#', '####', '#..#', '#..#'], P: ['###.', '#..#', '#..#', '###.', '#...', '#...'], M: ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#'] };
+  /** the hour and AM or PM, small, at its foot ('12 AM'). Its right end at x. n: whole pixels to a pixel */
+  const digitsWide = t => { let w = -1; for (const c of String(t || '12 AM')) w += c === ' ' ? 2 : SMALL[c] ? SMALL[c][0].length + 1 : 7; return w; };
+  function digits(g, text, x, y, n, c) {
+    const s = String(text || '12 AM');
     for (let i = s.length - 1; i >= 0; i--) {
-      if (s[i] === ':') { x -= 2 * n; if (colon) { g.r(x, y + 2 * n, 2 * n, 2 * n, c); g.r(x, y + 5 * n, 2 * n, 2 * n, c); } x -= n; continue; }
+      if (s[i] === ' ') { x -= 2 * n; continue; } const m = SMALL[s[i]]; if (m) { x -= m[0].length * n; for (let j = 0; j < 6; j++) for (let k = 0; k < m[0].length; k++) if (m[j][k] === '#') g.r(x + k * n, y + (j + 3) * n, n, n, c); x -= n; continue; }
       const d = SEG[s[i]]; if (!d) continue; x -= 6 * n;
       for (let j = 0; j < 9; j++) for (let k = 0; k < 6; k++) if (d[j][k] === '#') g.r(x + k * n, y + j * n, n, n, c);
       x -= n;
@@ -330,20 +335,22 @@
   }
 
   /* ==================================================================== 4. THE MIDDLE
-     The room in one point of perspective, 1.7 pictures wide. The camera stands at x 0, z 0, and looks along z; the fire's wall is 2.6 m away. */
-  const ZB = 2.6, ZF = 2.14, YF = 1.15;                    // the back wall, the chimney's front, the height of his eyes
+     Three walls: the fire's, straight ahead, and one at each side that opens toward us, so that what stands on them is seen almost from the front. A side
+     wall is flat: L.K(t) says how large a metre is on it, t art px out from the middle, and L.at(side, t, metres up) where that is in the picture. */
+  const ZB = 2.6, ZF = 2.14, YF = 1.15;                    // the fire's wall, the chimney's front, the height of his eyes
   let W = 0, H = 0, M = null, DO = null, WI = null, FI = null;   // the size, and what was made for it
   const edge = () => Math.max(1, R(Math.min(W, H * 1.6) / 360));     // how thick a mark is: 1 up to about 540 art px of width
 
   function layMiddle() {
-    const tall = H > W * 1.1, more = R(W * 0.12), PW = R(W * 1.7) + more * 2, pad = R(H * 0.03),      // more: wall that only a walk sees, at both ends
+    const tall = H > W * 1.1, more = R(W * 0.12), PW = R(W * 1.7) + more * 2, pad = R(H * 0.03),      // more: wall that only a turn in a walk sees, at both ends
       PH = H + pad * 2, s = Math.min(H * 0.25, W * 0.285), f = s * ZB, cx = PW / 2, cy = pad + R(H * (tall ? 0.4 : 0.36));
-    const XW = (tall ? 0.42 : 0.44) * W / s, HC = tall ? 3.05 : 2.52, u = edge(), n = Math.max(1, FL0(s / 56 + 0.3));
-    const X = (x, z) => cx + x * f / z, Y = (y, z) => cy + (YF - y) * f / z, zAt = o => XW * f / (o * W);       // a wall's z where it is o pictures out from the middle
-    const L = { tall, PW, PH, more, pad, s, f, cx, cy, XW, HC, u, n, X, Y };
-    L.fall = tall ? 1.35 : 0.9; L.along = tall ? -0.36 : -0.06;                                 // how the moon falls through the window: down, and along the wall
-    L.door = { z0: zAt(0.755), z1: zAt(0.515), h: 1.98 };                                      // near edge, far edge
-    L.win = { z0: zAt(0.75), z1: zAt(tall ? 0.52 : 0.535), y0: 0.96, y1: 1.88 };
+    const xc = tall ? 0.475 * W : Math.max(0.345 * W, s * 2.1), HC = tall ? 3.05 : 2.52, u = edge(), n = Math.max(1, FL0(s / 56 + 0.3));
+    const X = (x, z) => cx + x * f / z, Y = (y, z) => cy + (YF - y) * f / z, K = t => s * (1 + 1.15 * (t - xc) / W), at = (sd, t, h) => [cx + sd * t, cy + (YF - h) * K(t)];
+    const L = { tall, PW, PH, more, pad, s, f, cx, cy, xc, HC, u, n, X, Y, K, at };
+    const d0 = xc + (tall ? 0.17 : 0.74) * s, w0 = xc + (tall ? 0.36 : 0.74) * s;
+    L.door = { t0: d0, t1: d0 + (tall ? 0.84 : 0.96) * s, h: 1.98 }; L.leafEnd = L.door.t1 + 0.6 * s;                      // the opening, and where the leaf ends that swings into the room
+    L.win = { t0: w0, t1: w0 + (tall ? 0.84 : 1.12) * s, y0: 1.02, y1: 1.9 };
+    L.couch = { t0: xc + (tall ? 0.1 : 0.3) * s, w: (tall ? 1.36 : 2.02) * s };
     L.fire = { x: cx, y: Y(0.1, 2.3), h: (Y(0.1, 2.3) - Y(0.84, 2.14)), half: 0.5 * f / 2.3 };
     /* the clock on the mantel */
     const cw = 41 * n, ch = 17 * n, my = R(Y(1.33, 1.99)); L.clock = { x: R(cx - cw / 2), y: my - ch, w: cw, h: ch };
@@ -355,23 +362,23 @@
   function fireOn(x, y, z, nx, ny, nz) { const dx = LX - x, dy = LY - y, dz = LZ - z, d2 = dx * dx + dy * dy + dz * dz + 0.05, d = Math.sqrt(d2), c = (dx * nx + dy * ny + dz * nz) / d; return way(Math.max(0.02, c) / d2); }
 
   function paintMiddle() {
-    const L = layMiddle(), P = new Plate(L.PW, L.PH), { cx, cy, f, X, Y, XW, HC, u, s } = L, PW = L.PW, PH = L.PH;
-    /* how far the fire has to reach, on the floor, on a wall, on what faces us at depth z */
+    const L = layMiddle(), P = new Plate(L.PW, L.PH), { cx, cy, f, X, Y, K, at, xc, HC, u, s } = L, PW = L.PW, PH = L.PH;
+    /* how far the fire has to reach, on the floor, on a side wall, on what faces us at depth z */
     const onFloor = (x, y) => { const z = f * YF / Math.max(1, y + 0.5 - cy); return rim(fireOn((x + 0.5 - cx) * z / f, 0, z, 0, 1, 0), x, y); };
-    const onSide = (x, y) => { const z = XW * f / Math.max(1, Math.abs(x + 0.5 - cx)); return rim(fireOn(x < cx ? -XW : XW, YF - (y + 0.5 - cy) * z / f, z, x < cx ? 1 : -1, 0, 0), x, y, 0.9); };
+    const onSide = (x, y) => { const t = Math.abs(x + 0.5 - cx), k = K(t), sd = x < cx ? -1 : 1; return rim(fireOn(sd * t / k, YF - (y + 0.5 - cy) / k, f / k, -0.6 * sd, 0, -0.8) - 6, x, y, 0.9); };
     const facing = z => (x, y) => rim(fireOn((x + 0.5 - cx) * z / f, YF - (y + 0.5 - cy) * z / f, z, 0, 0, -1), x, y);
     const flat = (z, k) => (x, y) => clamp(fireOn((x - cx) * z / f, YF - (y - cy) * z / f, z, 0, 0, -1) + (k || 0), 0, 250);
-    const BW = XW * f / ZB, yT = Y(HC, ZB), yB = Y(0, ZB), xl = cx - BW, xr = cx + BW;
+    const BW = xc, yT = Y(HC, ZB), yB = Y(0, ZB), xl = cx - BW, xr = cx + BW, tn = PW / 2 + 4;
     const quad = (a, b, c, d) => [a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1]], pt = (x, y, z) => [X(x, z), Y(y, z)];
     P.r(0, 0, PW, PH, { m: ID.wall, b: 0, f: 250, c: 0 });
 
     /* ---- the roof: boards across, and rafters that run toward us */
-    const zn = XW * f / (PW / 2 + 4);
-    P.poly(quad(pt(-XW, HC, ZB), pt(XW, HC, ZB), pt(XW, HC, 0.5), pt(-XW, HC, 0.5)), { m: ID.beam, b: 0, f: (x, y) => { const z = f * (HC - YF) / Math.max(1, cy - y); return rim(fireOn((x - cx) * z / f, HC, z, 0, -1, 0) + 18, x, y); } });
+    const xw = tn / s;
+    P.poly(quad(pt(-xw, HC, ZB), pt(xw, HC, ZB), pt(xw, HC, 0.5), pt(-xw, HC, 0.5)), { m: ID.beam, b: 0, f: (x, y) => { const z = f * (HC - YF) / Math.max(1, cy - y); return rim(fireOn((x - cx) * z / f, HC, z, 0, -1, 0) + 18, x, y); } });
     for (let z = ZB - 0.2; z > 0.6; z -= 0.22) { const y = Y(HC, z); if (y > 0) P.hl(0, y, PW, ink); }
     const roofN = L.tall ? 5 : 7;
     for (let i = 0; i < roofN; i++) {
-      const x = lerp(-XW, XW, (i + 0.5) / roofN), w = 0.07, y0 = HC - 0.17, F = (xx, yy) => rim(fireOn(x, y0, f * (y0 - YF) / Math.max(1, cy - yy), 0, -1, 0), xx, yy);
+      const x = lerp(-xw, xw, (i + 0.5) / roofN), w = 0.07, y0 = HC - 0.17, F = (xx, yy) => rim(fireOn(x, y0, f * (y0 - YF) / Math.max(1, cy - yy), 0, -1, 0), xx, yy);
       const side = x > 0 ? -1 : 1, near = 0.55;
       P.poly(quad(pt(x + side * w, y0, ZB), pt(x + side * w, HC, ZB), pt(x + side * w, HC, near), pt(x + side * w, y0, near)), { m: ID.beam, b: 1, f: (xx, yy) => clamp(F(xx, yy) + 14, 0, 250) });
       P.poly(quad(pt(x - w, y0, ZB), pt(x + w, y0, ZB), pt(x + w, y0, near), pt(x - w, y0, near)), { m: ID.beam, b: 2, f: F });
@@ -392,43 +399,34 @@
     P.r(xl, Y(HC - 0.02, ZB), BW * 2, R(0.11 * s), { m: ID.beam, b: 2, f: facing(ZB - 0.08) }); P.hl(xl, Y(HC - 0.02, ZB) + R(0.11 * s), BW * 2, ink);
     P.r(xl, yB - R(0.12 * s), BW * 2, R(0.12 * s), { m: ID.beam, b: 1, f: facing(ZB) }); P.hl(xl, yB - R(0.12 * s) - 1, BW * 2, ink);
 
-    /* ---- the two side walls: the same boards, running away from us */
-    for (const sd of [-1, 1]) {
-      const wx = z => cx + sd * XW * f / z;
-      P.poly([wx(ZB), Y(0, ZB), wx(ZB), Y(HC, ZB), wx(zn), Y(HC, zn), wx(zn), Y(0, zn)], { m: ID.wall, b: 1, f: onSide });
-      const nB = 15;
-      for (let i = 0; i <= nB; i++) {
-        const z = 1 / lerp(1 / ZB, 1 / zn, Math.pow(i / nB, 1.04)), z2 = 1 / lerp(1 / ZB, 1 / zn, Math.pow((i + 1) / nB, 1.04)), x = R(wx(z)), v = hash(i, sd, 52), db = v < 0.22 ? -1 : v > 0.8 ? 1 : 0;
-        if (db) P.poly([wx(z), Y(0, z), wx(z), Y(HC, z), wx(z2), Y(HC, z2), wx(z2), Y(0, z2)], { db });
-        P.vl(x, Y(HC, z), Y(0, z) - Y(HC, z), ink); if (v > 0.4) P.vl(x + sd, Y(HC, z), Y(0, z) - Y(HC, z), hi);
-        if (hash(i, 3, 57 + sd) < 0.7) { const h = 0.2 + 2 * hash(i, 4, 58 + sd); P.line(wx(z), Y(h, z), wx(z2), Y(h, z2), ink); P.p(wx(z) + sd * 2, Y(h, z) + 3, lo2); P.p(wx(z2) - sd * 2, Y(h, z2) + 3, lo2); }
-      }
-      /* a post in the corner and the board along the floor */
-      P.poly([wx(ZB) - sd * R(0.05 * s), Y(0, ZB), wx(ZB) - sd * R(0.05 * s), Y(HC, ZB), wx(ZB * 0.95), Y(HC, ZB * 0.95), wx(ZB * 0.95), Y(0, ZB * 0.95)], { m: ID.beam, b: 1, f: onSide });
-      P.vl(wx(ZB) - sd * R(0.05 * s), yT, yB - yT, ink); P.vl(wx(ZB * 0.95), Y(HC, ZB * 0.95), Y(0, ZB * 0.95) - Y(HC, ZB * 0.95), ink);
-      P.poly([wx(ZB), Y(0, ZB), wx(ZB), Y(0.12, ZB), wx(zn), Y(0.12, zn), wx(zn), Y(0, zn)], { m: ID.beam, b: 1, f: onSide }); P.line(wx(ZB), Y(0.12, ZB), wx(zn), Y(0.12, zn), ink);
-    }
-
     /* ---- the floor: boards that run away from us, their butt joints, and the light on them */
     const zf = f * YF / (PH - cy + 2);
-    for (let y = FL0(yB); y < PH; y++) { const z = f * YF / Math.max(1, y + 0.5 - cy), a = cx - XW * f / z, b = cx + XW * f / z; for (let x = Math.max(0, FL0(a)); x < Math.min(PW, b); x++) P.set(x, y, { m: ID.floor, b: 1, f: onFloor(x, y) }); }
-    const fb = 0.21, nf = Math.ceil(XW / fb);
+    for (let y = FL0(yB); y < PH; y++) for (let x = 0; x < PW; x++) P.set(x, y, { m: ID.floor, b: 1, f: onFloor(x, y) });
+    const fb = 0.21, nf = Math.ceil(xw * 1.4 / fb);
     for (let i = -nf; i <= nf; i++) {
       const x = i * fb, v = hash(i, 1, 63);
       if (v < 0.3 || v > 0.82) P.poly([X(x, ZB), yB, X(x + fb, ZB), yB, X(x + fb, zf), PH, X(x, zf), PH], { on: ID.floor, db: v < 0.3 ? -1 : 1 });
       P.line(X(x, ZB), yB, X(x, zf), PH, { m: ID.line, b: 0, on: ID.floor });
       for (let k = 0; k < 3; k++) { const z = lerp(ZB, zf, 0.1 + 0.3 * k + 0.24 * hash(i, k, 64)), y = R(Y(0, z)); P.hl(X(x, z), y, (X(x + fb, z) - X(x, z)), { m: ID.line, b: 0, on: ID.floor }); P.p(X(x, z) + 2 * u, y + 2, { on: ID.floor, db: -2 }); }
     }
-    P.hl(xl, yB, BW * 2, ink); for (const sd of [-1, 1]) P.line(cx + sd * BW, yB, cx + sd * XW * f / zn, Y(0, zn), ink);
+    P.hl(xl, yB, BW * 2, ink);
 
-    /* ---- the moon through the window: its panes, lying on the floor */
-    const moonOn = L.moonOn = (y, z) => [XW - y / L.fall, 0, z + L.along], w = L.win, slab = [];
-    const zm = (w.z0 + w.z1) / 2, ym = (w.y0 + w.y1) / 2, g0 = 0.035;
-    for (const [ya, yb] of [[w.y0 + 0.02, ym - g0], [ym + g0, w.y1 - 0.02]]) for (const [za, zb] of [[w.z0, zm - g0], [zm + g0, w.z1]]) {
-      const q = [moonOn(ya, za), moonOn(yb, za), moonOn(yb, zb), moonOn(ya, zb)].map(p => pt(p[0], p[1], Math.max(zf * 0.8, p[2])));
-      slab.push(q); P.poly([].concat(...q), { on: ID.floor, c: 1 }); P.poly([].concat(...q), { on: ID.line, c: 1 });
+    /* ---- the two side walls: upright boards that grow wider as they come toward us */
+    for (const sd of [-1, 1]) {
+      const q4 = (t0, t1, h0, h1, p) => P.poly(quad(at(sd, t0, h0), at(sd, t1, h0), at(sd, t1, h1), at(sd, t0, h1)), p);
+      q4(xc, tn, 0, HC + 0.3, { m: ID.wall, b: 1, f: onSide, c: 0 });
+      for (let i = 0, t = xc; t < tn; i++) {
+        const t2 = t + 0.165 * K(t) * (0.84 + 0.36 * hash(i, sd, 51)), v = hash(i, sd, 52), x = R(cx + sd * t), a = at(sd, t, HC + 0.3), b = at(sd, t, 0);
+        if (v < 0.24) q4(t, t2, 0, HC + 0.3, lo); else if (v > 0.84) q4(t, t2, 0, HC + 0.3, hi);
+        P.vl(x, a[1], b[1] - a[1], ink); if (v > 0.4) P.vl(x + sd, a[1], b[1] - a[1], hi);
+        if (hash(i, 3, 57 + sd) < 0.6) { const h = 0.2 + 2 * hash(i, 4, 58 + sd), c = at(sd, t, h), e = at(sd, t2, h); P.line(c[0], c[1], e[0], e[1], ink); P.p(c[0] + sd * 2, c[1] + 3, lo2); P.p(e[0] - sd * 2, e[1] + 3, lo2); }
+        if (hash(i, 5, 59 + sd) < 0.5) { const c = at(sd, (t + t2) / 2, 0.3 + 1.7 * hash(i, 6, 58 + sd)); P.vl(c[0], c[1], s * 0.18, lo); P.p(c[0] + 1, c[1] + 2, lo); }
+        t = t2;
+      }
+      /* a post in the corner and the board along the floor */
+      P.r(sd < 0 ? cx - xc - R(0.07 * s) : cx + xc - R(0.05 * s), yT, R(0.12 * s), yB - yT, { m: ID.beam, b: 1, f: onSide }); P.vl(cx + sd * (xc - R(0.05 * s)), yT, yB - yT, ink); P.vl(cx + sd * (xc + R(0.07 * s)), yT, yB - yT, ink);
+      q4(xc, tn, 0, 0.12, { m: ID.beam, b: 1, f: onSide }); const a = at(sd, xc, 0.12), b = at(sd, tn, 0.12), c = at(sd, xc, 0), e = at(sd, tn, 0); P.line(a[0], a[1], b[0], b[1], ink); P.line(c[0], c[1], e[0], e[1], ink);
     }
-    L.slab = slab;
 
     /* ---- the chimney: its side, its front of hewn stones, and the shadow the mantel throws up it */
     const wb = 1.1, bx0 = X(-wb, ZF), bx1 = X(wb, ZF), by1 = Y(0, ZF), wo = 0.62, ho = 0.93, mY0 = 1.17, mY1 = 1.33;
@@ -462,9 +460,6 @@
       if (hash(i, 4, 8) < 0.5) P.vl((a + b) / 2, ay0 + R(s * 0.06), R(s * 0.07), lo);
     }
 
-    /* ---- the pale stone in the left side of the hearth: how high the flames have to be */
-    L.pale = { x: [R(ix0) + 1, R(ix1) - R(0.13 * s) - 1], w: R(0.13 * s), h: Math.max(4, R(0.1 * s)) };
-
     /* ---- the hearthstone, and the mantel over all of it */
     const hz = 1.8, hw = 1.24, hy = 0.075; P.poly([X(-hw, ZF), Y(hy, ZF), X(hw, ZF), Y(hy, ZF), X(hw, hz), Y(hy, hz), X(-hw, hz), Y(hy, hz)], { m: ID.stone, b: 3, f: onFloor });
     const h0 = Y(hy, hz), h1 = Y(0, hz) + 1; P.r(X(-hw, hz), h0, X(hw, hz) - X(-hw, hz), h1 - h0, { m: ID.stone, b: 1, f: (x, y) => clamp(onFloor(x, h1) + 26, 0, 250) });
@@ -483,7 +478,7 @@
     L.mantel = { x0: mx0, x1: mx1, y0: my0, y1: my1 };
 
     /* ---- two sticks crossed on the chimney, his mask over them */
-    const crY = Y(1.88, ZF), arm = 0.62 * f / ZF, dy = Math.min(arm * 0.62, crY - 6 + s * 0.1), F0 = flat(ZF, -6)(cx, crY + 10), mhh = R(0.44 * f / ZF), mww = R(mhh * 0.8), low = my0 - R(4 * u);
+    const crY = Y(1.88, ZF), arm = 0.62 * f / ZF, dy = Math.min(arm * 0.62, crY - 6 + s * 0.1), F0 = flat(ZF, -6)(cx, crY + 10), mhh = R(0.44 * f / ZF), mww = R(mhh * 0.8), low = my0 - R(0.5 * s);
     for (const sd of [-1, 1]) {
       const a = [cx - sd * arm * 0.94, Math.max(3 * u, crY - dy)], b = [cx + sd * arm * 0.78, low - R(s * 0.05)], c = [cx + sd * arm * 1.08, low - R(s * 0.02)], th = Math.max(2, R(s * 0.05));
       P.bar(a[0], a[1] - 2 * u, b[0], b[1] - 2 * u, th, { db: -2 });                                                            // its shadow goes up the stones: the light is below
@@ -500,11 +495,22 @@
     crop(P, under, L.mask.x, L.mask.y); under.ox = -L.mask.x; under.oy = -L.mask.y; mask(under, cx, maskY, mww, mhh, F0, true); under.ox = under.oy = 0; L.turned = under;
     mask(P, cx, maskY, mww, mhh, F0, false);
 
-    /* ---- on the mantel: a mug, a candle that has burned down, a puck */
-    const ms = Math.max(1, R(s / 56)), put = (x, w2, h2, draw) => { const x0 = R(x), y0 = my0 - h2; P.inked([x0, y0, w2, h2], q => draw(q, x0, y0)); }, Fm = fireOn(0.7, 1.4, 1.99, 0, 0, -1) + 4;
-    put(mx0 + s * 0.3, 9 * ms, 8 * ms, (q, x, y) => { q.r(x, y, 7 * ms, 8 * ms, { m: ID.white, b: 4, f: Fm }); q.r(x + 5 * ms, y, 2 * ms, 8 * ms, lo); q.r(x, y + 3 * ms, 7 * ms, 2 * ms, { m: ID.red, b: 3, f: Fm }); q.r(x + 7 * ms, y + 2 * ms, 2 * ms, ms, { m: ID.white, b: 3, f: Fm }); q.r(x + 8 * ms, y + 3 * ms, ms, 2 * ms, { m: ID.white, b: 3, f: Fm }); q.r(x + 7 * ms, y + 5 * ms, 2 * ms, ms, { m: ID.white, b: 3, f: Fm }); });
-    put(mx1 - s * 0.42, 5 * ms, 9 * ms, (q, x, y) => { q.r(x, y + 7 * ms, 5 * ms, 2 * ms, { m: ID.iron, b: 3, f: Fm }); q.r(x + ms, y + ms, 3 * ms, 6 * ms, { m: ID.white, b: 5, f: Fm }); q.r(x + 3 * ms, y + 2 * ms, ms, 5 * ms, lo2); q.r(x + ms, y + ms, ms, ms, { m: ID.line, b: 0 }); q.r(x + 2 * ms, y, ms, ms, { m: ID.line, b: 0 }); });
-    put(mx1 - s * 0.72, 9 * ms, 4 * ms, (q, x, y) => { q.r(x, y, 9 * ms, 4 * ms, { m: ID.iron, b: 1, f: Fm }); q.hl(x + ms, y, 7 * ms, hi); });
+
+    /* ---- on the mantel: the four plush toys, two on each side of the clock, a mug, a candle that has burned down */
+    const ms = Math.max(1, R(s / 56)), put = (x, w2, h2, draw) => { const x0 = R(x), y0 = my0 - h2; P.inked([x0, y0, w2, h2], q => draw(q, x0, y0)); }, Fm = 112;
+    put(mx0 + s * 0.09, 9 * ms, 8 * ms, (q, x, y) => { q.r(x, y, 7 * ms, 8 * ms, { m: ID.white, b: 3, f: Fm }); q.r(x + 5 * ms, y, 2 * ms, 8 * ms, lo); q.r(x, y + 3 * ms, 7 * ms, 2 * ms, { m: ID.red, b: 2, f: Fm }); q.r(x + 7 * ms, y + 2 * ms, 2 * ms, ms, { m: ID.white, b: 2, f: Fm }); q.r(x + 8 * ms, y + 3 * ms, ms, 2 * ms, { m: ID.white, b: 2, f: Fm }); q.r(x + 7 * ms, y + 5 * ms, 2 * ms, ms, { m: ID.white, b: 2, f: Fm }); });
+    put(mx1 - s * 0.18, 5 * ms, 9 * ms, (q, x, y) => { q.r(x, y + 7 * ms, 5 * ms, 2 * ms, { m: ID.iron, b: 2, f: Fm }); q.r(x + ms, y + ms, 3 * ms, 6 * ms, { m: ID.white, b: 4, f: Fm }); q.r(x + 3 * ms, y + 2 * ms, ms, 5 * ms, lo2); q.r(x + ms, y + ms, ms, ms, { m: ID.line, b: 0 }); q.r(x + 2 * ms, y, ms, ms, { m: ID.line, b: 0 }); });
+    /* the toys: as big as the room's scale asks, smaller where the two of a side would not fit. Freddy has his nose pressed, so he is made three times */
+    { const n = L.n, c = L.clock, D = V6.plush, wide = id => D[id].rows[0].length;
+      const room_ = Math.min(cx - mx0, mx1 - cx) - c.w / 2 - (L.tall ? 1 : s * 0.09 + 9 * ms) - 3 * n;
+      const k = Math.min(0.32 * n, room_ / Math.max(wide('bonnie') + wide('freddy'), wide('chica') + wide('foxy')));
+      const made = (id, sx, sy) => toy(id, Math.round(wide(id) * k) + sx, Math.round(D[id].rows.length * k) + sy);
+      const T = { bonnie: made('bonnie', 0, 0), freddy: made('freddy', 0, 0), chica: made('chica', 0, 0), foxy: made('foxy', 0, 0) };
+      const half = c.w / 2 + n, fx = half + T.freddy.w / 2, hx = half + T.chica.w / 2;
+      const at = (q, x) => ({ q, x: R(cx + x - q.w / 2), y: my0 - q.h });
+      L.toys = [at(T.bonnie, -(fx + T.freddy.w / 2 + n + T.bonnie.w / 2)), at(T.chica, hx), at(T.foxy, hx + T.chica.w / 2 + n + T.foxy.w / 2)];
+      L.boop = [T.freddy, made('freddy', 4 * n, -4 * n), made('freddy', -2 * n, 2 * n)].map(q => at(q, -fx));
+      const f = L.boop[0]; L.nose = { x: f.x + R(0.435 * f.q.w), y: f.y + R(0.37 * f.q.h), w: Math.max(2, R(0.24 * f.q.w)), h: Math.max(2, R(0.095 * f.q.h)) }; }
 
     /* ---- the clock: an old alarm clock of dark plum with a button on top, its face lit from inside */
     const C = L.clock, n = L.n, cF = Fm - 8;
@@ -516,10 +522,10 @@
     P.r(C.x + 2 * n, C.y + 2 * n, C.w - 4 * n, C.h - 6 * n, { m: fix(K0), b: 0 });
 
     /* ---- left of the hearth: a basket of logs, and a poker against the stones */
-    basket(P, X(-1.62, 2.12), Y(0, 2.1), R(0.46 * f / 2.12), R(0.27 * f / 2.12), u, fireOn(-1.5, 0.3, 2.05, 0.5, 0, -0.9), [1, 0]);
+    basket(P, X(L.tall ? -1.4 : -1.62, 2.12), Y(0, 2.1), R(0.46 * f / 2.12), R(0.27 * f / 2.12), u, fireOn(-1.5, 0.3, 2.05, 0.5, 0, -0.9), [1, 0]);
     if (!L.tall) { const x = X(1.27, 2.08), y0 = Y(0.94, 2.08), y1 = Y(0.02, 2.02), F = fireOn(1.2, 0.5, 2.05, -0.6, 0, -0.8); for (const [d, l] of [[0, 0], [0.13, 0.05]]) { const xx = x + d * s; P.inked([xx - 5, y0 - 2, 12, y1 - y0 + 4], q => { q.bar(xx, y0 + l * s, xx + 2 * u, y1, Math.max(1, u), { m: ID.iron, b: 3, f: F }); q.r(xx - u, y0 + l * s - u, 3 * u, 3 * u, { m: ID.beam, b: 4, f: F }); if (d) q.r(xx - u, y1 - 4 * u, 6 * u, 4 * u, { m: ID.iron, b: 2, f: F }); }); } }
 
-    doorInMiddle(P, L, onSide, onFloor); windowInMiddle(P, L, onSide, onFloor); couchInMiddle(P, L); rug(P, L, onFloor); coat(P, L);
+    doorInMiddle(P, L, onSide); windowInMiddle(P, L, onSide); couchInMiddle(P, L); rug(P, L, onFloor); coat(P, L);
 
     /* ---- the string of bulbs, and what it lights when it's on */
     const wire = [], nk = L.tall ? 5 : 7; L.bulbs = [];
@@ -543,126 +549,115 @@
     });
   }
 
+
+  room.cloths = ['felt', 'hide'].map(k => RAMPS[k][0]);
+  /* ---- the plush toys (night-px-plush.js): his pictures, made smaller by averaging, with an ink line round them */
+  function toy(id, w, h) {
+    const D = V6.plush, m = D[id], W = m.rows[0].length, H = m.rows.length, rgb = [];
+    for (let i = 0; i < m.pal.length; i += 6) { const v = parseInt(m.pal.substr(i, 6), 16); rgb.push([v >> 16, (v >> 8) & 255, v & 255]); }
+    const ow = w + 2, oh = h + 2, on = new Uint8Array(ow * oh), c = new Uint8Array(ow * oh * 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const x0 = FL0(x * W / w), x1 = Math.max(x0 + 1, FL0((x + 1) * W / w)), y0 = FL0(y * H / h), y1 = Math.max(y0 + 1, FL0((y + 1) * H / h));
+      let r = 0, g = 0, b = 0, k = 0, n = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const p = D.CH.indexOf(m.rows[j][i]); if (p >= 0) { const q = rgb[p], v = 1 + (Math.max(q[0], q[1], q[2]) - Math.min(q[0], q[1], q[2])) / 40; r += q[0] * v; g += q[1] * v; b += q[2] * v; n += v; k++; } }     // a strong colour counts for more, or an eye two pixels wide turns grey
+      if (k * 2 < (x1 - x0) * (y1 - y0)) continue;
+      const d = (y + 1) * ow + x + 1; on[d] = 1; c[d * 3] = r / n; c[d * 3 + 1] = g / n; c[d * 3 + 2] = b / n;
+    }
+    for (let d = 0; d < ow * oh; d++) if (!on[d]) { const x = d % ow; if (x && on[d - 1] === 1 || x < ow - 1 && on[d + 1] === 1 || on[d - ow] === 1 || on[d + ow] === 1) { on[d] = 2; c[d * 3] = 14; c[d * 3 + 1] = 9; c[d * 3 + 2] = 20; } }
+    return { w, h, ow, oh, on, c, lit: [] };
+  }
+  /** one of them on the picture, in the room's light: k 0 .. 1, a little bluer the darker it is */
+  function putToy(g, t, sx, sy, k) {
+    const q = t.q, step = R(clamp(k, 0, 1) * 16);
+    let lit = q.lit[step];
+    if (!lit) { const a = step / 16; lit = q.lit[step] = new Uint32Array(q.ow * q.oh); for (let i = 0; i < lit.length; i++) if (q.on[i]) lit[i] = V6.pack(R(q.c[i * 3] * a * (0.9 + 0.1 * a)), R(q.c[i * 3 + 1] * a * (0.88 + 0.12 * a)), R(q.c[i * 3 + 2] * Math.min(1, a * 1.06))); }
+    const X = t.x - 1 - sx, Y = t.y - 1 - sy;
+    for (let y = Math.max(0, g.cy0 - Y), ye = Math.min(q.oh, g.cy1 - Y, g.H - Y); y < ye; y++) for (let x = Math.max(0, g.cx0 - X), xe = Math.min(q.ow, g.cx1 - X, g.W - X); x < xe; x++) { const v = lit[y * q.ow + x]; if (v) g.buf[(Y + y) * g.W + X + x] = v; }
+  }
   const lin = (P, a, b, p) => P.line(a[0], a[1], b[0], b[1], p || ink), flat4 = (a, b, c, d) => [a[0], a[1], b[0], b[1], c[0], c[1], d[0], d[1]];
-  /* the cold lights of the paintings, by number: 1 the moon on the floor, 2 the gap under the door, 4 what comes through it, 7 what faces the window, 8 frost, 9 all that is outside, 6 a little of the moon */
+  /* the cold lights of the paintings, by number: 5 the clock's on what sits beside it, 6 and 7 what faces the glass or the opening, 8 frost, 9 and 10 all that is outside (10: the firs), 11 the morning on the boards */
 
-  /** the door, on the wall at the left. It turns on its far side, so the handle is on the near one */
+  /** the door, on the wall at the left. The latch is broken: it hangs open, and what is out there is black. Its leaf has swung into the room and catches the fire */
   function doorInMiddle(P, L, F) {
-    const { X, Y, XW, u, s, cy, f } = L, d = L.door, z = q => 1 / lerp(1 / d.z0, 1 / d.z1, q), w = (q, h) => { const zz = z(q); return [X(-XW, zz), Y(h, zz)]; }, q4 = (q0, q1, h0, h1, p) => P.poly(flat4(w(q0, h0), w(q1, h0), w(q1, h1), w(q0, h1)), p);
-    /* the frame: two posts and a beam across, proud of the wall */
-    q4(-0.17, 1.17, 0, d.h + 0.17, { m: ID.line, b: 0 });
-    q4(-0.15, 0, 0, d.h + 0.15, { m: ID.beam, b: 2, f: F }); q4(1, 1.15, 0, d.h + 0.15, { m: ID.beam, b: 2, f: F }); q4(-0.15, 1.15, d.h, d.h + 0.15, { m: ID.beam, b: 2, f: F });
-    lin(P, w(-0.15, d.h + 0.15), w(1.15, d.h + 0.15), hi); lin(P, w(0, d.h), w(1, d.h)); lin(P, w(0, 0), w(0, d.h)); lin(P, w(1, 0), w(1, d.h)); lin(P, w(1.14, 0), w(1.14, d.h + 0.14), hi);
-    /* the leaf: five planks */
-    q4(0.015, 0.985, 0.035, d.h - 0.02, { m: ID.wall, b: 2, f: F });
-    for (let i = 0; i < 5; i++) { const a = 0.015 + i * 0.194, v = hash(i, 5, 71); if (v < 0.4) q4(a, a + 0.194, 0.035, d.h - 0.02, lo); if (i) lin(P, w(a, 0.035), w(a, d.h - 0.02)); if (v > 0.5) lin(P, w(a + 0.03, 0.3), w(a + 0.03, 1 + v), lo); }
-    /* the Z: two battens and a brace, with their nails */
-    const bat = { m: ID.beam, b: 3, f: F }, D = (q0, h0, q1, h1, k) => { const a = w(q0, h0 - k), b = w(q1, h1 - k), c = w(q1, h1 + k), e = w(q0, h0 + k); P.poly(flat4(a, b, c, e), bat); lin(P, a, b); lin(P, c, e); lin(P, [e[0], e[1] + 1], [c[0], c[1] + 1], hi); };
-    D(0.05, 1.52, 0.95, 0.46, 0.075); D(0.03, 0.36, 0.97, 0.36, 0.085); D(0.03, 1.62, 0.97, 1.62, 0.085);
-    for (const h of [0.36, 1.62]) for (const q of [0.1, 0.36, 0.62, 0.9]) { const a = w(q, h); P.r(a[0], a[1], u, u, { m: ID.iron, b: 2 }); }
-    /* the iron: a bar across, its two staples, and the handle */
-    const b0 = w(-0.02, 1.02), b1 = w(0.8, 1.02), th = Math.max(2, R(0.05 * f / d.z0)); P.poly([b0[0], b0[1] - th / 2, b1[0], b1[1] - th * 0.35, b1[0], b1[1] + th * 0.4, b0[0], b0[1] + th / 2], { m: ID.iron, b: 3, f: F }); P.line(b0[0], b0[1] - th / 2 - 1, b1[0], b1[1] - th * 0.35 - 1, ink); P.line(b0[0], b0[1] + th / 2, b1[0], b1[1] + th * 0.4, ink); P.line(b0[0], b0[1] - th / 2, b1[0], b1[1] - th * 0.35, hi);
-    for (const q of [0.06, 0.66]) { const a = w(q, 1.09), b = w(q + 0.05, 0.95); P.r(a[0], a[1], b[0] - a[0] + 1, b[1] - a[1], { m: ID.iron, b: 4, f: F }); P.vl(b[0] + 1, a[1], b[1] - a[1], ink); }
-    const h0 = w(0.1, 0.9), h1 = w(0.1, 0.72); P.r(h0[0], h0[1], Math.max(2, 2 * u), h1[1] - h0[1], { m: ID.iron, b: 5, f: F }); P.vl(h0[0] + Math.max(2, 2 * u), h0[1], h1[1] - h0[1], ink); P.r(h0[0] - u, h0[1] - u, 4 * u, u, { m: ID.iron, b: 3, f: F }); P.r(h0[0] - u, h1[1], 4 * u, u, { m: ID.iron, b: 3, f: F });
-    /* the gap: the snow outside is brighter than the room. A thin fan of it lies on the floor */
-    const g = flat4(w(0.01, 0), w(0.99, 0), w(0.99, 0.036), w(0.01, 0.036)); P.poly(g, { m: ID.snow, b: 3, f: NO, c: 2 }); lin(P, w(0, 0.04), w(1, 0.04));
-    const far = 0.5, fz0 = d.z0 - 0.05, fz1 = d.z1 + 0.04, p0 = [X(-XW, d.z0), Y(0, d.z0)], p1 = [X(-XW, d.z1), Y(0, d.z1)], p2 = [X(-XW + far, fz1 - 0.12), Y(0, fz1 - 0.12)], p3 = [X(-XW + far, fz0 - 0.1), Y(0, fz0 - 0.1)];
-    P.poly(flat4(p0, p1, p2, p3), { on: ID.floor, c: (x, y, was) => { const zz = f * YF / (y + 0.5 - cy), out = ((x + 0.5 - L.cx) * zz / f + XW) / far; return out < 0.3 || bay(x, y) < 1.35 - out * 1.3 ? 4 : was; } });
-    L.gap = w; L.doorQ = [w(-0.15, d.h + 0.15), w(1.15, d.h + 0.15), w(1.15, 0), w(-0.15, 0)];
-    L.feet = [0.3, 0.62].map(q => { const zz = z(q), k = 0.075, foot = (xx, dz) => [X(-XW + xx, zz + dz), Y(0, zz + dz)]; return [].concat(w(q - 0.09, 0.05), w(q + 0.09, 0.05), foot(0.3, k * 0.5), foot(0.42, 0), foot(0.3, -k)); });
-  }
-
-  /** the same door open, as it is at six: the snow outside, and the leaf turned into the room. It's kept beside the painting and swapped in */
-  function openInMiddle(P, L) {
-    const { X, Y, XW, u, s, f, cy } = L, d = L.door, w = L.gap, y = lerp, box = { x: Math.max(0, R(w(-0.02, 0)[0])), y: Math.max(0, R(w(0, d.h)[1]) - 2) }; box.w = R(X(-XW + 1.15, d.z1 - 0.1)) - box.x; box.h = Math.min(P.H, R(Y(0, d.z0 - 0.35)) + 2) - box.y;
-    const keep = new Plate(box.w, box.h), copy = (a, b, back) => { for (let j = 0; j < box.h; j++) for (let i = 0; i < box.w; i++) { const p = (box.y + j) * P.W + box.x + i, q = j * box.w + i; if (back) { const t = [P.A[p], P.F[p], P.C[p]]; P.A[p] = keep.A[q]; P.F[p] = keep.F[q]; P.C[p] = keep.C[q]; keep.A[q] = t[0]; keep.F[q] = t[1]; keep.C[q] = t[2]; } else { keep.A[q] = P.A[p]; keep.F[q] = P.F[p]; keep.C[q] = P.C[p]; } } };
-    copy();
-    const hole = flat4(w(0.015, 0), w(0.985, 0), w(0.985, d.h - 0.01), w(0.015, d.h - 0.01)), x0 = FL0(Math.min(hole[0], hole[6])), y0 = FL0(Math.min(hole[5], hole[7])), ww = Math.ceil(hole[2]) - x0 + 1, hh = Math.ceil(Math.max(hole[1], hole[3])) - y0 + 1, hz = R(cy - y0) + 2, q = new Plate(ww, hh);
+    const { u, s, cx, cy, K, at } = L, d = L.door, w = (q, h) => at(-1, lerp(d.t0, d.t1, q), h), q4 = (q0, q1, h0, h1, p) => P.poly(flat4(w(q0, h0), w(q1, h0), w(q1, h1), w(q0, h1)), p), po = 0.155 * s / (d.t1 - d.t0), e = 1.5 / (d.t1 - d.t0);
+    q4(-po - e, 1 + po + e, 0, d.h + 0.18, ink); q4(-po, 0, 0, d.h + 0.16, { m: ID.beam, b: 2, f: F }); q4(1, 1 + po, 0, d.h + 0.16, { m: ID.beam, b: 2, f: F }); q4(-po, 1 + po, d.h, d.h + 0.16, { m: ID.beam, b: 2, f: F });
+    lin(P, w(-po, d.h + 0.15), w(1 + po, d.h + 0.15), hi); lin(P, w(-po * 0.5, 0.4), w(-po * 0.5, 1.2), lo); lin(P, w(1 + po * 0.5, 0.9), w(1 + po * 0.5, 1.6), lo);
+    /* outside: the path between the firs. By night nearly nothing of it can be seen */
+    const hole = flat4(w(0, 0), w(1, 0), w(1, d.h), w(0, d.h)), x0 = FL0(Math.min(hole[0], hole[2])), y0 = FL0(Math.min(hole[5], hole[7])), ww = Math.ceil(Math.max(hole[0], hole[2])) - x0 + 1, hh = Math.ceil(Math.max(hole[1], hole[3])) - y0 + 1, hz = R(cy - y0) + 4, q = new Plate(ww, hh);
     sky(q, 0, 0, ww, hz + 2, 5, u, { stars: 0.5 }); q.r(0, hz, ww, hh - hz, { m: ID.snow, b: 2, f: NO, c: 9 });
-    for (let i = 0, x = -4; x < ww + 6; i++) { const h = s * (0.36 + 0.24 * hash(i, 1, 61)); fir(q, x, hz + 1, h, 640 + i, { f: NO, c: 10, sb: 3, wide: 0.24, snow: h > 12 }); x += R(h * 0.36); }
-    fir(q, ww * 0.16, hz + s * 0.16, s * 1.25, 655, { f: NO, c: 10, sb: 4, side: 1, wide: 0.2 }); fir(q, ww * 0.92, hz + s * 0.08, s * 0.98, 656, { f: NO, c: 10, sb: 4, wide: 0.2 });
-    q.poly([ww * 0.5, hz + 1, ww * 0.58, hz + 1, ww * 1.05, hh, ww * 0.12, hh], { on: ID.snow, m: ID.snow, b: 1 }); for (let i = 0; i < 7; i++) { const t = Math.pow((i + 0.6) / 7, 1.5); q.ell(ww * lerp(0.54, i & 1 ? 0.7 : 0.48, t), lerp(hz + 2, hh, t), Math.max(1, s * 0.05 * t + 1), Math.max(0.8, s * 0.018 * t + 0.4), { m: ID.snow, b: 0 }); }
-    P.paste(q, x0, y0, within(hole)); L.outDoor = { x: x0, y: y0, w: ww, h: hh }; P.loop(hole, ink); lin(P, [w(0.985, 0)[0] - 1, w(0.985, 0)[1]], [w(0.985, d.h)[0] - 1, w(0.985, d.h)[1]], { m: ID.beam, b: 3, c: 7 });
-    /* daylight on the boards */
-    const far = 1.05, z0 = d.z0 - 0.02, z1 = d.z1 - 0.04; P.poly(flat4([X(-XW, z0), Y(0, z0)], [X(-XW, z1), Y(0, z1)], [X(-XW + far, z1 - 0.3), Y(0, z1 - 0.3)], [X(-XW + far, z0 - 0.3), Y(0, z0 - 0.3)]), { on: ID.floor, c: 11 });
-    /* the leaf, on its far hinge. We see the side that was outside: frost has been at it */
-    const len = 0.92, a = 1.3, lf = (t, h) => { const x = -XW + 0.02 + len * t * Math.sin(a), z = d.z1 - 0.02 - len * t * Math.cos(a) * 0.4; return [X(x, z), Y(h, z)]; }, top = d.h - 0.03, pen = { m: ID.wall, b: 2, f: 190, c: 6 };
-    P.poly(flat4(lf(0, 0.03), lf(1, 0.03), lf(1, top), lf(0, top)), pen); for (let i = 1; i < 6; i++) { lin(P, lf(i / 6, 0.03), lf(i / 6, top)); if (hash(i, 1, 66) < 0.5) P.poly(flat4(lf(i / 6, 0.03), lf((i + 1) / 6, 0.03), lf((i + 1) / 6, top), lf(i / 6, top)), lo); }
-    for (const h of [0.36, 1.62]) { P.poly(flat4(lf(0, h - 0.03), lf(0.5, h - 0.02), lf(0.5, h + 0.02), lf(0, h + 0.03)), { m: ID.iron, b: 2, f: 190, c: 6 }); lin(P, lf(0, h - 0.035), lf(0.5, h - 0.025)); }
-    { const A = lf(0.86, 0.92), B = lf(0.86, 0.72); P.r(A[0], A[1], Math.max(2, 2 * u), B[1] - A[1], { m: ID.iron, b: 5, f: 190, c: 7 }); P.vl(A[0] - 1, A[1], B[1] - A[1], ink); }
-    for (let x = R(lf(0, 0)[0]); x < lf(1, 0)[0]; x++) { const t = (x - lf(0, 0)[0]) / Math.max(1, lf(1, 0)[0] - lf(0, 0)[0]), y1 = lf(t, 0.03)[1], n = s * (0.05 + 0.12 * hash(x >> 1, 3, 67)); for (let y = R(y1 - n); y < y1; y++) if (bay(x, y) < 0.35 + 0.6 * (y - y1 + n) / n) P.set(x, y, { m: ID.snow, b: 1, f: NO, c: 6 }); }
-    P.loop(flat4(lf(0, 0.03), lf(1, 0.03), lf(1, top), lf(0, top)), ink);
-    copy(0, 0, true); return () => copy(0, 0, true);
+    for (let i = 0, x = -4; x < ww + 6; i++) { const h = s * (0.36 + 0.24 * hash(i, 1, 61)); fir(q, x, hz + 1, h, 640 + i, { f: NO, c: 10, sb: 2, wide: 0.24, snow: h > 12 }); x += R(h * 0.36); }
+    fir(q, ww * 0.08, hz + s * 0.18, s * 1.25, 655, { f: NO, c: 10, sb: 3, side: 1, wide: 0.2 }); fir(q, ww * 0.96, hz + s * 0.12, s * 0.98, 656, { f: NO, c: 10, sb: 3, wide: 0.2 });
+    q.poly([ww * 0.46, hz + 1, ww * 0.54, hz + 1, ww * 0.95, hh, ww * 0.1, hh], { on: ID.snow, m: ID.snow, b: 1 }); for (let i = 0; i < 7; i++) { const t = Math.pow((i + 0.6) / 7, 1.5); q.ell(ww * lerp(0.5, i & 1 ? 0.64 : 0.42, t), lerp(hz + 2, hh, t), Math.max(1, s * 0.045 * t + 1), Math.max(0.8, s * 0.018 * t + 0.4), { m: ID.snow, b: 0 }); }
+    P.paste(q, x0, y0, within(hole)); L.outDoor = { x: x0, y: y0, w: ww, h: hh }; P.loop(hole, ink);
+    /* the wall's thickness, at the side that looks toward the fire's far end; the threshold */
+    q4(0.94, 1, 0.02, d.h - 0.02, { m: ID.beam, b: 1, f: 118, c: 7 }); lin(P, w(0.94, 0), w(0.94, d.h)); q4(0, 1, 0, 0.035, { m: ID.beam, b: 2, f: F, c: 7 }); lin(P, w(0, 0.04), w(1, 0.04));
+    /* the morning on the boards, when it comes */
+    { const a = w(0, 0), b = w(1, 0); P.poly([a[0], a[1], b[0], b[1], b[0] + 0.62 * s, b[1] + 0.95 * s, a[0] + 0.7 * s, a[1] + 0.95 * s], { on: ID.floor, c: 11 }); }
+    /* the leaf, hung at the side that is nearer to us: we see what was its outside. Frost has been at it */
+    const k0 = K(d.t1), k1 = k0 * 1.34, lf = (t, h) => [cx - lerp(d.t1 + 1, L.leafEnd, t), cy + (YF - h) * lerp(k0, k1, t)], top = d.h - 0.03, Fl = (x, y) => rim(104 + 18 * (cx - d.t1 - x) / (0.6 * s) + 26 * clamp((cy - y) / s, 0, 1.4), x, y), pen = { m: ID.wall, b: 2, f: Fl, c: 6 };
+    { const a = lf(0, 0), b = lf(1, 0); P.poly([a[0], a[1], b[0], b[1], b[0] - 0.4 * s, b[1] + 0.03 * s, a[0] - 0.4 * s, a[1]], { on: ID.floor, f: 245 }); }
+    P.poly(flat4(lf(0, 0.03), lf(1, 0.03), lf(1, top), lf(0, top)), pen);
+    for (let i = 0; i < 5; i++) { const v = hash(i, 1, 66); if (v < 0.4) P.poly(flat4(lf(i / 5, 0.03), lf((i + 1) / 5, 0.03), lf((i + 1) / 5, top), lf(i / 5, top)), lo); if (i) { lin(P, lf(i / 5, 0.03), lf(i / 5, top)); if (v > 0.5) { const a = lf(i / 5, 0.03), b = lf(i / 5, top); P.line(a[0] + 1, a[1], b[0] + 1, b[1], hi); } } }
+    for (const h of [0.36, 1.62]) { P.poly(flat4(lf(0, h - 0.035), lf(0.62, h - 0.02), lf(0.62, h + 0.02), lf(0, h + 0.035)), { m: ID.iron, b: 2, f: Fl, c: 6 }); lin(P, lf(0, h - 0.045), lf(0.62, h - 0.03)); }
+    { const A = lf(0.84, 0.95), B = lf(0.84, 0.72); P.r(A[0], A[1], Math.max(2, 2 * u), B[1] - A[1], { m: ID.iron, b: 5, f: Fl, c: 7 }); P.vl(A[0] - 1, A[1], B[1] - A[1], ink); }
+    { const a = lf(0, 0.03), b = lf(1, 0.03); for (let x = R(b[0]); x < a[0]; x++) { const t = (a[0] - x) / Math.max(1, a[0] - b[0]), y1 = lerp(a[1], b[1], t), n = s * (0.04 + 0.12 * hash(x >> 1, 3, 67)); for (let y = R(y1 - n); y < y1; y++) if (bay(x, y) < 0.35 + 0.6 * (y - y1 + n) / n) P.set(x, y, { m: ID.snow, b: 1, f: Fl, c: 6 }); } }
+    P.loop(flat4(lf(0, 0.03), lf(1, 0.03), lf(1, top), lf(0, top)), ink); { const a = lf(1, 0.03), b = lf(1, top); P.poly([a[0], a[1], a[0] - 3 * u, a[1] - u, b[0] - 3 * u, b[1] + u, b[0], b[1]], { m: ID.beam, b: 1, f: 170 }); P.line(a[0] - 3 * u, a[1] - u, b[0] - 3 * u, b[1] + u, ink); }
+    const far = lf(1, 0); L.doorQ = [w(-po, d.h + 0.16), w(1 + po, d.h + 0.16), w(1 + po, 0), w(-po, 0), [far[0], lf(1, top)[1]], far];
   }
 
-  /** the window, on the wall at the right: what is outside, the frame, the shutters folded back, a short plaid curtain over it, frost */
+  /** the window, on the wall at the right: black glass, the frame, the shutters folded back, a short plaid curtain over it, frost */
   function windowInMiddle(P, L, F) {
-    const { X, Y, XW, u, s, f } = L, w = L.win, z = q => 1 / lerp(1 / w.z1, 1 / w.z0, q), pt = (q, h) => { const zz = z(q); return [X(XW, zz), Y(h, zz)]; }, q4 = (q0, q1, h0, h1, p) => P.poly(flat4(pt(q0, h0), pt(q1, h0), pt(q1, h1), pt(q0, h1)), p);
-    q4(-0.13, 1.13, w.y0 - 0.12, w.y1 + 0.12, ink);
-    q4(-0.11, 1.11, w.y0 - 0.1, w.y1 + 0.1, { m: ID.beam, b: 2, f: F });
-    const hole = flat4(pt(0, w.y0), pt(1, w.y0), pt(1, w.y1), pt(0, w.y1)), xs = [hole[0], hole[2]], y0 = FL0(Math.min(hole[5], hole[7])), y1 = Math.ceil(Math.max(hole[1], hole[3])), x0 = FL0(xs[0]), x1 = Math.ceil(xs[1]), ww = x1 - x0 + 1, hh = y1 - y0 + 1, hz = R(hh * 0.6), q = new Plate(ww, hh);
-    sky(q, 0, 0, ww, hz + 2, 12, u, { stars: 1.4 }); moon(q, R(ww * 0.74), R(hh * 0.2), Math.max(3, R(s * 0.08)));
-    q.r(0, hz, ww, hh - hz, { m: ID.snow, b: 3, f: NO }); q.hl(0, hz, ww, { db: 1 });
-    for (let i = 0, x = -4; x < ww + 6; i++) { const h = R(hh * (0.2 + 0.2 * hash(i, 1, 31))); fir(q, x, hz + 1, h, 300 + i, { f: NO, sb: 4, wide: 0.24, snow: h > 12 }); x += R(h * (0.3 + 0.3 * hash(i, 2, 31))); }
-    q.poly([0, hh, 0, hz + (hh - hz) * 0.5, ww * 0.5, hz + (hh - hz) * 0.34, ww, hz + (hh - hz) * 0.5, ww, hh], { m: ID.slate, b: 3, f: NO }); q.line(0, hz + (hh - hz) * 0.5, ww * 0.5, hz + (hh - hz) * 0.34, { db: 2 });
-    P.paste(q, x0, y0, within(hole), 9); { const In = within(hole); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * P.W + x; if (In(x, y) && P.C[i] === 9 && P.A[i] >> 5 === ID.fir) P.C[i] = 10; } } L.pane = { x: x0, y: y0, w: ww, h: hh, hz: y0 + hz };
+    const { u, s, at } = L, w = L.win, tw = w.t1 - w.t0, pt = (q, h) => at(1, lerp(w.t0, w.t1, q), h), q4 = (q0, q1, h0, h1, p) => P.poly(flat4(pt(q0, h0), pt(q1, h0), pt(q1, h1), pt(q0, h1)), p), po = 0.1 * s / tw, e = 1.4 / tw;
+    q4(-po - e, 1 + po + e, w.y0 - 0.12, w.y1 + 0.12, ink); q4(-po, 1 + po, w.y0 - 0.1, w.y1 + 0.1, { m: ID.beam, b: 2, f: F });
+    const hole = flat4(pt(0, w.y0), pt(1, w.y0), pt(1, w.y1), pt(0, w.y1)), y0 = FL0(Math.min(hole[5], hole[7])), y1 = Math.ceil(Math.max(hole[1], hole[3])), x0 = FL0(hole[0]), x1 = Math.ceil(hole[2]), ww = x1 - x0 + 1, hh = y1 - y0 + 1, hz = R(hh * 0.56), q = new Plate(ww, hh), In = within(hole);
+    sky(q, 0, 0, ww, hz + 2, 12, u, { stars: 1.4 }); q.r(0, hz, ww, hh - hz, { m: ID.snow, b: 2, f: NO, c: 9 });
+    for (let i = 0, x = -4; x < ww + 6; i++) { const h = R(hh * (0.2 + 0.2 * hash(i, 1, 31))); fir(q, x, hz + 1, h, 300 + i, { f: NO, c: 10, sb: 3, wide: 0.24, snow: h > 12 }); x += R(h * (0.3 + 0.3 * hash(i, 2, 31))); }
+    q.poly([0, hh, 0, hz + (hh - hz) * 0.5, ww * 0.5, hz + (hh - hz) * 0.34, ww, hz + (hh - hz) * 0.5, ww, hh], { m: ID.slate, b: 2, f: NO, c: 9 });
+    P.paste(q, x0, y0, In); L.pane = { x: x0, y: y0, w: ww, h: hh, hz: y0 + hz };
     /* frost in the corners */
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!within(hole)(x, y)) continue; const a = (x - x0) / ww, b = (y - y0) / hh, e = Math.min(a, 1 - a) * 1.1 + (1 - b) * 0.5; if (e < 0.16 + 0.12 * hash(x >> 1, y >> 1, 5) && hash(x, y, 9) < 0.86) P.set(x, y, { m: ID.white, b: 1, f: NO, c: 8 }); }
-    /* the bars, the sill, the moonlight on both */
-    const ym = (w.y0 + w.y1) / 2, bar = { m: ID.beam, b: 2, f: F, c: 7 };
-    q4(0.47, 0.53, w.y0, w.y1, bar); q4(0, 1, ym - 0.025, ym + 0.025, bar); lin(P, pt(0.47, w.y0), pt(0.47, w.y1)); lin(P, pt(0, ym - 0.028), pt(1, ym - 0.028));
-    P.loop(hole, ink); lin(P, pt(-0.1, w.y1 + 0.09), pt(1.1, w.y1 + 0.09), hi);
-    const sl0 = pt(-0.16, w.y0 - 0.02), sl1 = pt(1.16, w.y0 - 0.02), out = 0.1, sz = q0 => { const zz = z(q0); return [X(XW - out, zz), Y(w.y0 - 0.05, zz)]; }, a = sz(-0.16), b = sz(1.16);
-    P.poly(flat4(sl0, sl1, b, a), { m: ID.beam, b: 3, f: F, c: 7 }); P.poly(flat4(a, b, [b[0], b[1] + Math.max(2, 0.04 * f / w.z0)], [a[0], a[1] + Math.max(2, 0.04 * f / w.z1)]), { m: ID.beam, b: 1, f: F }); P.loop(flat4(sl0, sl1, b, a), ink); P.line(a[0], a[1] + Math.max(2, 0.04 * f / w.z1), b[0], b[1] + Math.max(2, 0.04 * f / w.z0), ink);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (!In(x, y)) continue; const a = (x - x0) / ww, b = (y - y0) / hh, k = Math.min(a, 1 - a) * 1.1 + (1 - b) * 0.5; if (k < 0.16 + 0.12 * hash(x >> 1, y >> 1, 5) && hash(x, y, 9) < 0.86) P.set(x, y, { m: ID.white, b: 1, f: NO, c: 8 }); }
+    /* the bars, the sill */
+    const ym = (w.y0 + w.y1) / 2, bar = { m: ID.beam, b: 2, f: F, c: 7 }, bw = 0.035 * s / tw;
+    q4(0.5 - bw, 0.5 + bw, w.y0, w.y1, bar); q4(0, 1, ym - 0.028, ym + 0.028, bar); lin(P, pt(0.5 - bw, w.y0), pt(0.5 - bw, w.y1)); lin(P, pt(0, ym - 0.03), pt(1, ym - 0.03)); P.loop(hole, ink); lin(P, pt(-po, w.y1 + 0.09), pt(1 + po, w.y1 + 0.09), hi);
+    const sl = q => { const a = pt(q, w.y0 - 0.02); return [a, [a[0], a[1] + 0.06 * s]]; }, a = sl(-po * 1.7), b = sl(1 + po * 1.7), th = Math.max(2, R(0.05 * s)); P.poly(flat4(a[0], b[0], b[1], a[1]), { m: ID.beam, b: 3, f: F, c: 7 }); P.poly(flat4(a[1], b[1], [b[1][0], b[1][1] + th], [a[1][0], a[1][1] + th]), { m: ID.beam, b: 1, f: F }); P.loop(flat4(a[0], b[0], [b[1][0], b[1][1] + th], [a[1][0], a[1][1] + th]), ink); lin(P, a[1], b[1]);
     /* the shutters: folded back, a diamond cut out of each */
-    for (const [q0, q1] of [[-0.56, -0.13], [1.13, 1.62]]) {
+    const sw = (L.tall ? 0.22 : 0.33) * s / tw; for (const [q0, q1] of [[-po - e - sw, -po - e], [1 + po + e, 1 + po + e + sw]]) {
       q4(q0, q1, w.y0 - 0.06, w.y1 + 0.06, { m: ID.wall, b: 2, f: F }); P.loop(flat4(pt(q0, w.y0 - 0.06), pt(q1, w.y0 - 0.06), pt(q1, w.y1 + 0.06), pt(q0, w.y1 + 0.06)), ink);
-      for (const h of [w.y0 + 0.1, w.y1 - 0.1]) { q4(q0 + 0.02, q1 - 0.02, h - 0.04, h + 0.04, { m: ID.beam, b: 2, f: F }); lin(P, pt(q0 + 0.02, h - 0.04), pt(q1 - 0.02, h - 0.04)); lin(P, pt(q0 + 0.02, h + 0.045), pt(q1 - 0.02, h + 0.045)); }
-      lin(P, pt((q0 + q1) / 2, w.y0 - 0.06), pt((q0 + q1) / 2, w.y1 + 0.06)); const m = (q0 + q1) / 2, k = 0.09; P.poly(flat4(pt(m, ym - k), pt(m + 0.09, ym), pt(m, ym + k), pt(m - 0.09, ym)), ink);
+      for (const h of [w.y0 + 0.1, w.y1 - 0.1]) { q4(q0 + e, q1 - e, h - 0.045, h + 0.045, { m: ID.beam, b: 2, f: F }); lin(P, pt(q0 + e, h - 0.05), pt(q1 - e, h - 0.05)); lin(P, pt(q0 + e, h + 0.05), pt(q1 - e, h + 0.05)); }
+      const m = (q0 + q1) / 2, k = 0.09, dq = k * s / tw * 0.8; lin(P, pt(m, w.y0 - 0.06), pt(m, w.y1 + 0.06)); P.poly(flat4(pt(m, ym - k), pt(m + dq, ym), pt(m, ym + k), pt(m - dq, ym)), ink);
     }
     /* the curtain: a strip of plaid in gathers, its hem in points */
-    for (let i = 0; i < 12; i++) { const q0 = lerp(-0.14, 1.14, i / 12), q1 = lerp(-0.14, 1.14, (i + 1) / 12), dr = 0.16 + 0.05 * (i & 1); q4(q0, q1, w.y1 + 0.13 - dr, w.y1 + 0.13, { m: ID.red, b: i & 1 ? 2 : 3, f: F }); lin(P, pt(q0, w.y1 + 0.13 - dr), pt(q1, w.y1 + 0.13 - dr)); if (i % 3 === 0) q4(q0, q1, w.y1 + 0.13 - dr, w.y1 + 0.13, { m: ID.white, b: 3, f: F }); lin(P, pt(q0, w.y1 + 0.07), pt(q1, w.y1 + 0.07), { db: -1 }); }
-    lin(P, pt(-0.16, w.y1 + 0.14), pt(1.16, w.y1 + 0.14));
-    L.winQ = hole; L.winAt = pt;
+    for (let i = 0; i < 12; i++) { const q0 = lerp(-po * 1.3, 1 + po * 1.3, i / 12), q1 = lerp(-po * 1.3, 1 + po * 1.3, (i + 1) / 12), dr = 0.16 + 0.05 * (i & 1), h = w.y1 + 0.13; q4(q0, q1, h - dr, h, { m: ID.red, b: i & 1 ? 1 : 2, f: F }); lin(P, pt(q0, h - dr), pt(q1, h - dr)); if (i % 3 === 0) q4(q0, q1, h - dr, h, { m: ID.white, b: 2, f: F }); lin(P, pt(q0, h - 0.06), pt(q1, h - 0.06), lo); }
+    lin(P, pt(-po * 1.5, w.y1 + 0.14), pt(1 + po * 1.5, w.y1 + 0.14));
+    L.winQ = hole;
   }
 
-  /** the red couch under the window: its back to the wall, a blanket over it */
+  /** the red couch under the window, its back to the wall, seen almost from the front: the seat comes toward us, so everything on it is a little larger */
   function couchInMiddle(P, L) {
-    const { X, Y, XW, u, s, f, cx, cy } = L, za = L.tall ? 1.52 : 2.2, zb = L.tall ? 0.7 : 1.24, dp = L.tall ? 0.6 : 0.72, xf = XW - dp, xb = XW - 0.24, seat = 0.4, top = 0.8, arm = 0.6, aw = L.tall ? 0.14 : 0.19;
-    const p = (x, y, z) => [X(x, z), Y(y, z)], red = (b, x, y, z, nx, ny, nz, k) => ({ m: ID.red, b, f: clamp(fireOn(x, y, z, nx, ny, nz) + (k || 0), 0, 250), c: 0 });
-    const face = (a, b, c, d, pen) => { P.poly(flat4(a, b, c, d), pen); P.loop(flat4(a, b, c, d), ink); };
-    const fz = (xx, nx, ny) => (x, y) => { const z = xx * f / Math.max(1, x + 0.5 - cx); return rim(fireOn(xx, YF - (y + 0.5 - cy) * z / f, z, nx, ny, 0), x, y); };
-    const moonlit = q => { q.c = 6; return q; };
-    /* its shadow on the floor */
-    P.poly(flat4(p(xf - 0.12, 0, za + 0.1), p(xf - 0.1, 0, zb), p(XW, 0, zb), p(XW, 0, za + 0.1)), { on: ID.floor, f: 235 }); P.poly(flat4(p(xf - 0.12, 0, za + 0.1), p(xf - 0.1, 0, zb), p(XW, 0, zb), p(XW, 0, za + 0.1)), { on: ID.floor, c: 0 });
-    /* the arm at the far end, seen from its inner side; the back; the seat; the front; the near arm */
-    const zi = za - aw, zn = zb + aw;
-    face(p(xb, seat, zi), p(xb, seat, zn), p(xb, top, zn), p(xb, top, zi), { m: ID.red, b: 3, f: fz(xb, -1, 0) });
-    face(p(xb, top, zi), p(xb, top, zn), p(XW, top - 0.03, zn), p(XW, top - 0.03, zi), moonlit(red(3, xb, top, 1.8, -0.4, 0.8, 0, 10)));
-    for (const q of [0.36, 0.7]) { const z = 1 / lerp(1 / zi, 1 / zn, q); lin(P, p(xb, seat, z), p(xb, top, z)); const b = p(xb, 0.62, 1 / lerp(1 / zi, 1 / zn, q - 0.17)); P.r(b[0], b[1], u, u, { m: ID.red, b: 0 }); P.p(b[0] + u, b[1] - 1, hi); }
-    face(p(xf, seat, zi), p(xf, seat, zn), p(xb, seat, zn), p(xb, seat, zi), red(2, xf + 0.2, seat, 1.8, -0.3, 0.9, 0, 6));
-    { const z = 1 / lerp(1 / zi, 1 / zn, 0.5); lin(P, p(xf, seat, z), p(xb, seat, z)); }
-    face(p(xf, 0.07, za), p(xf, 0.07, zb), p(xf, seat, zb), p(xf, seat, za), { m: ID.red, b: 2, f: fz(xf, -1, 0) }); P.poly(flat4(p(xf, 0.07, za), p(xf, 0.07, zb), p(xf, 0.2, zb), p(xf, 0.2, za)), lo); lin(P, p(xf, 0.2, za), p(xf, 0.2, zb)); lin(P, p(xf, seat - 0.02, za), p(xf, seat - 0.02, zb), hi); lin(P, p(xf, seat - 0.05, za), p(xf, seat - 0.05, zb), hi); { const z = 1 / lerp(1 / zi, 1 / zn, 0.5); lin(P, p(xf, 0.2, z), p(xf, seat, z)); lin(P, p(xf, 0.24, z + 0.02), p(xf, seat - 0.05, z + 0.02), hi); }
-    /* the far arm: a roll on a panel */
-    face(p(xf - 0.02, seat, zi), p(xb, seat, zi), p(xb, arm, zi), p(xf - 0.02, arm, zi), red(2, xf, 0.5, zi, -0.3, 0, -0.9, 20));
-    face(p(xf - 0.02, 0.07, za), p(xf - 0.02, 0.07, zi), p(xf - 0.02, arm, zi), p(xf - 0.02, arm, za), { m: ID.red, b: 2, f: fz(xf, -1, 0) }); lin(P, p(xf - 0.02, arm - 0.12, za), p(xf - 0.02, arm - 0.12, zi));
-    face(p(xf - 0.02, arm, za), p(xf - 0.02, arm, zi), p(xb + 0.1, arm, zi), p(xb + 0.1, arm, za), red(4, xf, arm, zi, -0.3, 0.9, 0, 0)); lin(P, p(xf - 0.02, arm - 0.02, za), p(xf - 0.02, arm - 0.02, zi), hi);
-    for (const z of [za - 0.05, zi - 0.5]) { const a = p(xf + 0.02, 0.07, z), b = p(xf + 0.02, 0, z); P.r(a[0] - u, a[1], 3 * u, b[1] - a[1], { m: ID.beam, b: 2, f: 150 }); }
-    /* the near arm: a roll on a panel, and the end of it that faces us, with the back behind it. His plaid blanket hangs over it */
-    const x1 = xf - 0.02, cold = b => ({ m: ID.red, b, f: 214, c: 6 }), E = (x, y) => p(x, y, zb);
-    face(p(x1, 0.07, zn), E(x1, 0.07), E(x1, arm - 0.12), p(x1, arm - 0.12, zn), { m: ID.red, b: 2, f: fz(xf, -1, 0) });
-    face(p(x1 - 0.05, arm - 0.12, zn), E(x1 - 0.05, arm - 0.12), E(x1 - 0.05, arm), p(x1 - 0.05, arm, zn), { m: ID.red, b: 3, f: fz(xf, -1, 0) }); face(p(x1 - 0.05, arm, zn), E(x1 - 0.05, arm), E(XW, arm), p(XW, arm, zn), moonlit(red(3, xf, arm, zb, -0.3, 0.9, 0, 6)));
-    P.poly([].concat(E(xb - 0.03, arm - 0.02), E(xb - 0.01, top), E(xb + 0.05, top + 0.04), E(XW, top + 0.04), E(XW, arm - 0.02)), cold(1)); P.loop([].concat(E(xb - 0.03, arm - 0.02), E(xb - 0.01, top), E(xb + 0.05, top + 0.04), E(XW, top + 0.04), E(XW, arm - 0.02)), ink); lin(P, E(xb + 0.05, top + 0.025), E(XW, top + 0.025), hi);
-    P.poly(flat4(E(x1, 0.07), E(XW, 0.07), E(XW, arm - 0.04), E(x1, arm - 0.04)), cold(0)); P.loop(flat4(E(x1, 0.07), E(XW, 0.07), E(XW, arm - 0.04), E(x1, arm - 0.04)), ink); { const k = f / zb, c = E(x1 + 0.03, arm - 0.07), r = 0.082 * k; P.r(c[0], c[1] - r, X(XW, zb) - c[0], r * 2, cold(1)); P.hl(c[0], c[1] - r, X(XW, zb) - c[0], cold(3)); P.hl(c[0], c[1] + r, X(XW, zb) - c[0], ink); P.hl(c[0], c[1] - r - 1, X(XW, zb) - c[0], ink); P.ell(c[0], c[1], r + 1, r + 1, ink); P.ell(c[0], c[1], r, r, cold(2)); P.ell(c[0] + u, c[1] + u, r * 0.62, r * 0.62, cold(1)); P.ell(c[0], c[1], Math.max(1, r * 0.2), Math.max(1, r * 0.2), cold(3)); }
-    lin(P, E(x1 + 0.05, 0.12), E(XW, 0.12), cold(1)); lin(P, E(x1 + 0.05, 0.12), E(x1 + 0.05, arm - 0.2), cold(1));
-    { const a = E(x1 + 0.2, arm + 0.02), b = E(XW + 0.1, arm + 0.02), dn = E(0, 0.2)[1], w = b[0] - a[0], h = dn - a[1], In = within([a[0], a[1], b[0], b[1], b[0] + 1, dn + 2 * u, a[0] - 2 * u, dn]); for (let y = R(a[1]); y <= dn + 2 * u; y++) for (let x = R(a[0]) - 3; x < Math.min(P.W, b[0]); x++) if (In(x, y)) { const i = (x - a[0]) / (0.05 * f / zb), j = (y - a[1]) / (0.05 * f / zb), va = FL0(i) % 3 === 0, vb = FL0(j) % 3 === 0; P.set(x, y, va || vb ? { m: ID.red, b: va && vb ? 1 : ((x + y) & 1) ? 1 : 0, f: 214, c: 6 } : { m: ID.white, b: 1, f: 214, c: 0 }); if (((i % 6) + 6) % 6 < 0.25) P.set(x, y, lo); }
-      P.line(a[0], a[1], a[0] - 2 * u, dn, ink); P.hl(a[0], a[1] - 1, w, ink); for (let x = R(a[0]) - 2 * u; x < Math.min(P.W, b[0]); x += 2 * u) P.vl(x, dn + (x - a[0]) / Math.max(1, w) * 2 * u, 2 * u + 1, { m: ID.white, b: 1, f: 214 }); }
-    /* the blanket: plaid, over the back and down to the seat */
-    const z0 = 1 / lerp(1 / zi, 1 / zn, 0.1), z1 = 1 / lerp(1 / zi, 1 / zn, 0.3), B = flat4(p(xb - 0.01, seat + 0.1, z0), p(xb - 0.01, seat + 0.06, z1), p(xb - 0.01, top + 0.01, z1), p(xb - 0.01, top + 0.01, z0)); P.poly(B, { m: ID.white, b: 2, f: fz(xb, -1, 0) }); P.loop(B, ink);
-    for (const q of [0.3, 0.7]) { const z = 1 / lerp(1 / z0, 1 / z1, q); lin(P, p(xb, seat + 0.1, z), p(xb, top, z), { m: ID.red, b: 3 }); const h = lerp(seat + 0.08, top, q); lin(P, p(xb, h, z0), p(xb, h, z1), { m: ID.red, b: 3 }); }
+    const { u, s, cx, cy, K } = L, C = L.couch, back = q => C.t0 + C.w * q, kb = q => K(back(q)), tm = back(0.5), front = q => tm + 0.06 * s + (back(q) - tm) * 1.15, kf = q => kb(q) * 1.2, top = 0.86, seat = 0.44, arm = 0.63, aq = 0.11;
+    /* a point: q along it, h metres up, dp 0 at the wall .. 1 at the front edge */
+    const p = (q, h, dp) => { const k = lerp(kb(q), kf(q), dp); return [cx + lerp(back(q), front(q), dp), cy + (YF - h) * k]; };
+    const lit = (o, q0) => (x, y) => rim(100 + o + 34 * clamp((x - cx - back(q0 || 0)) / C.w, -0.2, 1.1), x, y), red = (b, o) => ({ m: ID.red, b, f: lit(o || 0), c: 0 }), face = (a, b, c, d, pen) => { P.poly(flat4(a, b, c, d), pen); P.loop(flat4(a, b, c, d), ink); };
+    P.poly([].concat(p(-0.03, 0, 0), p(1.03, 0, 0), p(1.03, 0, 1.12), p(-0.05, 0, 1.12)), { on: ID.floor, f: 245 });
+    /* the back: three cushions with a button each, and the roll along its top */
+    face(p(0.02, seat - 0.05, 0.25), p(0.98, seat - 0.05, 0.25), p(0.98, top, 0.25), p(0.02, top, 0.25), red(2, 4)); face(p(0.02, top, 0.25), p(0.98, top, 0.25), p(0.98, top - 0.02, 0), p(0.02, top - 0.02, 0), red(3, 0));
+    const nc = L.tall ? 2 : 3; for (let i = 0; i < nc; i++) { const q0 = lerp(aq, 1 - aq, i / nc), q1 = lerp(aq, 1 - aq, (i + 1) / nc), c = p((q0 + q1) / 2, 0.66, 0.25); if (i) lin(P, p(q0, seat, 0.25), p(q0, top - 0.02, 0.25)); lin(P, p(q0 + 0.012, seat, 0.25), p(q0 + 0.012, top - 0.03, 0.25), hi); P.r(c[0], c[1], 2 * u, 2 * u, { m: ID.red, b: 0 }); P.line(c[0] - 4 * u, c[1] - 3 * u, c[0] - u, c[1], lo); P.line(c[0] + 5 * u, c[1] - 3 * u, c[0] + 2 * u, c[1], lo); }
+    lin(P, p(0.03, top - 0.015, 0.25), p(0.97, top - 0.015, 0.25), hi);
+    /* the seat, its cushions, and the front under them */
+    face(p(aq, seat, 0.3), p(1 - aq, seat, 0.3), p(1 - aq, seat, 1), p(aq, seat, 1), red(2, -4)); face(p(aq, 0.24, 1), p(1 - aq, 0.24, 1), p(1 - aq, seat, 1), p(aq, seat, 1), red(2, 12)); face(p(aq, 0.09, 1), p(1 - aq, 0.09, 1), p(1 - aq, 0.24, 1), p(aq, 0.24, 1), red(1, 16));
+    lin(P, p(aq, seat - 0.02, 1), p(1 - aq, seat - 0.02, 1), hi); for (let i = 1; i < nc; i++) { const q = lerp(aq, 1 - aq, i / nc); lin(P, p(q, seat, 0.3), p(q, seat, 1)); lin(P, p(q, 0.24, 1), p(q, seat, 1)); }
+    /* the arms: the inner side that we see, the roll on top, and the round end that faces us */
+    for (const [a, b, sd] of [[0, aq, 1], [1 - aq, 1, -1]]) {
+      const inn = sd > 0 ? b : a; face(p(inn, seat, 0.25), p(inn, seat, 1), p(inn, arm, 1), p(inn, arm, 0.25), red(sd > 0 ? 1 : 3, sd > 0 ? 30 : -30));
+      face(p(a, arm, 0.2), p(b, arm, 0.2), p(b, arm, 1), p(a, arm, 1), red(3, -4)); face(p(a, 0.09, 1), p(b, 0.09, 1), p(b, arm, 1), p(a, arm, 1), red(2, 8)); lin(P, p(a + 0.012, 0.12, 1), p(a + 0.012, arm - 0.03, 1), hi); lin(P, p(a, arm - 0.13, 1), p(b, arm - 0.13, 1), lo); lin(P, p(a, arm - 0.02, 1), p(b, arm - 0.02, 1), hi);
+    }
+    for (const q of [0.03, 0.95]) { const a = p(q, 0.09, 1), b = p(q, 0, 1); P.r(a[0], a[1], 3 * u, b[1] - a[1], { m: ID.beam, b: 2, f: 128 }); P.vl(a[0] - 1, a[1], b[1] - a[1], ink); P.vl(a[0] + 3 * u, a[1], b[1] - a[1], ink); }
+    /* his plaid blanket, thrown over the back and down onto the seat */
+    const B = [p(0.6, seat + 0.01, 0.62), p(0.79, seat + 0.01, 0.6), p(0.78, seat, 0.27), p(0.77, top + 0.015, 0.25), p(0.77, top, 0), p(0.61, top, 0), p(0.61, top + 0.015, 0.25), p(0.61, seat, 0.27)], In = within([].concat(...B)), bx = B[0][0], by = B[3][1];
+    for (let y = FL0(by) - 3; y < B[0][1] + 2; y++) for (let x = FL0(bx) - 3; x < B[1][0] + 3; x++) if (In(x, y)) { const i = FL0((x - bx) / (0.055 * s)), j = FL0((y - by) / (0.055 * s)), va = ((i % 3) + 3) % 3 === 0, vb = ((j % 3) + 3) % 3 === 0; P.set(x, y, va || vb ? { m: ID.white, b: va && vb ? 2 : 1, f: lit(4) } : { m: ID.cloth, b: 2, f: lit(4) }); }
+    P.loop([].concat(...B), ink);
   }
 
-  /** the rug before the hearth: Groton Red with a chain of diamonds and a pale border */
   function rug(P, L, F) {
     const { X, Y, f, cx, cy, u } = L, z0 = 1.6, z1 = L.tall ? 0.94 : 1.02, hw = L.tall ? 0.98 : 1.0, a = [X(-hw, z0), Y(0, z0), X(hw, z0), Y(0, z0), X(hw, z1), Y(0, z1), X(-hw, z1), Y(0, z1)];
     P.poly(a, { m: ID.white, b: 2, f: F });
@@ -674,13 +669,12 @@
       P.set(x, y, { m, b, f: clamp(P.F[Math.min(P.F.length - 1, y * P.W + x)] + 18, 0, 250) });
     } }
     P.line(a[0], a[1], a[2], a[3], ink); P.line(a[2], a[3], a[4], a[5], ink); P.line(a[6], a[7], a[0], a[1], ink); L.rug = { y0: a[1], y1: a[5], hw };
-    /* the moon goes over it, too */
-    for (const q of L.slab) P.poly([].concat(...q), { on: ID.red, c: 1 }); for (const q of L.slab) P.poly([].concat(...q), { on: ID.white, c: 1 });
   }
 
   /** his coat on a peg between the door and the corner, a red scarf over it. From far away it's a person */
+  /** his coat on a peg between the corner and the door, a red scarf over it. From far away it's a person */
   function coat(P, L) {
-    const { X, Y, XW, s, u } = L, z = lerp(L.door.z1, ZB, L.tall ? 0.62 : 0.55), x = X(-XW + 0.05, z), k = L.f / z, y = h => Y(h, z), F = fireOn(-XW + 0.1, 1.2, z, 0.8, 0, -0.5) + 6, w = (L.tall ? 0.13 : 0.17) * k;
+    if (L.tall) return; const { s, u, cx, cy, K } = L, t = L.xc + 0.31 * s, k = K(t), x = cx - t, y = h => cy + (YF - h) * k, F = 126, w = 0.15 * k;
     P.inked([x - w * 1.6, y(1.72), w * 3.2, y(0.7) - y(1.72)], q => {
       q.poly([x - w * 0.35, y(1.62), x + w * 0.35, y(1.62), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96), x + w * 0.9, y(0.78), x - w * 0.95, y(0.76), x - w * 1.0, y(0.97), x - w * 1.35, y(0.95), x - w * 1.05, y(1.49)], { m: ID.cloth, b: 2, f: F });
       q.poly([x + w * 0.5, y(1.55), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96)], { db: 1 }); q.line(x, y(1.56), x + w * 0.05, y(0.78), { m: ID.line, b: 0 }); q.line(x - w * 0.75, y(1.4), x - w * 0.8, y(0.98), { m: ID.line, b: 0 }); q.line(x + w * 0.7, y(1.36), x + w * 0.86, y(0.98), { m: ID.line, b: 0 });
@@ -708,40 +702,39 @@
   /* where the ones who got in stand, by the embers: metres */
   const AFTER = { backup: [-1.28, 1.72, 1.86], brace: [1.12, 1.78, 1.84], case: [0.46, 1.42, 1.3], resurfacer: [0.05, 1.3, 1.2], asleep: [0.76, 1.76, 1.86] };
   room.middle = function (g, v) {
-    room.build(g.W, g.H); const st = v.stone === undefined ? 0.45 : v.stone; if (!M || Math.abs(M.stoneAt - st) > 0.01) { M = paintMiddle(); finishMiddle(M, st); }
-    const L = M, [sx, sy] = pan(L, v), u = L.u, n = L.n, P = L.P; dawnTo(v.dawn || 0); lightFire(v);
-    const day = v.dawn || 0, storm = v.storm || 0, blink = storm > 0.3 && V6.motion ? (hash(FL0(v.t * 3), 1, 3) < 0.3 * storm ? 1 : 0) : 0;
-    TC.fill(0); TC[0] = day > 0.55 ? 1 : 0; TC[1] = day > 0.4 ? 5 : storm > 0.5 ? 3 - blink : 4; TC[2] = day > 0.4 ? 7 : 5; TC[4] = day > 0.4 ? 5 : 4; TC[6] = day > 0.4 ? 4 : 2; TC[7] = day > 0.4 ? 4 : 2; TC[8] = 4; TC[9] = day > 0.4 ? 5 : 3; TC[10] = day > 0.4 ? 2 : 0;
+    room.build(g.W, g.H); if (!M) { M = paintMiddle(); finishMiddle(M); }
+    const L = M, [sx, sy] = pan(L, v), u = L.u, n = L.n, P = L.P; dawnTo(v.dawn || 0); lightFire(v, 6);
+    const day = v.dawn || 0, storm = v.storm || 0;
+    TC.fill(0); TC[0] = day > 0.55 ? 1 : 0; TC[5] = 2; TC[6] = day > 0.4 ? 4 : 0; TC[7] = day > 0.4 ? 4 : 0; TC[8] = day > 0.4 ? 4 : 1; TC[9] = day > 0.4 ? 5 : 0; TC[10] = day > 0.4 ? 2 : 0; TC[11] = day > 0.4 ? 6 : 0;
     const lamp = v.lamp || 0; if (lamp > 0.02) for (let i = 0; i < 256; i++) TD[i] = i === 254 ? R(1.6 * lamp) : clamp(FL0((lamp * 4.6) - i / 34), 0, 5) || (lamp > 0.4 ? 1 : 0);
     if (v.mask && L.turned) { if (!L.shown) { swap(P, L.turned, L.mask); L.shown = true; } } else if (L.shown) { swap(P, L.turned, L.mask); L.shown = false; }
-    TC[11] = day > 0.4 ? 6 : 3; { const o = (v.door || 0) > 0.35; if (o !== !!L.isOpen) { if (!L.turnDoor) L.turnDoor = openInMiddle(P, L); L.turnDoor(); L.isOpen = o; } }
     show(g, P, sx, sy, TF, TC, lamp > 0.02 ? TD : null);
+    /* the plush toys, lit by the clock, the fire, the bulbs, and the morning. Freddy's nose can be pressed: flat for a moment, then a little too tall, then himself again */
+    { const b = v.boop || 0, k = !V6.motion ? 0 : b > 0.55 ? 1 : b > 0.2 ? 2 : 0, light = 0.6 + 0.2 * (v.fire || 0) + 0.3 * lamp + 0.4 * day;
+      for (const t of L.toys) putToy(g, t, sx, sy, light);
+      putToy(g, L.boop[k], sx, sy, light); }
     g.push(-sx, -sy);
-    /* outside the window: who is there, the snow that the storm drives past */
-    const pane = L.pane, isOut = (x, y) => x >= 0 && y >= 0 && x < P.W && y < P.H && P.C[y * P.W + x] > 8 && P.C[y * P.W + x] < 11; let shadow = null;
-    if (v.figs) for (const q of v.figs) if (q.id === 'backup' && q.place !== 'after' && q.place !== 'asleep') { const o = standOut(L, q); if (o) { inside(g, pane, isOut, s => px.draw(q.id, s, Object.assign({ place: q.place, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light, face: q.face, k: q.k }, o))); if (q.place === 'glass' || q.place === 'edge') shadow = q.place; } }
-    flakes(g, pane, isOut, v, u, storm);
-    if (shadow) moonShadow(g, L, shadow, v);
-    /* the gap under the door: two feet in its light */
-    if (v.feet > 0.05 && !L.isOpen) { const c = LUT[(ID.floor << 5) + 16 + 1]; for (const p of L.feet) shadowOn(g, P, p, k => k === 2 || k === 4, v.feet, (i, k) => (k === 2 ? K0 : c)); }
+    /* outside the window: nearly nothing, but once in a while there is one there. Snow, when it's light */
+    const pane = L.pane, isOut = (x, y) => { if (x < 0 || y < 0 || x >= P.W || y >= P.H) return false; const i = y * P.W + x, c = P.C[i], m = P.A[i] >> 5; return c > 8 && c < 11 || m >= SKY[0] && m <= MOONS[2]; };
+    if (v.figs) for (const q of v.figs) if (q.id === 'backup' && q.place !== 'after' && q.place !== 'asleep') { const o = standOut(L, q); if (o) inside(g, pane, isOut, s => px.draw(q.id, s, Object.assign({ place: q.place, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light, face: q.face, k: q.k }, o))); }
+    flakes(g, pane, isOut, v, u, storm); if (day > 0.4) flakes(g, L.outDoor, isOut, v, u, storm);
     /* the fire, and the logs before it */
     const fr = L.fire, clip = [L.open[0], L.open[1], L.open[2] - L.open[0], L.open[3] - L.open[1]];
     if (v.figs) for (const q of v.figs) if (q.place === 'chimney') { g.push(0, 0, clip); px.draw(q.id, g, { place: 'chimney', x: fr.x, y: L.open[1], h: R((L.open[3] - L.open[1]) * 1.06), t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (v.fire > 0.12 ? 'fire' : 'dark'), face: q.face, k: q.k }); g.pop(); }
-    embers(g, fr.x, fr.y - 2 * u, R(fr.half * 0.8), v, u, 62); fire(g, 'mid', fr.x, fr.y, fr.half, fr.h * v.fire, v, u, clip); show(g, L.front, sx, sy, TF, TC, null, true); embers(g, fr.x, fr.y - u, R(fr.half * 0.7), v, u, 66); sparks(g, fr.x, fr.y, fr.half, fr.h, v, u, 3); if (v.soot > 0.02) soot(g, clip, v, u, 7);
+    embers(g, fr.x, fr.y - 2 * u, R(fr.half * 0.8), v, u, 62); fire(g, 'mid', fr.x, fr.y, fr.half, fr.h * seen(v.fire), v, u, clip); show(g, L.front, sx, sy, TF, TC, null, true); embers(g, fr.x, fr.y - u, R(fr.half * 0.7), v, u, 66); sparks(g, fr.x, fr.y, fr.half, fr.h, v, u, 3); if (v.soot > 0.02) soot(g, clip, v, u, 7);
     /* the clock */
     const C = L.clock, on = !v.ring || !V6.motion || (FL0(v.t * 5) & 1) === 0, jig = v.ring && V6.motion ? ((FL0(v.t * 14) & 1) * 2 - 1) * n : 0; glow(g, C.x + C.w / 2, C.y + C.h / 2, C.w * 0.72, C.h * 1.05, v);
-    g.r(C.x + 2 * n + jig, C.y + 2 * n, C.w - 4 * n, C.h - 6 * n, S0); if (on) digits(g, v.clock, C.x + (C.w + R(digitsWide(v.clock) * n)) / 2 + jig, C.y + R((C.h - 4 * n - 9 * n) / 2) + n, n, FL[3], !V6.motion || v.t % 1 < 0.6);
+    g.r(C.x + 2 * n + jig, C.y + 2 * n, C.w - 4 * n, C.h - 6 * n, S0); if (on) digits(g, v.clock, C.x + (C.w + R(digitsWide(v.clock) * n)) / 2 + jig, C.y + R((C.h - 4 * n - 9 * n) / 2) + n, n, FL[3]);
     /* one star for each of them that he beat */
     const hang = starOf(n), ns = Math.min(5, R(v.stars || 0)); for (let i = 0; i < ns; i++) { const x = R(L.cx + (i - 2) * (L.mantel.x1 - L.mantel.x0) * 0.17), l = [3, 6, 2, 7, 4][i] * n, sw = V6.motion ? R(Math.sin(v.t * 0.9 + i * 2) * 0.7) : 0; g.vl(x, L.mantel.y1 - n, l + n, PL[3]); g.blit(hang, x - 4 * n + sw, L.mantel.y1 + l); }
-    /* the bulbs */
-    L.bulbs.forEach((b, i) => bulb(g, b[0], b[1], n, lamp > 0.3 || (v.ring && on), V6.motion ? Math.sin(v.t * 1.1 + i * 2.4) > -0.5 : 1));
+    /* the bulbs: only when they're on. In the dark there's a wire up there, no more */
+    if (lamp > 0.3 || v.ring && on || day > 0.4) L.bulbs.forEach((b, i) => bulb(g, b[0], b[1], n, lamp > 0.3 || (v.ring && on), V6.motion ? Math.sin(v.t * 1.1 + i * 2.4) > -0.5 : 1));
     if (v.figs) for (const q of v.figs) if (q.place === 'after' || q.place === 'asleep') { const o = room.stand(q.place === 'asleep' ? 'asleep' : q.id, 'middle', v); px.draw(q.id, g, { place: q.place, x: o.x + sx, y: o.y + sy, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (v.fire > 0.15 ? 'fire' : 'dark'), face: q.face || (q.place === 'after' && AFTER[q.id][0] < 0 ? 1 : -1), k: q.k }); }
     g.pop();
   };
-  function finishMiddle(L, st) {
-    L.stoneAt = st; const P = L.P, fr = L.fire, s = L.s, u = L.u;
+  function finishMiddle(L) {
+    const P = L.P, fr = L.fire, u = L.u;
     L.open = [R(L.X(-0.62, ZF)), R(L.Y(0.93, ZF)) + 1, R(L.X(0.62, ZF)), R(L.Y(0.075, ZF))];
-    const p = L.pale, py = R(fr.y - fr.h * st); for (const x of p.x) { P.r(x - 1, py - 1, p.w + 2, p.h + 2, ink); stone(P, x, py, p.w, p.h, { m: ID.pale, b: 2, f: 70 }, 5, [x < L.cx ? 1 : -1, 1], u); }
     logs(P, fr.x, fr.y, fr.half, u, false, 40); L.front = new Plate(L.PW, L.PH); logs(L.front, fr.x, fr.y, fr.half, u, true, 46);
   }
   function swap(P, q, b) { for (let j = 0; j < q.H; j++) for (let i = 0; i < q.W; i++) { const x = b.x + i, y = b.y + j; if (x < 0 || y < 0 || x >= P.W || y >= P.H) continue; const d = y * P.W + x, s = j * q.W + i; let t = P.A[d]; P.A[d] = q.A[s]; q.A[s] = t; t = P.F[d]; P.F[d] = q.F[s]; q.F[s] = t; t = P.C[d]; P.C[d] = q.C[s]; q.C[s] = t; } }
@@ -753,9 +746,9 @@
     px.free(s);
   }
   /** snow past a window: a few flakes, or a storm that drives them sideways */
-  function flakes(g, b, isOut, v, u, storm) {
-    const n = R((b.w * b.h) / (420 * u * u) * (0.5 + 3.2 * storm)), C = v.dawn > 0.4 ? FL[5] : storm > 0.4 ? SL[6] : SL[7], t = V6.motion ? v.t : 3;
-    for (let i = 0; i < n; i++) { const sp = 7 + 9 * hash(i, 1, 81) + 26 * storm, dr = 3 + 60 * storm, a = hash(i, 2, 81), y = ((a * b.h + t * sp * u) % b.h), x = (((hash(i, 3, 81) * b.w - t * dr * u * (0.6 + a)) % b.w) + b.w) % b.w, X = R(b.x + x), Y = R(b.y + y), l = storm > 0.4 ? 1 + FL0(hash(i, 4, 81) * 3) : 1; for (let k = 0; k < l * u; k++) if (isOut(X + k, Y)) g.r(X + k, Y, 1, u, C); }
+  function flakes(g, b, isOut, v, u, storm, P) {
+    const n = R((b.w * b.h) / (420 * u * u) * (0.5 + 3.2 * storm)), C = v.dawn > 0.4 ? FL[5] : NI[4], t = V6.motion ? v.t : 3, lit = (x, y) => { const f = P.F[y * P.W + x]; return f >= LAMP && f < NO; };
+    for (let i = 0; i < n; i++) { const sp = 7 + 9 * hash(i, 1, 81) + 26 * storm, dr = 3 + 60 * storm, a = hash(i, 2, 81), y = ((a * b.h + t * sp * u) % b.h), x = (((hash(i, 3, 81) * b.w - t * dr * u * (0.6 + a)) % b.w) + b.w) % b.w, X = R(b.x + x), Y = R(b.y + y), l = storm > 0.4 ? 1 + FL0(hash(i, 4, 81) * 3) : 1; for (let k = 0; k < l * u; k++) if (isOut(X + k, Y)) g.r(X + k, Y, 1, u, P && v.lit && lit(X + k, Y) ? SL[7] : C); }
   }
   /** soot that comes down the chimney: dark lumps, and dust that catches the light */
   function soot(g, b, v, u, seed) {
@@ -774,17 +767,10 @@
     if (q.place === 'edge') return { x: R(b.x + b.w * 0.9), y: b.y + b.h - 2, h: R(b.h * 1.24) };
     return null;
   }
-  /** its shadow in the moonlight on the floor: head, shoulders, and a big glove */
-  const SHAPE = [[0.3, 0.9], [0.3, 1.36], [0.4, 1.52], [0.44, 1.62], [0.43, 1.74], [0.5, 1.82], [0.57, 1.74], [0.56, 1.62], [0.6, 1.52], [0.7, 1.4], [0.78, 1.62], [0.9, 1.66], [0.92, 1.42], [0.8, 1.16], [0.72, 0.9]];
-  function moonShadow(g, L, place, v) {
-    const w = L.win, P = L.P, sh = place === 'edge' ? 0.42 : 0, pts = []; for (const [q, h] of SHAPE) { const z = 1 / lerp(1 / w.z1, 1 / w.z0, q + sh), p = L.moonOn(h, z); pts.push(L.X(p[0], p[2]), L.Y(0, p[2])); }
-    const In = within(pts); let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
-    for (let y = Math.max(0, FL0(y0)); y <= Math.min(P.H - 1, y1); y++) for (let x = Math.max(0, FL0(x0)); x <= Math.min(P.W - 1, x1); x++) { const i = y * P.W + x; if (P.C[i] === 1 && In(x, y)) { const f = TF[P.F[i]]; g.p(x, y, LUT[P.A[i] + (f > 0 ? f : 16)]); } }
-  }
 
   /* ==================================================================== 5. WHAT THE CLOSE PICTURES SHARE
      Each looks straight at a wall: pm art px to a metre on it, D metres away, the eye at (vx, vy). The fire is out of the picture, to one side.
-     Four more ways that aren't the fire's: 251 .. 254 are the lantern's, from its brightest to its rim, on what is outside. */
+     Four more ways that aren't the fire's: 251 .. 254 are the flashlight's, from its brightest to its rim, on what is outside. Without it, outside is black. */
   const LAMP = 251;
   /** upright boards that face us. holes: what stands in front of them doesn't have to be painted */
   function planks(P, x0, x1, y0, y1, w, seed, F, u) {
@@ -800,9 +786,9 @@
   /** the leaf of a door or a shutter in space. o: { x: its hinge, dir: where its free edge is when it's shut, len, y0, y1, d: how far away in the picture's own px, vx, vy }. a: how far it's open, in degrees, toward us.
       -> (q 0 .. 1 from the hinge, y) -> [x, y] on the picture */
   function swing(o, a) { const c = Math.cos(a * Math.PI / 180), n = Math.sin(a * Math.PI / 180); return (q, y, out) => { const X = o.x + o.dir * o.len * q * c - o.dir * (out || 0) * n, dz = o.len * q * n - (out || 0) * c, k = o.d / Math.max(o.d * 0.2, o.d - dz); return [o.vx + (X - o.vx) * k, o.vy + (y - o.vy) * k]; }; }
-  /** what a lantern outside does: TF's last four numbers */
+  /** what the flashlight does outside: TF's last four numbers */
   function lantern(on) { TF[LAMP] = on ? 7 : 0; TF[LAMP + 1] = on ? 6 : 0; TF[LAMP + 2] = on ? 5 : 0; TF[LAMP + 3] = on ? 3 : 0; }
-  const outTones = v => { const day = v.dawn || 0, st = v.storm || 0; TC[9] = day > 0.4 ? 5 : st > 0.5 ? 2 : 3; TC[10] = day > 0.4 ? 2 : 0; TC[8] = day > 0.4 ? 5 : 4; TC[7] = day > 0.4 ? 5 : 3; TC[6] = day > 0.4 ? 3 : 1; TC[2] = day > 0.4 ? 7 : 5; TC[4] = day > 0.4 ? 5 : 3; };
+  const outTones = v => { const day = (v.dawn || 0) > 0.4; TC[9] = day ? 5 : 0; TC[10] = day ? 2 : 0; TC[8] = day ? 5 : 1; TC[7] = day ? 5 : 0; TC[6] = day ? 3 : 0; TC[2] = day ? 7 : 1; TC[12] = day ? 4 : 0; };
   const overs = {};
   /** a plate for what moves, painted again only when it has moved. key: whose, id: how it stands now */
   function over(key, id, draw) { let o = overs[key]; if (!o || o.P.W !== W || o.P.H !== H) o = overs[key] = { P: new Plate(W, H), id: null }; if (o.id !== id) { o.P.A.fill(0); o.P.C.fill(0); o.P.F.fill(NO); draw(o.P); o.id = id; } return o.P; }
@@ -811,12 +797,12 @@
   const face = (P, a, b, c, d, pen, line) => { P.poly(flat4(a, b, c, d), pen); if (line !== false) P.loop(flat4(a, b, c, d), ink); };
 
   /* ==================================================================== 6. THE DOOR
-     It turns on its right side, toward the fire, so its inner side is lit when it's open. Behind it a path runs down between the firs. */
+     It hangs open on its left side: the latch is broken, and only he can hold it shut. What was its outside catches the fire. Behind it a path runs down between the firs, and only the flashlight shows who is on it. */
   const lowFoot = () => { const a = px.area; return a && a.h < 160 && a.w > a.h * 1.9 ? a.y + a.h : 0; };
   /** the painted door. It is painted again when the free part of a low screen ends somewhere else */
   const doorway = () => { const f = lowFoot(); if (!DO || DO.low !== f) { DO = paintDoor(); DO.low = f; DO.again = ++doors; } return DO; }; let doors = 0;
   function layDoor() {
-    /* on a low, wide screen the bar and the tablet's tab cover the foot of the picture. The gap under the door and the two feet in it end above them, or nobody would ever see who stands there */
+    /* on a low, wide screen the tablet's tab covers the foot of the picture: the sill ends above it */
     const tall = H > W * 1.1, low = lowFoot(), pm = low ? Math.min(H * 0.385, (low - 2) / 2.24) : Math.min(H * 0.385, W * 0.55), y1 = low ? R(low - 0.25 * pm) : R(H * (tall ? 0.72 : 0.835)), wd = 1.12 * pm, hd = 1.98 * pm, u = edge(), x0 = R(W * (tall ? 0.47 : 0.455) - wd / 2), D = 2.25;
     return { tall, pm, y1, y0: R(y1 - hd), x0, x1: R(x0 + wd), wd, hd, u, D, vx: x0 + wd * 0.44, vy: y1 - 1.15 * pm, corner: R(Math.min(W + 9, x0 + wd + 1.02 * pm)) };
   }
@@ -830,7 +816,7 @@
 
     /* ---- outside: the path, the firs that stand along it, the sky between them */
     const q = new Plate(x1 - x0, y1 - y0), ow = q.W, oh = q.H, hz = R(vy - y0 + pm * 0.04), gy = z => vy - y0 + 1.32 * pm * D / z, gx = (X, z) => vx - x0 + X * pm * D / z, bend = z => 0.26 * Math.sin(z * 0.62) - 0.1;
-    sky(q, 0, 0, ow, hz + 2, 23, u, { stars: 1.3 });
+    sky(q, 0, 0, ow, hz + 2, 23, u, { stars: 0.5 });
     for (let y = hz; y < oh; y++) { const z = 1.32 * pm * D / Math.max(0.7, y + 0.5 - hz + pm * 0.04); for (let x = 0; x < ow; x++) q.set(x, y, { m: ID.snow, b: 2, f: NO, c: 9 }); }
     for (let i = 0, x = -3; x < ow + 5; i++) { const h = R(pm * (0.3 + 0.22 * hash(i, 1, 41))); fir(q, x, hz + 2, h, 420 + i, { f: NO, c: 10, sb: 2, snow: false }); x += h * 0.3; }
     /* the path: trodden, darker than the snow beside it, its edges banks */
@@ -839,14 +825,13 @@
     for (let i = 0, z = 2.5; z < 13; i++, z *= 1.13) { const X = bend(z) + (i & 1 ? 0.17 : -0.17), w = Math.max(1, 0.13 * pm * D / z), h = Math.max(1, 0.1 * pm * D / z * 0.6); q.ell(gx(X, z), gy(z), w, h, { m: ID.snow, b: 0 }); if (h > 1.5) q.hl(gx(X, z) - w, gy(z) + h, w * 2, { m: ID.snow, b: 3 }); }
     /* the firs: far ones first */
     [[13, -1.5, 5.4, 1], [12, 1.7, 5, 2], [9.4, 1.55, 5.6, 3], [8.4, -1.62, 6.2, 4], [6.2, 1.86, 5.2, 5], [5.2, -1.86, 6.4, 6]].forEach(([z, X, h, sd]) => fir(q, gx(X, z), gy(z), h * pm * D / z, 700 + sd, { f: NO, c: 10, sb: 4, side: X < 0 ? 1 : -1, wide: 0.2 }));
-    /* where the lantern's light falls: a fan down the path in three steps, and on the sides of the firs that face it */
-    const apex = [gx(0.05, 2.2), oh + pm * 0.2];
-    for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
-      const i = y * ow + x, m = q.A[i] >> 5, isG = m === ID.snow && q.C[i] === 9, tree = q.C[i] === 10; if (!isG && !tree) continue;
-      const z = isG ? 1.32 * pm * D / Math.max(0.7, y + 0.5 - (vy - y0)) : 7, hw = (0.2 + 0.118 * z) * pm * D / z, off = Math.abs(x + 0.5 - (isG ? gx(bend(z) * 0.7 + 0.03, z) : gx(0, 7))) / (isG ? hw : pm * 0.6) + (bay(x, y) - 0.5) * 0.07;
-      if (isG) { if (off < 1) { const far = z * (1 + 0.55 * off * off); q.F[i] = far < 3.5 ? LAMP : far < 6 ? LAMP + 1 : far < 9.6 ? LAMP + 2 : far < 15 ? LAMP + 3 : NO; } else if (off < 1.18 && z < 12) q.F[i] = LAMP + 3; }
-      else if (off < 1.25 && y > hz - pm * 1.2 && y < oh - 2) q.F[i] = y > hz - pm * 0.55 && off < 0.95 ? LAMP + 2 : LAMP + 3;
-    }
+    /* where the flashlight's light falls: a round pool of it, bright on the snow that is near, weak on the firs, nothing beside it */
+    { const lx = gx(0.02, 5), ly = vy - y0 + pm * 0.16, rx = pm * 0.57, ry = pm * 0.8;
+      for (let y = 0; y < oh; y++) for (let x = 0; x < ow; x++) {
+        const i = y * ow + x, isG = (q.A[i] >> 5) === ID.snow && q.C[i] === 9; if (!isG && q.C[i] !== 10) continue;
+        const d = Math.hypot((x + 0.5 - lx) / rx, (y + 0.5 - ly) / ry) + (bay(x, y) - 0.5) * 0.06; if (d > 1) continue;
+        const z = 1.32 * pm * D / Math.max(0.7, y + 0.5 - (vy - y0)) * (1 + (bay(x, y) - 0.47) * 0.34), k = isG ? (z < 4.6 ? 0 : z < 8 ? 1 : z < 14 ? 2 : 3) : d < 0.7 ? 2 : 3; q.F[i] = LAMP + Math.min(3, k + (d > 0.84 ? 1 : 0));
+      } }
     P.paste(q, x0, y0); L.out = { x: x0, y: y0, w: ow, h: oh }; L.at = (u2) => { const z = 12.5 * Math.pow(3.7 / 12.5, clamp(u2, 0, 1)); return { x: x0 + gx(bend(z), z), y: y0 + gy(z), h: 1.86 * pm * D / z }; };
 
     /* ---- the wall's thickness at the left of the opening, and the step */
@@ -866,10 +851,9 @@
     const fy = z => vy + 1.15 * pm * D / z, fx = (x, z) => vx + (x - vx) * D / z, m0 = fy(D - 0.16), m1 = fy(D - 0.62), mat = [fx(x0 + wd * 0.06, D - 0.16), m0, fx(x1 - wd * 0.06, D - 0.16), m0, fx(x1 - wd * 0.06, D - 0.62), m1, fx(x0 + wd * 0.06, D - 0.62), m1], inMat = within(mat);
     for (let y = FL0(m0); y <= m1 && y < H; y++) for (let x = 0; x < W; x++) if (inMat(x, y)) { const c = (FL0(x / (3 * u)) + FL0((y - m0) / (2 * u))) & 1; P.set(x, y, { m: ID.cloth, b: c ? 3 : 1, f: clamp(P.F[y * W + x] + 4, 0, 250) }); }
     P.loop(mat, ink);
-    /* the light that comes in: under the shut door a thin fan, through the open one a long one */
+    /* the morning that comes in, when it does */
     const fan = (dz, spread, c, soft) => { const a = [x0 + 2, y1, x1 - 2, y1, fx(x1 - 2 + spread * pm, D - dz), fy(D - dz), fx(x0 + 2 - spread * pm, D - dz), fy(D - dz)], In = within(a), yy = fy(D - dz); for (let y = y1; y < Math.min(H, yy); y++) for (let x = 0; x < W; x++) { const k = (y - y1) / (yy - y1); if (In(x, y) && (k < soft || bay(x, y) > (k - soft) / (1 - soft) * 1.05)) P.set(x, y, { c }); } };
-    fan(1.2, 0.1, 11, 0.8); fan(0.34, 0.02, 4, 0.2);
-    L.feet = [0.33, 0.62].map(k => { const a = x0 + wd * k, w = 0.085 * pm; return [a - w, y1 - 4 * u, a + w, y1 - 4 * u, a + w, y1, fx(a + w * 1.35, D - 0.3), fy(D - 0.3), fx(a, D - 0.38), fy(D - 0.38), fx(a - w * 1.35, D - 0.3), fy(D - 0.3), a - w, y1]; });
+    fan(1.2, 0.1, 11, 0.8);
     P.r(x0, y1 - Math.max(2, R(0.035 * pm)), ow, Math.max(2, R(0.035 * pm)), { m: ID.snow, b: 3, f: LAMP, c: 2 });
 
     /* ---- the fire's own wall, running toward us from the corner; the chimney's edge at the side of the picture */
@@ -894,57 +878,59 @@
       P.r(cxx - u, y(1.68), 2 * u, y(1.6) - y(1.68), { m: ID.brass, b: 2, f: Fc });
     }
     /* ---- his skates on a nail at the left, and a stick that leans in the corner */
-    if (x0 - post > pm * 0.75) {
-      const nx = x0 - post - pm * 0.5, ny = y1 - 1.62 * pm, k = pm / 87, sk = (x, y, d) => {
+    if (x0 - post > pm * 1.02) {
+      const nx = x0 - post - pm * 0.8, ny = y1 - 1.62 * pm, k = pm / 87, sk = (x, y, d) => {
         P.line(nx, ny + 2 * u, x + d * 4 * k, y, { m: ID.white, b: 2, f: F });
         P.inked([x - 22 * k, y - 3, 46 * k, 36 * k], g => { const X = v => x + d * v * k, Y2 = v => y + v * k; g.poly([X(0), Y2(0), X(10), Y2(0), X(10), Y2(10), X(21), Y2(15), X(22), Y2(21), X(-1), Y2(21)], { m: ID.iron, b: 1, f: F }); g.poly([X(8), Y2(-1), X(12), Y2(1), X(12), Y2(9), X(9), Y2(10)], { m: ID.white, b: 2, f: F }); g.r(Math.min(X(0), X(8)), Y2(2), 8 * k, Math.max(1, u), hi); g.poly([X(1), Y2(22), X(4), Y2(22), X(4), Y2(26), X(1), Y2(26)], { m: ID.iron, b: 3, f: F }); g.poly([X(16), Y2(22), X(19), Y2(22), X(19), Y2(26), X(16), Y2(26)], { m: ID.iron, b: 3, f: F }); g.poly([X(-3), Y2(26), X(23), Y2(26), X(25), Y2(24), X(24), Y2(29), X(-3), Y2(29)], { m: ID.iron, b: 5, f: F }); });
       };
       sk(nx - 9 * k, ny + 15 * k, -1); sk(nx + 1 * k, ny + 27 * k, 1); P.r(nx - u, ny, 3 * u, 2 * u, { m: ID.brass, b: 3, f: F });
-      const bx = Math.max(3 * u, nx - pm * 0.62), ty = y1 - 1.5 * pm; P.bar(bx + pm * 0.13, ty, bx + pm * 0.02, y1 - pm * 0.1, 3 * u, { db: -1 }); P.inked([bx - pm * 0.05, ty - 4, pm * 0.6, 1.6 * pm], g => { g.bar(bx + pm * 0.18, ty, bx + pm * 0.07, y1 - pm * 0.08, Math.max(2, 0.034 * pm), { m: ID.beam, b: 2, f: F }); g.bar(bx + pm * 0.18, ty, bx + pm * 0.165, ty + pm * 0.22, Math.max(2, 0.04 * pm), { m: ID.white, b: 2, f: F }); g.poly([bx + pm * 0.04, y1 - pm * 0.12, bx + pm * 0.13, y1 - pm * 0.12, bx + pm * 0.4, y1 - pm * 0.02, bx + pm * 0.4, y1 + pm * 0.06, bx + pm * 0.07, y1 + pm * 0.03], { m: ID.beam, b: 2, f: F }); g.poly([bx + pm * 0.18, y1 - pm * 0.1, bx + pm * 0.34, y1 - pm * 0.04, bx + pm * 0.34, y1 + pm * 0.05, bx + pm * 0.18, y1 + pm * 0.035], { m: ID.white, b: 2, f: F }); });
+      const bx = nx - pm * 0.62, ty = y1 - 1.5 * pm; if (bx > 2 * u) { P.bar(bx + pm * 0.13, ty, bx + pm * 0.02, y1 - pm * 0.1, 3 * u, { db: -1 }); P.inked([bx - pm * 0.05, ty - 4, pm * 0.6, 1.6 * pm], g => { g.bar(bx + pm * 0.18, ty, bx + pm * 0.07, y1 - pm * 0.08, Math.max(2, 0.034 * pm), { m: ID.beam, b: 2, f: F }); g.bar(bx + pm * 0.18, ty, bx + pm * 0.165, ty + pm * 0.22, Math.max(2, 0.04 * pm), { m: ID.white, b: 2, f: F }); g.poly([bx + pm * 0.04, y1 - pm * 0.12, bx + pm * 0.13, y1 - pm * 0.12, bx + pm * 0.4, y1 - pm * 0.02, bx + pm * 0.4, y1 + pm * 0.06, bx + pm * 0.07, y1 + pm * 0.03], { m: ID.beam, b: 2, f: F }); g.poly([bx + pm * 0.18, y1 - pm * 0.1, bx + pm * 0.34, y1 - pm * 0.04, bx + pm * 0.34, y1 + pm * 0.05, bx + pm * 0.18, y1 + pm * 0.035], { m: ID.white, b: 2, f: F }); }); }
     }
-    L.leaf = { x: x1, dir: -1, len: wd, y0: y0 + 1, y1: y1 - Math.max(2, R(0.035 * pm)), d: pm * D, vx, vy }; L.F = F; L.P = solid(P); return L;
+    L.leaf = { x: x0, dir: 1, len: wd, y0: y0 + 1, y1: y1 - Math.max(2, R(0.035 * pm)), d: pm * D, vx, vy }; L.F = F; L.P = solid(P); return L;
   }
-  /** the door itself, a degrees open */
+  /** the door itself, a degrees open. Wide open we see what was its outside: no battens, no bar, and frost */
   function leafOfDoor(P, L, a) {
-    const { pm, wd, u, F } = L, o = L.leaf, at = swing(o, a), h = y => o.y1 - y * pm, w = (q, y, out) => at(q, h(y), out), top = (o.y1 - o.y0) / pm, f = a > 1 ? (x, y) => clamp(F(Math.min(x, L.cut - 2), y) - 10 - a * 0.42, 0, 250) : F;
-    if (a > 1) { const t = 0.036 * pm; face(P, w(1, 0), w(1, top), w(1, top, t), w(1, 0, t), { m: ID.beam, b: 1, f: LAMP + 1, c: 6 }); }
+    const { pm, wd, u, F } = L, o = L.leaf, at = swing(o, a), h = y => o.y1 - y * pm, w = (q, y, out) => at(q, h(y), out), top = (o.y1 - o.y0) / pm, f = a > 1 ? (x, y) => clamp(F(Math.min(x, L.cut - 2), y) - 10 - a * 0.5, 0, 250) : F, outer = a > 77;
+    if (a > 1) { const t = 0.036 * pm; face(P, w(1, 0), w(1, top), w(1, top, t), w(1, 0, t), { m: ID.beam, b: 1, f: 176, c: 6 }); }
     P.poly(flat4(w(0, 0), w(1, 0), w(1, top), w(0, top)), { m: ID.wall, b: 2, f });
     for (let i = 0; i < 6; i++) { const q0 = i / 6, q1 = (i + 1) / 6, v = hash(i, 5, 73); if (v < 0.4) P.poly(flat4(w(q0, 0), w(q1, 0), w(q1, top), w(q0, top)), lo); if (i) { lin(P, w(q0, 0), w(q0, top)); lin(P, w(q0 + 0.012, 0), w(q0 + 0.012, top), hi); } for (let k = 0; k < 3; k++) if (hash(i, k, 74) < 0.7) { const y = 0.1 + 1.6 * hash(i, k, 75), q = lerp(q0, q1, 0.3 + 0.5 * hash(i, k, 76)); lin(P, w(q, y), w(q, y + 0.12 + 0.24 * hash(i, k, 77)), lo); } }
+    if (outer) { const a0 = w(0, 0), a1 = w(1, 0), x0 = FL0(Math.min(a0[0], a1[0])), x1 = Math.max(a0[0], a1[0]); for (let x = Math.max(0, x0); x < x1; x++) { const t = (x - a0[0]) / ((a1[0] - a0[0]) || 1), yb = lerp(a0[1], a1[1], t), n = pm * (0.05 + 0.2 * hash(x >> 1, 3, 78)) * (1 + t); for (let y = Math.max(0, R(yb - n)); y < Math.min(H, yb); y++) if (bay(x, y) < 0.3 + 0.65 * (y - yb + n) / n) P.set(x, y, { m: ID.snow, b: 1, f, c: 6 }); } }
+    else {
     const bat = (p0, p1, p2, p3) => { P.poly(flat4([p0[0], p0[1] + 2 * u], [p1[0], p1[1] + 2 * u], p1, p0), lo2); P.poly(flat4(p0, p1, p2, p3), { m: ID.beam, b: 3, f }); lin(P, p0, p1); lin(P, p3, p2); lin(P, [p3[0], p3[1] + 1], [p2[0], p2[1] + 1], hi); lin(P, p0, p3); lin(P, p1, p2); };
     bat(w(0.2, 0.46), w(0.97, 1.5), w(0.81, 1.5), w(0.04, 0.46)); bat(w(0.02, 0.26), w(0.98, 0.26), w(0.98, 0.46), w(0.02, 0.46)); bat(w(0.02, 1.5), w(0.98, 1.5), w(0.98, 1.7), w(0.02, 1.7));
     for (const y of [0.36, 1.6]) for (let i = 0; i < 6; i++) for (const s2 of [-0.045, 0.045]) { const p = w((i + 0.5) / 6, y + s2); P.r(p[0], p[1], u, u, { m: ID.iron, b: 2 }); P.p(p[0], p[1] - 1, hi); }
     for (const [q, y] of [[0.2, 0.36], [0.66, 1.6]]) { const p = w(q, y); P.r(p[0], p[1], 5 * u, u, lo); }
+    }
     /* two iron straps from the hinges */
     for (const y of [0.36, 1.6]) { const a0 = w(0, y - 0.035), a1 = w(0.42, y - 0.012), a2 = w(0.42, y + 0.012), a3 = w(0, y + 0.035); P.poly(flat4(a0, a1, a2, a3), { m: ID.iron, b: 2, f }); lin(P, a0, a1); lin(P, a3, a2); for (const q of [0.06, 0.2, 0.34]) { const p = w(q, y); P.r(p[0], p[1], u, u, hi); } }
     /* the bar: square iron in two staples. It's in the frame while the door is shut */
+    if (!outer) {
     const sl = a > 9 ? 0.2 : 0, e = a > 1 ? 1.02 - sl : 1.11, b0 = w(e, 0.985), b1 = w(0.22 - sl * 0.5, 0.985), b2 = w(0.22 - sl * 0.5, 1.045), b3 = w(e, 1.045);
     P.poly(flat4([b0[0], b0[1] + 2 * u], [b1[0], b1[1] + 2 * u], b1, b0), lo2); P.poly(flat4(b0, b1, b2, b3), { m: ID.iron, b: 3, f }); lin(P, [b3[0], b3[1] + 1], [b2[0], b2[1] + 1], hi); P.loop(flat4(b0, b1, b2, b3), ink);
     for (const q of [0.86, 0.36]) { const c0 = w(q + 0.03, 0.94), c1 = w(q - 0.03, 0.94), c2 = w(q - 0.03, 1.09), c3 = w(q + 0.03, 1.09); face(P, c0, c1, c2, c3, { m: ID.iron, b: 4, f }); const p = w(q, 1.07), p2 = w(q, 0.96); P.r(p[0], p[1], u, u, lo2); P.r(p2[0], p2[1], u, u, lo2); }
     const kn = w(0.6, 1.04), kb = w(0.6, 1.14); P.inked([kn[0] - 4 * u, kb[1] - 2 * u, 8 * u, 14 * u], g => { g.r(kn[0] - u, kb[1], 2 * u + 1, kn[1] - kb[1] + 1, { m: ID.iron, b: 5, f }); g.r(kn[0] - 2 * u, kb[1] - u, 4 * u + 1, 2 * u + 1, { m: ID.iron, b: 5, f }); });
+    }
     /* the handle: a bow of iron on two plates */
     const g0 = w(0.85, 0.86), g1 = w(0.85, 0.66), bw = Math.max(2, R(0.03 * pm)), sw = R(0.055 * pm * Math.max(0.25, Math.cos(a * Math.PI / 180)));
     P.inked([g0[0] - sw - 3 * u, g0[1] - 3 * u, sw * 2 + 9 * u, g1[1] - g0[1] + 7 * u], g => { g.r(g0[0] - u, g0[1] - u, 4 * u, 4 * u, { m: ID.iron, b: 2, f }); g.r(g0[0] - u, g1[1] - 2 * u, 4 * u, 4 * u, { m: ID.iron, b: 2, f }); g.r(g0[0] - sw, g0[1] + 2 * u, bw, g1[1] - g0[1] - 4 * u, { m: ID.iron, b: 6, f }); g.r(g0[0] - sw, g0[1] + u, sw + 2 * u, Math.max(1, u), { m: ID.iron, b: 5, f }); g.r(g0[0] - sw, g1[1] - 2 * u, sw + 2 * u, Math.max(1, u), { m: ID.iron, b: 4, f }); });
     P.loop(flat4(w(0, 0), w(1, 0), w(1, top), w(0, top)), ink);
   }
-  const doorAngle = v => { const o = Math.max(v.crack || 0, 0), d = v.door || 0, a = Math.max(o * 64, d * 86), n = a > 4 ? R(a / 5) * 5 : a > 1 ? R(a) : 0; return n + (n < 4 && v.push > 0.04 ? 1 + R(v.push * 5) : 0); };
+  const doorAngle = v => { const o = Math.max(v.crack || 0, 0), d = v.door || 0, a = Math.max(o, d) * 92, n = a > 4 ? R(a / 5) * 5 : a > 1 ? R(a) : 0; return n + (n < 4 && v.push > 0.04 ? 1 + R(v.push * 5) : 0); };
   room.door = function (g, v) {
-    room.build(g.W, g.H); const L = doorway(), P = L.P, u = L.u, a = doorAngle(v), open = a > 8; dawnTo(v.dawn || 0); lightFire(v); lantern(open && (v.lit || v.beam > 0.5));
-    TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0; TC[11] = (v.door > 0.4 && v.dawn > 0.4) ? 5 : open ? 2 : 0; if (open) TC[4] = Math.max(TC[4], TC[11]);
+    room.build(g.W, g.H); const L = doorway(), P = L.P, u = L.u, a = doorAngle(v), open = a > 8; dawnTo(v.dawn || 0); lightFire(v); lantern(open && !!v.lit);
+    TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0; TC[11] = open && v.dawn > 0.4 ? 5 : 0;
     show(g, P, 0, 0, TF, TC, null);
-    const b = L.out, near = open && v.figs && v.figs.some(q => q.place === 'face'); if (near && TF[LAMP]) { for (let i = 0; i < 4; i++) TF[LAMP + i] = Math.max(0, TF[LAMP + i] - 5); const e = Math.max(3, R(0.07 * L.pm)), x = b.x + e + 1, y = b.y + R(e * 0.8) + 1; g.push(0, 0, [x, y, b.x + b.w - x, b.y + b.h - Math.max(2, R(0.035 * L.pm)) - y]); show(g, P, 0, 0, TF, TC, null); g.pop(); lantern(true); }      // it stands in the lantern's light: what is behind it gets little of it
+    const b = L.out, near = open && v.figs && v.figs.some(q => q.place === 'face'); if (near && TF[LAMP]) { for (let i = 0; i < 4; i++) TF[LAMP + i] = Math.max(0, TF[LAMP + i] - 5); const e = Math.max(3, R(0.07 * L.pm)), x = b.x + e + 1, y = b.y + R(e * 0.8) + 1; g.push(0, 0, [x, y, b.x + b.w - x, b.y + b.h - Math.max(2, R(0.035 * L.pm)) - y]); show(g, P, 0, 0, TF, TC, null); g.pop(); lantern(true); }      // it stands in the light: what is behind it gets little of it
     const isOut = (x, y) => P.C[y * W + x] > 8 && P.C[y * W + x] < 11 || y < b.y + b.h && y >= b.y && x > b.x + 3 && x < b.x + b.w && (P.A[y * W + x] >> 5) >= SKY[0] && (P.A[y * W + x] >> 5) <= MOONS[2];
     if (a) {
-      flakes(g, b, isOut, v, u, v.storm || 0);
-      if (v.figs) for (const q of v.figs) if (q.place === 'path' || q.place === 'face') { const o = room.stand(q.id, q.place, q); g.push(0, 0, [b.x + Math.max(3, R(0.07 * L.pm)) + 1, b.y, b.w, b.h]); px.draw(q.id, g, { place: q.place, x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (open && v.lit ? 'beam' : 'dark'), face: q.face, k: q.k }); g.pop(); }
+      flakes(g, b, isOut, v, u, v.storm || 0, P);
+      if (v.figs) for (const q of v.figs) if ((q.place === 'path' || q.place === 'face') && (v.lit || q.light || v.dawn > 0.4)) { const o = room.stand(q.id, q.place, q); { const e = Math.max(3, R(0.07 * L.pm)) + 1; g.push(0, 0, [b.x + e, b.y, b.w - e, b.h]); } px.draw(q.id, g, { place: q.place, x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (open && v.lit ? 'beam' : 'dark'), face: q.face, k: q.k }); g.pop(); }
     }
-    if (v.feet > 0.05 && !open) { const c = [LUT[(ID.cloth << 5) + 16], LUT[(ID.floor << 5) + 16]]; for (const p of L.feet) shadowOn(g, P, p, k => k === 2 || k === 4, v.feet, (i, k) => (k === 2 ? K0 : c[(P.A[i] >> 5) === ID.cloth ? 0 : 1])); }
     show(g, over('leaf', a + L.again * 1000, q => leafOfDoor(q, L, a)), v.push > 0.3 && V6.motion && (FL0(v.t * 16) & 1) ? -1 : 0, 0, TF, TC, null, true);
   };
-  /** something stands in a light: paint its shadow, but only where that light falls (says(number)) */
-  function shadowOn(g, P, pts, says, k, c) { let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); } const In = within(pts); for (let y = Math.max(0, FL0(y0)); y <= Math.min(P.H - 1, y1); y++) for (let x = Math.max(0, FL0(x0)); x <= Math.min(P.W - 1, x1); x++) { const i = y * P.W + x; if (says(P.C[i]) && In(x, y) && bay(x, y) < k * 1.2) g.p(x, y, c(i, P.C[i])); } }
 
   /* ==================================================================== 7. THE WINDOW
-     The pond at night, through four panes. Two shutters fold in front of it, each with a diamond cut out: with them shut, that's all he sees */
+     The pond, through four panes: black, until the flashlight is on. Two shutters fold in front of it, each with a diamond cut out */
   function layWindow() {
     const tall = H > W * 1.1, hh = R(tall ? Math.min(H * 0.44, W * 0.98) : H * 0.6), ww = R(tall ? W * 0.76 : Math.min(W * 0.5, hh * 1.24)), u = edge(), x0 = R(W * 0.5 - ww / 2), y0 = R(H * (tall ? 0.17 : 0.105)), pm = hh / 1.0;
     return { tall, ww, hh, u, x0, x1: x0 + ww, y0, y1: y0 + hh, pm, D: 1.5, vx: x0 + ww * 0.5, vy: y0 + hh * 0.44, sill: y0 + hh + R(0.05 * pm) };
@@ -956,8 +942,8 @@
     planks(P, 0, W, 0, bot, 0.17 * pm, 211, F, u);
 
     /* ---- what is out there */
-    const q = new Plate(ww, hh), hz = R(hh * 0.43), gy = k => hz + (hh - hz) * k, mr = Math.max(5, R(hh * 0.075)), mx = R(ww * 0.735), my = R(hh * 0.155);
-    sky(q, 0, 0, ww, hz + 2, 31, u, { stars: 1.5 }); moon(q, mx, my, mr);
+    const q = new Plate(ww, hh), hz = R(hh * 0.43), gy = k => hz + (hh - hz) * k;
+    sky(q, 0, 0, ww, hz + 2, 31, u, { stars: 0.5 });
     q.r(0, hz, ww, hh - hz, { m: ID.snow, b: 2, f: NO, c: 9 });
     /* the far shore: hills of firs, low in the middle where the pond opens */
     for (let i = 0, x = -6; x < ww + 6; i++) { const a = Math.abs(x / ww - 0.5) * 2, h = R(hh * (0.05 + 0.045 * a * a + 0.045 * hash(i, 1, 33))); fir(q, x, hz + 2, h, 800 + i, { f: NO, c: 10, sb: 2, wide: 0.24, snow: h > 16 }); x += Math.max(3, h * (0.26 + 0.2 * hash(i, 2, 33))); }
@@ -967,31 +953,29 @@
     { let last = null; for (let y = hz; y < hh; y++) { const p = prow(y + 0.5); if (p) { if (!last) q.r(p[0], y - u, p[1] - p[0], u, { m: ID.snow, b: 3, c: 9 }); last = [p, y]; } } if (last) q.r(last[0][0], last[1] + 1, last[0][1] - last[0][0], u, { m: ID.snow, b: 4, c: 9 }); }
     /* swept in stripes, scratched by skates */
     for (let i = 0; i < 26; i++) { const k = 0.1 + 0.56 * Math.pow(hash(i, 1, 35), 0.8), y = gy(k), p = prow(y); if (!p) continue; const l = ww * (0.03 + 0.12 * hash(i, 2, 35)) * (0.4 + k), x = lerp(p[0] + 4, p[1] - l - 4, hash(i, 3, 35)); q.line(x, y, x + l, y + (hash(i, 4, 35) - 0.5) * 5 * k * u, { on: ID.slate, db: i % 3 ? 1 : -1 }); }
-    /* the moon in the ice */
-    for (let y = R(gy(0.08)); y < gy(0.68); y++) { const k = (y - hz) / (hh - hz), w = mr * (0.4 + 1.5 * k); if (hash(y, 1, 37) < 0.3) continue; const x = mx + (hash(y, 2, 37) - 0.5) * w * 0.7, l = w * (0.35 + 0.9 * hash(y, 3, 37)); q.r(x - l / 2, y, l, 1, { on: ID.slate, b: 5 }); if (hash(y, 4, 37) < 0.55) q.r(x - l * 0.2, y, l * 0.4, 1, { on: ID.slate, m: ID.snow, b: 4 }); }
     /* the goal, far out: a red frame, a grey net, its shadow */
-    { const k = 0.27, gx = ww * 0.3, y = R(gy(k)), h = Math.max(6, R(hh * 0.075)), w = R(h * 1.5); q.poly([gx, y, gx + w, y, gx + w + h * 0.6, y + h * 0.35, gx + h * 0.6, y + h * 0.35], { on: ID.slate, db: -1 }); for (let j = 1; j < h; j++) for (let i = 1; i < w; i++) if (((i + j) & 1) === 0) q.set(R(gx) + i, y - h + j, { m: ID.snow, b: 1, c: 9 }); q.r(gx, y - h, u, h + 1, { m: ID.red, b: 5, f: NO, c: 12 }); q.r(gx + w, y - h, u, h + 1, { m: ID.red, b: 5, f: NO, c: 12 }); q.r(gx, y - h, w + u, u, { m: ID.red, b: 5, f: NO, c: 12 }); L.goal = [x0 + gx + w / 2, y0 + y]; }
+    { const k = 0.27, gx = ww * 0.3, y = R(gy(k)), h = Math.max(6, R(hh * 0.075)), w = R(h * 1.5); q.poly([gx, y, gx + w, y, gx + w + h * 0.6, y + h * 0.35, gx + h * 0.6, y + h * 0.35], { on: ID.slate, db: -1 }); for (let j = 1; j < h; j++) for (let i = 1; i < w; i++) if (((i + j) & 1) === 0) q.set(R(gx) + i, y - h + j, { m: ID.snow, b: 1, c: 9 }); q.r(gx, y - h, u, h + 1, { m: ID.red, b: 1, f: NO, c: 12 }); q.r(gx + w, y - h, u, h + 1, { m: ID.red, b: 1, f: NO, c: 12 }); q.r(gx, y - h, w + u, u, { m: ID.red, b: 1, f: NO, c: 12 }); L.goal = [x0 + gx + w / 2, y0 + y]; }
     /* the bank in front: one drift, one shadow, tracks that come up to the house */
     q.poly([0, hh, 0, gy(0.76), ww * 0.2, gy(0.7), ww * 0.52, gy(0.75), ww * 0.8, gy(0.71), ww, gy(0.78), ww, hh], { m: ID.snow, b: 3, f: NO, c: 9 }); for (const [a, b, c, d] of [[0, 0.76, 0.2, 0.7], [0.2, 0.7, 0.52, 0.75], [0.52, 0.75, 0.8, 0.71], [0.8, 0.71, 1, 0.78]]) q.line(ww * a, gy(b), ww * c, gy(d), { m: ID.snow, b: 5, c: 9 });
     q.poly([0, hh, 0, gy(0.9), ww * 0.34, gy(0.84), ww * 0.7, gy(0.93), ww, gy(0.88), ww, hh], { m: ID.snow, b: 2, f: NO, c: 9 });
     for (let i = 0; i < 9; i++) { const t = i / 8, x = ww * lerp(0.43, 0.54, t * t) + (i & 1 ? 1 : -1) * (1 + 3.4 * t) * u, y = gy(lerp(0.73, 0.99, t)); q.ell(x, y, 1 + 2.2 * t * u, 0.6 + 1.1 * t * u, { m: ID.snow, b: 0, c: 9 }); }
     /* two firs that frame it */
     fir(q, -ww * 0.01, gy(0.9), hh * 0.84, 850, { f: NO, c: 10, sb: 4, side: 1, wide: 0.2 }); fir(q, ww * 1.0, gy(0.86), hh * 0.5, 853, { f: NO, c: 10, sb: 4, side: -1, wide: 0.21 });
-    /* the lantern's light on it, when he holds it to the glass: the bank, and the two firs */
-    for (let y = 0; y < hh; y++) for (let x = 0; x < ww; x++) { const i = y * ww + x, m = q.A[i] >> 5; if (m !== ID.snow && q.C[i] !== 10) continue; if (y < gy(0.69) && q.C[i] !== 10) continue; const d = Math.hypot((x - ww * 0.5) / (ww * 0.6), (y - gy(1.02)) / (hh * 0.5)) + (bay(x, y) - 0.5) * 0.05; if (d < 1.15) q.F[i] = q.C[i] === 10 ? (d < 0.9 ? LAMP + 2 : LAMP + 3) : d < 0.4 ? LAMP + 1 : d < 0.75 ? LAMP + 2 : LAMP + 3; }
+    /* the flashlight's light on it: a round pool, strong on the bank, weak on the far shore */
+    for (let y = 0; y < hh; y++) for (let x = 0; x < ww; x++) { const i = y * ww + x, c = q.C[i]; if (c < 9 || c > 12) continue; const d = Math.hypot((x + 0.5 - ww * 0.5) / (ww * 0.37), (y + 0.5 - hh * 0.56) / (hh * 0.5)) + (bay(x, y) - 0.5) * 0.05; if (d > 1) continue; const k = (y - hz) / (hh - hz) + (bay(x, y) - 0.47) * 0.1, n = c === 10 ? (y < gy(0.06) ? 3 : 2) : k > 0.62 ? 0 : k > 0.3 ? 1 : 2; q.F[i] = LAMP + Math.min(3, n + (d > 0.84 ? 1 : 0)); }
     P.paste(q, x0, y0); L.out = { x: x0, y: y0, w: ww, h: hh }; L.gy = k => y0 + gy(k);
 
     /* ---- frost in the corners of each pane, thicker at the foot: ferns of it */
-    const cx = x0 + ww / 2, cy = y0 + hh * 0.29, bw = Math.max(3, R(0.045 * pm)), panes = [[x0, y0, cx, cy], [cx, y0, x1, cy], [x0, cy, cx, y1], [cx, cy, x1, y1]];
-    panes.forEach(([a, b, c, d], n) => { for (let y = R(b); y < d; y++) for (let x = R(a); x < c; x++) { const p = (x - a) / (c - a), r = (y - b) / (d - b), side = Math.min(p, 1 - p), e = side * 1.5 + (1 - r) * 0.9, e2 = side * 1.8 + r * 1.5, k = Math.min(e, n < 2 ? e2 + 0.12 : e2 + 0.2) + (n === 3 && p > 0.4 && r > 0.45 ? 0.2 : 0) /* thin where the one at the edge has its fingers */, v = hash(FL0(x / u) >> 1, FL0(y / u) + (FL0(x / u) >> 2), 5 + n); if (k < 0.12 + 0.16 * v) P.set(x, y, { m: ID.white, b: k < 0.1 ? 2 : 1, f: NO, c: 8 }); else if (k < 0.34 + 0.1 * v && bay(x, y) < 0.3 && v > 0.45) P.set(x, y, { m: ID.white, b: 1, f: NO, c: 8 }); } });
+    const inPool = (x, y) => (Math.hypot((x + 0.5 - x0 - ww * 0.5) / (ww * 0.37), (y + 0.5 - y0 - hh * 0.56) / (hh * 0.5)) < 0.97 ? LAMP + 2 : NO), cx = x0 + ww / 2, cy = y0 + hh * 0.29, bw = Math.max(3, R(0.045 * pm)), panes = [[x0, y0, cx, cy], [cx, y0, x1, cy], [x0, cy, cx, y1], [cx, cy, x1, y1]];
+    panes.forEach(([a, b, c, d], n) => { for (let y = R(b); y < d; y++) for (let x = R(a); x < c; x++) { const p = (x - a) / (c - a), r = (y - b) / (d - b), side = Math.min(p, 1 - p), e = side * 1.5 + (1 - r) * 0.9, e2 = side * 1.8 + r * 1.5, k = Math.min(e, n < 2 ? e2 + 0.12 : e2 + 0.2) + (n === 3 && p > 0.4 && r > 0.45 ? 0.2 : 0) /* thin where the one at the edge has its fingers */, v = hash(FL0(x / u) >> 1, FL0(y / u) + (FL0(x / u) >> 2), 5 + n); if (k < 0.12 + 0.16 * v) P.set(x, y, { m: ID.white, b: k < 0.1 ? 2 : 1, f: inPool, c: 8 }); else if (k < 0.34 + 0.1 * v && bay(x, y) < 0.3 && v > 0.45) P.set(x, y, { m: ID.white, b: 1, f: inPool, c: 8 }); } });
 
-    /* ---- the frame and the bars: the moon on their edges */
+    /* ---- the frame and the bars */
     const bar = { m: ID.beam, b: 2, f: F, c: 6 };
     P.r(cx - bw / 2 - 1, y0, bw + 2, hh, ink); P.r(x0, cy - bw / 2 - 1, ww, bw + 2, ink); P.r(cx - bw / 2, y0, bw, hh, bar); P.r(x0, cy - bw / 2, ww, bw, bar); P.vl(cx - bw / 2, y0, hh, hi); P.hl(x0, cy - bw / 2, ww, hi); P.vl(cx + bw / 2 - 1, y0, hh, lo); P.hl(x0, cy + bw / 2 - 1, ww, lo);
     for (const [a, b, w, h] of [[x0 - post, y0 - post, post, hh + post], [x1, y0 - post, post, hh + post], [x0 - post, y0 - post, ww + 2 * post, post]]) { P.r(a - 1, b - 1, w + 2, h + 2, ink); P.r(a, b, w, h, { m: ID.beam, b: 3, f: F }); }
     P.vl(x0 - 1, y0, hh, ink); P.vl(x1, y0, hh, ink); P.hl(x0, y0 - 1, ww, ink); P.vl(x0 - post, y0 - post, hh + post, hi); P.vl(x1, y0, hh, hi); for (let i = 0; i < 5; i++) { P.vl(x0 - post + 2 * u + FL0(hash(i, 1, 39) * (post - 4 * u)), y0 + hh * hash(i, 2, 39) * 0.8, hh * 0.13, lo); P.vl(x1 + 2 * u + FL0(hash(i, 3, 39) * (post - 4 * u)), y0 + hh * hash(i, 4, 39) * 0.8, hh * 0.13, lo); }
     P.r(x0, y0, Math.max(1, u), hh, { db: -1 });
-    /* the sill, deep, with the moon on it */
+    /* the sill, deep */
     const so = R(0.055 * pm), sy = y1, sx = post + R(0.07 * pm); P.poly([x0 - post * 0.7, sy, x1 + post * 0.7, sy, x1 + sx, sy + so, x0 - sx, sy + so], { m: ID.beam, b: 3, f: F, c: 7 }); P.hl(x0 - post * 0.7, sy - 1, ww + post * 1.4, ink); P.r(x0 - sx, sy + so, ww + 2 * sx, so, { m: ID.beam, b: 2, f: F }); P.hl(x0 - sx, sy + so, ww + 2 * sx, hi); P.hl(x0 - sx, sy + 2 * so, ww + 2 * sx, ink); P.vl(x0 - sx - 1, sy + so, so, ink); P.vl(x1 + sx, sy + so, so, ink); P.line(x0 - post * 0.7, sy, x0 - sx, sy + so, ink); P.line(x1 + post * 0.7, sy, x1 + sx, sy + so, ink);
     P.r(x0 - sx + 2 * u, sy + 2 * so + 1, ww + 2 * sx - 4 * u, 2 * u, { db: -1 });
 
@@ -1029,28 +1013,28 @@
   const shutAngle = v => { const c = clamp(v.shutters || 0, 0, 1); return c > 0.985 ? 0 : R(164 * (1 - c * c * (3 - 2 * c)) / 6) * 6; };
   room.window = function (g, v) {
     room.build(g.W, g.H); const L = WI || (WI = paintWindow()), P = L.P, u = L.u, a = shutAngle(v), b = L.out, lit = v.lit || 0, storm = v.storm || 0, knock = v.knock > 0.05, jolt = knock && V6.motion ? ((FL0(v.t * 18) & 1) * 2 - 1) : 0;
-    dawnTo(v.dawn || 0); lightFire(v); lantern(lit && a > 20); TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0; TC[12] = 1; if (a < 40) { TC[7] = 0; TC[6] = 0; }
+    dawnTo(v.dawn || 0); lightFire(v); lantern(lit && a > 20); TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0; if (a < 40) { TC[7] = 0; TC[6] = 0; }
     show(g, P, 0, 0, TF, TC, null);
-    const isOut = (x, y) => { if (x < b.x || y < b.y || x >= b.x + b.w || y >= b.y + b.h) return false; const i = y * W + x, c = P.C[i], m = P.A[i] >> 5; return (c > 8 && c < 13) || (m >= SKY[0] && m <= MOONS[2]); }; let who = null;
-    if (storm < 0.6) flakes(g, b, isOut, v, u, storm);
-    if (v.figs) for (const q of v.figs) if (q.place !== 'after') { const o = room.stand(q.id, q.place, q, 'window'); if (!o) continue; inside(g, b, isOut, s => px.draw(q.id, s, { place: q.place, x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (lit && q.place !== 'ice' ? 'beam' : 'moon'), face: q.face, k: q.k })); if (q.place === 'glass') who = q; }
-    if (storm >= 0.6) flakes(g, b, isOut, v, u, storm);
-    /* breath on the glass: his, or not his */
-    if (v.breath > 0.03) { const cx = b.x + b.w * 0.5, cy = b.y + b.h * 0.6, rx = b.w * 0.2 * (0.5 + 0.5 * v.breath), ry = rx * 0.72, c = v.dawn > 0.4 ? FL[4] : SL[5]; for (let y = R(cy - ry); y <= cy + ry; y++) for (let x = R(cx - rx); x <= cx + rx; x++) { const d = Math.hypot((x - cx) / rx, (y - cy) / ry); if (d < 1 && isOut(x, y) && bay(x, y) < (1 - d) * 1.3 * v.breath) g.p(x, y, c); } }
-    /* the lantern in the glass */
-    if (lit && a > 60) { const x = R(b.x + b.w * (v.figs && v.figs.some(q => q.place === 'edge') ? 0.66 : 0.88)), y = R(b.y + b.h * 0.47), n = u; for (const [i, j, w, h, c] of [[-1, -4, 3, 9, FL[4]], [-4, -1, 9, 3, FL[4]], [-2, -2, 5, 5, FL[5]], [0, -8, 1, 3, FL[3]], [0, 6, 1, 3, FL[3]], [-8, 0, 3, 1, FL[3]], [6, 0, 3, 1, FL[3]]]) for (let yy = 0; yy < h * n; yy++) for (let xx = 0; xx < w * n; xx++) if (isOut(x + i * n + xx, y + j * n + yy)) g.p(x + i * n + xx, y + j * n + yy, c); }
+    const isOut = (x, y) => { if (x < b.x || y < b.y || x >= b.x + b.w || y >= b.y + b.h) return false; const i = y * W + x, c = P.C[i], m = P.A[i] >> 5; return (c > 8 && c < 13) || (m >= SKY[0] && m <= MOONS[2]); };
+    if (storm < 0.6) flakes(g, b, isOut, v, u, storm, P);
+    /* who is out there can only be seen in the light */
+    if (v.figs) for (const q of v.figs) if (q.place !== 'after' && (lit || q.light || v.dawn > 0.4)) { const o = room.stand(q.id, q.place, q, 'window'); if (!o) continue; inside(g, b, isOut, s => px.draw(q.id, s, { place: q.place, x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (lit ? 'beam' : 'moon'), face: q.face, k: q.k })); }
+    if (storm >= 0.6) flakes(g, b, isOut, v, u, storm, P);
+    /* breath on the glass, from outside: in the dark it's all there is to see of it, and hardly that */
+    const mist = v.mist || 0;
+    if (mist > 0.03) { const cx = b.x + b.w * 0.42, cy = b.y + b.h * 0.56, rx = b.w * 0.13 * (0.5 + 0.5 * mist), ry = rx * 0.8, c = lit ? SL[6] : SL[2]; for (let y = R(cy - ry); y <= cy + ry; y++) for (let x = R(cx - rx); x <= cx + rx; x++) { const d = Math.hypot((x - cx) / rx, (y - cy) / ry); if (d < 1 && isOut(x, y) && bay(x, y) < (1 - d) * 1.2 * mist) g.p(x, y, c); } }
     show(g, over('shut', a, q => shutters(q, L, a)), a < 60 ? jolt : 0, 0, TF, TC, null, true);
-    /* a blow: snow comes off the frame, and the light jumps in the seam between the shutters */
-    if (knock) { const n = 16; if (a < 10) g.vl(R(b.x + b.w / 2) + (jolt > 0 ? 0 : -1), b.y + 4 * u, b.h - 8 * u, v.dawn > 0.4 ? FL[5] : SL[7]); for (let i = 0; i < n; i++) { const p = V6.motion ? (v.t * 1.7 + hash(i, 1, 93)) % 1 : hash(i, 1, 93), x = R(b.x + b.w * hash(i, 2, 93)), y = R(b.y + b.h * p * p); if (a > 20 ? isOut(x, y) : false) g.r(x, y, u, u, SL[7]); else if (a <= 20 && p < 0.7) g.r(x, R(b.y + b.h + p * 0.3 * L.pm), u, u, SL[6]); } }
+    /* a blow: snow comes off the frame, and the seam between the shutters jumps */
+    if (knock) { const n = 16; if (a < 10) g.vl(R(b.x + b.w / 2) + (jolt > 0 ? 0 : -1), b.y + 4 * u, b.h - 8 * u, v.dawn > 0.4 ? FL[5] : SL[3]); for (let i = 0; i < n; i++) { const p = V6.motion ? (v.t * 1.7 + hash(i, 1, 93)) % 1 : hash(i, 1, 93), x = R(b.x + b.w * hash(i, 2, 93)), y = R(b.y + b.h * p * p); if (a > 20 ? isOut(x, y) : false) g.r(x, y, u, u, lit ? SL[7] : SL[3]); else if (a <= 20 && p < 0.7) g.r(x, R(b.y + b.h + p * 0.3 * L.pm), u, u, SL[6]); } }
   };
 
   /* ==================================================================== 8. THE FIRE
-     He kneels in front of it. The pale stone is set in the back wall, on both sides of the flames, so he can always see which is higher. */
+     He kneels in front of it. Nothing measures it: low flames, a dark hearth, and soot falling are the sign. */
   function layFire() {
     const tall = H > W * 1.1, u = edge(), bw = R(tall ? W * 0.74 : Math.min(W * 0.56, H * 1.02)), top = R(H * (tall ? 0.27 : 0.215)), y1 = R(H * (tall ? 0.68 : 0.775)), x0 = R(W * 0.5 - bw / 2), hh = y1 - top, row = R(Math.min(bw * 0.12, hh * 0.18)), dx = R(bw * 0.135), back = { x: x0 + dx, y: top - 2, w: bw - 2 * dx, y1: y1 - R(hh * 0.1) };
     return { tall, u, bw, x0, x1: x0 + bw, top, y1, hh, row, back, cx: R(W / 2), fy: y1 - R(hh * 0.055), max: R(hh * 0.8), half: R(bw * 0.27) };
   }
-  function paintFire(st) {
+  function paintFire() {
     const L = layFire(), P = new Plate(W, H), { u, bw, x0, x1, top, y1, hh, row, back, cx, fy } = L;
     /* the way of the fire's light: rings round the hearth, near ones hot */
     const hot = L.hot = (k, o) => (x, y) => rim((o || 0) + k * Math.hypot((x - cx) / bw, (y - (fy - hh * 0.2)) / hh * 0.62), x, y), Fr = (x, y) => clamp(hot(118, 34)(x, y), 0, 250);
@@ -1075,8 +1059,6 @@
     for (let y = top; y < top + hh * 0.13; y++) for (let x = x0; x < x1; x++) if (bay(x, y) > (y - top) / (hh * 0.13) * 1.1) P.set(x, y, { m: ID.brick, b: 0, f: 200 });
     P.poly([x0, y1, x1, y1, B.x + B.w, B.y1, B.x, B.y1], { m: ID.stone, b: 1, f: (x, y) => rim(28 + 60 * Math.abs(x - cx) / (bw / 2), x, y) }); P.poly([cx - bw * 0.3, y1 - 1, cx + bw * 0.3, y1 - 1, cx + bw * 0.27, B.y1 + 1, cx - bw * 0.27, B.y1 + 1], { m: ID.brick, b: 1, f: 40, k: 0.75 });
 
-    /* ---- the pale stone, twice: its upper edge is the line that the flames must not fall under */
-    const py = L.stoneY = R(fy - L.max * st), pw = R(B.w * 0.12), ph = R(hh * 0.13); L.pale = []; for (const a of [B.x + R(B.w * 0.015), B.x + B.w - pw - R(B.w * 0.015)]) { P.r(a - 1, py - 1, pw + 2, ph + 2, ink); stone(P, a, py, pw, ph, { m: ID.pale, b: 2, f: 62 }, a < cx ? 5 : 8, [a < cx ? 1 : -1, 1], u); P.hl(a + 1, py, pw - 2, { db: 1 }); L.pale.push([a, py, pw, ph]); }
     /* ---- the hearth: one slab that comes toward us, soot on it, a few coals that fell */
     const hy = L.hy = R(y1 + (H - y1) * (L.tall ? 0.3 : 0.52)), sl = R(bw * 0.17); P.poly([x0 - sl * 0.35, y1, x1 + sl * 0.35, y1, x1 + sl * 1.5, hy, x0 - sl * 1.5, hy], { m: ID.stone, b: 2, f: (x, y) => rim(38 + 120 * Math.hypot((x - cx) / bw, (y - y1) / (hh * 0.8)), x, y) });
     for (const k of [0.2, 0.41, 0.66, 0.86]) P.line(lerp(x0 - sl * 0.35, x1 + sl * 0.35, k), y1, lerp(x0 - sl * 1.5, x1 + sl * 1.5, k), hy, ink); P.line(0, y1 + R(hh * 0.02), x0 - sl * 0.35, y1 + R(hh * 0.02), ink); P.line(x1 + sl * 0.35, y1 + R(hh * 0.02), W, y1 + R(hh * 0.02), ink);
@@ -1093,7 +1075,7 @@
     /* ---- the basket at the left, the bellows at the right */
     const bw2 = R(L.tall ? W * 0.24 : Math.min(bw * 0.27, x0 - sl * 0.6 - 4 * u)), bh2 = R(bw2 * 0.62), by = R(L.tall ? H * 0.845 : Math.min(H * 0.9, y1 + hh * 0.17)), bx = L.tall ? R(W * 0.03) : Math.max(2 * u, R(x0 - sl * 0.75 - bw2)); L.basket = { x: bx, y: by - bh2 - R(bw2 * 0.24), w: bw2, h: bh2 + R(bw2 * 0.24) };
     P.poly([bx - 2 * u, by, bx + bw2, by, bx + bw2 * 0.86, by + 4 * u, bx - bw2 * 0.2, by + 4 * u], { on: ID.floor, f: 235 }); basket(P, bx, by, bw2, bh2, u, Fr(bx + bw2 * 0.8, by - bh2) + 8, 1);
-    /* the bellows: on the floor on a tall picture, else on a nail in the chimney, clear of the lantern in his hand */
+    /* the bellows: on the floor on a tall picture, else on a nail in the chimney */
     const Lb = R(L.tall ? W * 0.27 : Math.min(hh * 0.5, (W - x1) * 1.05)), lx = R(L.tall ? W * 0.84 : x1 + (W - x1) * 0.52), lm = R(L.tall ? H * 0.845 - Lb * 0.62 : top + hh * 0.36); L.rest = new Plate(W, H);
     if (L.tall) { P.poly([lx - Lb * 0.1, lm + Lb * 0.62, lx + Lb * 0.24, lm + Lb * 0.62, lx + Lb * 0.5, lm + Lb * 0.62 + 3 * u, lx - Lb * 0.1, lm + Lb * 0.62 + 3 * u], { on: ID.floor, f: 235 }); bellows(L.rest, lx - Lb * 0.03, lm, Lb, -1.72, 0.25, u, Fr(lx, lm) + 6); }
     else { const n = R(lm - Lb * 0.74); L.rest.line(lx, n, lx - Lb * 0.07, lm - Lb * 0.52, { m: ID.white, b: 2, f: Fr(lx, lm) }); L.rest.line(lx, n, lx + Lb * 0.09, lm - Lb * 0.52, { m: ID.white, b: 2, f: Fr(lx, lm) }); L.rest.r(lx - u, n - u, 3 * u, 2 * u, { m: ID.iron, b: 4, f: Fr(lx, lm) }); P.poly([lx + Lb * 0.1, lm - Lb * 0.36, lx + Lb * 0.34, lm - Lb * 0.36, lx + Lb * 0.34, lm + Lb * 0.12, lx + Lb * 0.1, lm + Lb * 0.44], { db: -1 }); bellows(L.rest, lx, lm, Lb, 1.62, 0.2, u, Fr(lx, lm) + 6); }
@@ -1101,9 +1083,10 @@
 
     /* ---- the logs, the iron dogs */
     logs(P, cx, fy, L.half * 1.16, u, false, 40); L.front = new Plate(W, H); logs(L.front, cx, fy, L.half * 1.16, u, true, 46);
-    L.logAt = k => { const e = k * k * (3 - 2 * k); return { x: lerp(W * 0.5, cx + L.half * 0.1, e), y: lerp(H * 0.86, fy - L.half * 0.42, e) - Math.sin(e * Math.PI) * hh * 0.2, l: lerp(bw * 0.62, L.half * 1.5, e), a: lerp(0.16, -0.12, e) }; };
-    L.work = k => { const open = 0.5 + 0.5 * Math.cos(k * Math.PI * 4); return { x: cx + bw * (L.tall ? 0.34 : 0.4), y: fy + (H - fy) * (L.tall ? 0.24 : 0.34), l: bw * (L.tall ? 0.46 : 0.52), a: Math.PI + 0.36, open }; };
-    L.stoneAt = st; L.P = solid(P); return L;
+    /* a log: it comes up from below, where he is, turns, and comes to lie on the others. The bellows: their handles are in his hands, under the edge of the picture */
+    L.logAt = k => { const e = 1 - Math.pow(1 - k, 2.2), drop = k > 0.8 ? Math.abs(Math.sin((k - 0.8) * 15.7)) * (1 - k) * hh * 0.12 : 0; return { x: lerp(W * 0.54, cx + L.half * 0.06, e), y: lerp(H * 1.14, fy - L.half * 0.4, e) - Math.sin(e * Math.PI) * hh * 0.14 - drop, l: lerp(bw * 1.02, L.half * 1.55, e), a: lerp(0.42, -0.1, e) }; };
+    L.work = k => { const open = 0.5 + 0.5 * Math.cos(k * Math.PI * 4); return { x: cx + bw * (L.tall ? 0.42 : 0.66), y: fy + (H - fy) * (L.tall ? 0.34 : 0.46), l: bw * (L.tall ? 0.62 : 0.84), a: Math.PI + (L.tall ? 0.62 : 0.3), open }; };
+    L.P = solid(P); return L;
   }
   /** his bellows, lying along an angle: two boards, leather between them, brass at the nose. (x, y): its middle, l: its length, open: how far the boards are apart */
   function bellows(P, x, y, l, ang, open, u, f) {
@@ -1122,28 +1105,62 @@
   /** smoke from logs that have gone out: two strands that widen */
   function smoke(g, x, y, h, v, u, k) { const t = V6.motion ? v.t : 2; for (let j = 0; j < h; j += 1) { const q = j / h, c = q < 0.3 ? PL[4] : q < 0.65 ? PL[3] : PL[2]; for (const s2 of [-1, 1]) { const X = x + s2 * (4 + q * 10) * u + Math.sin(q * 7 - t * 1.4 + s2) * (2 + 7 * q) * u, w = 1 + q * 5 * u; for (let i = -w; i <= w; i++) if (bay(R(X + i), R(y - j)) < (1 - q) * k * (1 - Math.abs(i) / (w + 1)) * 0.95) g.p(R(X + i), R(y - j), c); } } }
   room.fire = function (g, v) {
-    const st = v.stone === undefined ? 0.45 : v.stone; room.build(g.W, g.H); if (!FI || Math.abs(FI.stoneAt - st) > 0.01) FI = paintFire(st);
-    const L = FI, P = L.P, u = L.u, clip = [L.x0 + 1, L.top, L.bw - 2, L.y1 - L.top], use = v.use, k = v.u || 0; dawnTo(v.dawn || 0); lightFire(v); TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0;
+    room.build(g.W, g.H); const L = FI || (FI = paintFire()), high = seen(v.fire), P = L.P, u = L.u, clip = [L.x0 + 1, L.top, L.bw - 2, L.y1 - L.top], use = v.use, k = v.u || 0; dawnTo(v.dawn || 0); lightFire(v); TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0;
     show(g, P, 0, 0, TF, TC, null);
     if (use !== 'bellows') show(g, L.rest, 0, 0, TF, TC, null, true);
     /* what comes down: behind the flames, out of the throat */
     if (v.figs) for (const q of v.figs) if (q.place === 'chimney') { const o = room.stand(q.id, 'chimney', q); g.push(0, 0, clip); px.draw(q.id, g, { place: 'chimney', x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (v.fire > 0.12 ? 'fire' : 'dark'), face: q.face, k: q.k }); g.pop(); }
     const x = L.cx, y = L.fy; if (v.fire < 0.12) { g.push(0, 0, clip); smoke(g, x, y - 6 * u, L.hh * 0.66, v, u, 1 - v.fire * 6); g.pop(); }
     embers(g, x, y - 3 * u, R(L.half * 0.9), v, u, 72); embers(g, x, y - 8 * u, R(L.half * 0.62), v, u, 75);
-    fire(g, 'near', x, y - 2 * u, L.half, L.max * v.fire, v, u, clip); show(g, L.front, 0, 0, TF, TC, null, true); embers(g, x, y - u, R(L.half * 0.95), v, u, 78); if (v.fire > 0.3) fire(g, 'front', x - L.half * 0.1, y, L.half * 0.72, L.max * v.fire * 0.24, v, u, clip);
+    fire(g, 'near', x, y - 2 * u, L.half, L.max * high, v, u, clip); show(g, L.front, 0, 0, TF, TC, null, true); embers(g, x, y - u, R(L.half * 0.95), v, u, 78); if (high > 0.3) fire(g, 'front', x - L.half * 0.1, y, L.half * 0.72, L.max * high * 0.24, v, u, clip);
     sparks(g, x, y, L.half, L.max, v, u, use === 'bellows' && k > 0.45 ? 16 : 6); if (v.soot > 0.02) soot(g, clip, v, u, 17);
-    /* he puts a log on: it goes from his hands over the front one */
+    /* a log goes on */
     if (use === 'log') { const o = L.logAt(R(k * 24) / 24); show(g, over('log', R(k * 24), q => aLog(q, o.x, o.y, o.l, o.a, u, 40)), 0, 0, TF, TC, null, true); }
     if (use === 'bellows') { const b = L.work(k); show(g, over('bel', R(b.open * 5), q => bellows(q, b.x, b.y, b.l, b.a, R(b.open * 5) / 5, u, 96)), 0, 0, TF, TC, null, true); if (b.open < 0.5) { const n = [b.x + Math.cos(b.a) * b.l * 0.46, b.y + Math.sin(b.a) * b.l * 0.46]; for (let i = 0; i < 9; i++) { const t = (i + (V6.motion ? v.t * 9 : 0) % 1) / 9; g.r(lerp(n[0], x, t) + (hash(i, 1, 79) - 0.5) * 10 * t * u, lerp(n[1], y - 5 * u, t) + (hash(i, 2, 79) - 0.5) * 8 * t * u, 2 * u, u, i & 1 ? FL[4] : PL[6]); } } }
   };
   function aLog(P, x, y, len, turn, u, f) { const c = Math.cos(turn), n = Math.sin(turn), r = Math.max(3, len * 0.085), a = [x - c * len / 2, y - n * len / 2], b = [x + c * len / 2, y + n * len / 2]; P.inked([x - len, y - len * 0.5, len * 2, len], q => { q.bar(a[0], a[1], b[0], b[1], r * 2, { m: ID.beam, b: 1, f }); q.ell(b[0], b[1], r * 0.6, r, { m: ID.beam, b: 1, f }); q.bar(a[0], a[1] - r * 0.6, b[0], b[1] - r * 0.6, Math.max(1, r * 0.35), { db: 1 }); q.bar(a[0], a[1] + r * 0.7, b[0], b[1] + r * 0.7, Math.max(1, r * 0.4), { db: -1 }); for (let i = 1; i < 7; i++) { const t = i / 7.4, l = 0.09, o = r * (hash(i, 1, 95) - 0.5) * 1.3; q.bar(lerp(a[0], b[0], t), lerp(a[1], b[1], t) + o, lerp(a[0], b[0], t + l), lerp(a[1], b[1], t + l) + o, Math.max(1, u), { db: -2 }); } q.ell(a[0], a[1], r * 0.66, r, { m: ID.beam, b: 4, f }); q.ell(a[0], a[1], r * 0.42, r * 0.64, { m: ID.beam, b: 3, f }); q.ell(a[0], a[1], r * 0.18, r * 0.28, { m: ID.beam, b: 2, f }); }); }
+
+  /** the floor under him on a run: he looks down, and it rushes by. y0: its first row, d: how many metres he has run, side: -1 to the door, 1 to the window, 0 to the fire, sway: px to the right, lift: px he is higher, far: metres from the middle, away: he has the fire at his back.
+      On the way to a side he runs across the boards; to the fire along them, over the rug and onto the stone */
+  const BOARD = 0.19, TIL = []; for (let i = 0; i < 12; i++) TIL.push(new Uint32Array(0));
+  room.ground = function (g, v, o) {
+    room.build(g.W, g.H); dawnTo(v.dawn || 0); lightFire(v, 6); const c = 0.4407 * H, yh = -0.259 * H, f = c / 1.5, b = g.buf, side = o.side || 0, cold = v.dawn > 0.4 ? 3 : 1, y0 = Math.max(0, R(o.y0 || 0)), mx = W / 2 + (o.sway || 0), lift = o.lift || 0, far = o.far === undefined ? o.d : o.far, K_ = LUT[ID.line << 5];
+    /* a board keeps its own shade in the dark, but hardly */
+    const tone = (m, bb, w) => { const t = TF[clamp(FL0(w), 0, 250)]; return t > cold ? LUT[(m << 5) + bb + t] : LUT[(m << 5) + 16 + bb - 1 + cold]; }, dith = q => (q / 16 - 0.47) * 9, B4 = V6.BAYER, tint = i => { const h = hash(i, 1, 101); return h < 0.3 ? 1 : h > 0.76 ? 3 : 2; };
+    const edge = (x0, x1, y, cc) => { x0 = Math.max(0, FL0(x0)); x1 = Math.min(W, FL0(x1)); if (x1 > x0) b.fill(cc, y * W + x0, y * W + x1); };
+    if (side) {
+      /* across the boards: what the light makes of each of three boards on each of four rows, once; then a row is a copy, and what lies on it is drawn over it */
+      for (let bb = 0; bb < 3; bb++) for (let r = 0; r < 4; r++) { let t = TIL[bb * 4 + r]; if (t.length !== W) t = TIL[bb * 4 + r] = new Uint32Array(W); for (let x = 0; x < W; x++) t[x] = tone(ID.floor, bb + 1, 50 + 92 * (side < 0 ? 1 - x / W : x / W) + 9 * far + dith(B4[(x & 3) | (r << 2)])); }
+      let was = null, Fp = 0;
+      for (let y = y0; y < H; y++) {
+        const z = c / (y - y0 + lift + 0.5 - yh), F = z + o.d, k = z / f, row = y * W, i = FL0(F / BOARD), fr = F / BOARD - i, X0 = -mx * k, X1 = (W - mx) * k, hit = at => was === i && Fp / BOARD - i > at && fr <= at;
+        if (was !== null && i !== was) { b.fill(K_, row, row + W); was = i; Fp = F; continue; }
+        const bb = tint(i) - 1; b.set(TIL[bb * 4 + (y & 3)], row);
+        const half = hash(i, 2, 101), big = Math.max(1, R(0.012 / k)); for (let j = Math.ceil(X0 / 1.25 + half); j <= X1 / 1.25 + half; j++) { const x = mx + (j - half) * 1.25 / k; edge(x, x + 1, y, K_); if (hit(0.25) || hit(0.75)) { edge(x - 0.035 / k - big, x - 0.035 / k, y, K_); edge(x + 0.035 / k, x + 0.035 / k + big, y, K_); } }
+        /* grain: a few thin dark streaks on every board, and a knot here and there */
+        for (let s = 0; s < 4; s++) if (hit(0.14 + 0.21 * s + 0.1 * hash(i, s, 7))) for (let q = FL0(X0 / 0.7); q <= X1 / 0.7; q++) { const h = hash(i * 5 + s, q, 31); if (h < 0.62) { const a = (q + h) * 0.7, x0 = mx + a / k, x1 = x0 + (0.12 + 0.5 * hash(q, i, 13)) / k; for (let x = Math.max(0, FL0(x0)); x < Math.min(W, x1); x++) b[row + x] = bb ? TIL[(y & 3)][x] : K_; } }
+        was = i; Fp = F;
+      }
+      return;
+    }
+    /* along the boards: the nearer to the fire, the lighter. On the way to it the rug, and the hearthstone at the end */
+    let Fp = 1e9; const C4 = [0, 0, 0, 0];
+    for (let y = y0; y < H; y++) {
+      const yy = y - y0, z = c / (yy + lift + 0.5 - yh), F = z + o.d, k = z / f, row = y * W, w = o.away ? 52 + 56 * (1 - yy / H) + 22 * far : 34 + 42 * yy / H + 26 * far, pen = (m, bb) => { for (let q = 0; q < 4; q++) C4[q] = tone(m, bb, w + dith(B4[q | ((y & 3) << 2)])); };
+      const seg = (a, e, m, bb) => { a = Math.max(0, FL0(a)); e = Math.min(W, FL0(e)); if (e <= a) return; pen(m, bb); for (let x = a; x < e; x++) b[row + x] = C4[x & 3]; };
+      if (!o.away && F > 2.82) { const L0 = (0 - mx) * k; for (let j = FL0(L0 / 0.52 + 0.3); ; j++) { const a = mx + (j - 0.3) * 0.52 / k, e = a + 0.52 / k; if (a >= W) break; seg(a + 1, e, ID.stone, 2); edge(a, a + 1, y, K_); } if (Fp > 2.86 && F <= 2.86 || Fp === 1e9) edge(0, W, y, K_); Fp = F; continue; }
+      for (let i = FL0(-mx * k / BOARD); ; i++) { const a = mx + i * BOARD / k, e = mx + (i + 1) * BOARD / k; if (a >= W) break; seg(a + 1, e, ID.floor, tint(i)); edge(a, a + 1, y, K_); const h = hash(i, 2, 101), cut = FL0(F / 0.9 + h); if (Fp < 1e8 && FL0(Fp / 0.9 + h) !== cut) edge(a, e, y, K_); else for (let s = 0; s < 3; s++) { const q = F / 0.45 + hash(i, s, 5), n = FL0(q); if (q - n < 0.5 && hash(i * 3 + s, n, 17) < 0.55) { const x = a + (0.2 + 0.28 * s) * (e - a); edge(x, x + 1, y, K_); } } }
+      if (!o.away && F > 1.84 && F < 2.52) { const u = (F - 2.18) / 0.34, rim_ = Math.abs(u) > 0.84; seg(mx - 1 / k, mx + 1 / k, ID.red, rim_ ? 3 : 1); if (!rim_) { for (let q = -2; q <= 2; q++) { const wd = (1 - Math.abs(u) / 0.62) * 0.13; if (wd > 0) { seg(mx + (q * 0.38 - wd) / k, mx + (q * 0.38 + wd) / k, ID.line, 1); const w2 = wd - 0.05; if (w2 > 0) seg(mx + (q * 0.38 - w2) / k, mx + (q * 0.38 + w2) / k, ID.red, 3); } } seg(mx - 0.95 / k, mx - 0.9 / k, ID.red, 3); seg(mx + 0.9 / k, mx + 0.95 / k, ID.red, 3); } edge(mx - 1 / k - 1, mx - 1 / k, y, K_); edge(mx + 1 / k, mx + 1 / k + 1, y, K_); }
+      Fp = F;
+    }
+  };
 
   /* ==================================================================== 9. THE CALLS */
   room.build = function (w, h) {
     if (w !== W || h !== H) { W = w; H = h; M = DO = WI = FI = null; for (const k in flames) delete flames[k]; }
     return room;
   };
-  const win = () => WI || (WI = paintWindow()), hearth = v => { const st = v && v.stone !== undefined ? v.stone : FI ? FI.stoneAt : 0.45; return FI && Math.abs(FI.stoneAt - st) < 0.011 ? FI : (FI = paintFire(st)); };
+  const win = () => WI || (WI = paintWindow()), hearth = () => FI || (FI = paintFire());
   /* where they stand at the window and in the chimney */
   const L4 = {
     ice: (id, q) => { const L = win(), b = L.out, u = q.u || 0; return { x: R(b.x + b.w * (0.62 + 0.09 * u)), y: R(L.gy(0.26 + 0.2 * u)), h: R(b.h * (0.155 + 0.13 * u)) }; },
@@ -1158,29 +1175,20 @@
     const out = {}; v = v || {};
     if (!W) return out;
     if (!place || place === 'middle') {
-      if (!M) { M = paintMiddle(); finishMiddle(M, v.stone === undefined ? 0.45 : v.stone); } const L = M, [sx, sy] = pan(L, v), put = (k, x0, y0, x1, y1) => { const b = clipBox(x0 - sx, y0 - sy, x1 - sx, y1 - sy); if (b) out[k] = b; }, d = L.doorQ, w = L.winQ;
-      put('door', d[0][0], Math.min(d[0][1], d[1][1]), d[1][0], d[3][1]); put('window', w[0], Math.min(w[5], w[7]), w[2], Math.max(w[1], w[3])); put('fire', L.open[0] - L.s * 0.3, L.mantel.y1, L.open[2] + L.s * 0.3, L.open[3] + L.s * 0.1); put('clock', L.clock.x, L.clock.y - 3 * L.n, L.clock.x + L.clock.w, L.clock.y + L.clock.h);
+      if (!M) { M = paintMiddle(); finishMiddle(M); } const L = M, [sx, sy] = pan(L, v), put = (k, x0, y0, x1, y1) => { const b = clipBox(x0 - sx, y0 - sy, x1 - sx, y1 - sy); if (b) out[k] = b; }, d = L.doorQ, w = L.winQ;
+      put('door', d[4][0], d[1][1], d[0][0], d[5][1]); put('window', w[0], Math.min(w[5], w[7]), w[2], Math.max(w[1], w[3])); put('fire', L.open[0] - L.s * 0.3, L.mantel.y1, L.open[2] + L.s * 0.3, L.open[3] + L.s * 0.1); put('clock', L.clock.x, L.clock.y - 3 * L.n, L.clock.x + L.clock.w, L.clock.y + L.clock.h); put('nose', L.nose.x, L.nose.y, L.nose.x + L.nose.w, L.nose.y + L.nose.h);
     }
-    if (place === 'door') { const L = doorway(), a = doorAngle(v), at = swing(L.leaf, a), h = y => L.leaf.y1 - y * L.pm, put = (k, pts) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } const b = clipBox(x0, y0, x1, y1); if (b) out[k] = b; }, e = at(1, L.y1); put('door', [[L.x0, L.y0], [L.x1, L.y1]]); put('handle', [at(0.95, h(1.12)), at(0.72, h(0.6)), [at(0.85, h(0.8))[0] - 0.12 * L.pm, h(0.8)]]); if (a > 1) put('crack', [[L.x0, L.y0], [e[0], L.y1]]); }
-    if (place === 'window') { const b = win().out; out.window = { x: b.x, y: b.y, w: b.w, h: b.h }; }
-    if (place === 'fire') { const L = hearth(v), k = L.basket, l = L.bellows; out.fire = { x: L.x0, y: L.top, w: L.bw, h: L.y1 - L.top }; out.basket = clipBox(k.x - 3, k.y - 3, k.x + k.w + 3, k.y + k.h + 3); out.bellows = clipBox(l.x - 3, l.y - 3, l.x + l.w + 3, l.y + l.h + 3); }
+    /* the door: its leaf while it hangs open, all of it when it's shut. light: what a flashlight can look through */
+    if (place === 'door') { const L = doorway(), a = doorAngle(v), at = swing(L.leaf, a), e = at(1, L.y1)[0], open = a > 8; out.light = clipBox(L.x0, L.y0, L.x1, L.y1); out.door = open ? clipBox(Math.min(e, L.x0), L.y0, Math.max(L.x0, Math.min(e, L.x1)), H) : out.light; const h0 = at(0.9, L.leaf.y1 - 1.1 * L.pm), h1 = at(0.74, L.leaf.y1 - 0.6 * L.pm); out.handle = clipBox(Math.min(h0[0], h1[0]), Math.min(h0[1], h1[1]), Math.max(h0[0], h1[0]), Math.max(h0[1], h1[1])); }
+    if (place === 'window') { const b = win().out; out.window = { x: b.x, y: b.y, w: b.w, h: b.h }; out.light = { x: b.x, y: b.y, w: b.w, h: b.h }; }
+    if (place === 'fire') { const L = hearth(), k = L.basket, l = L.bellows; out.fire = { x: L.x0, y: L.top, w: L.bw, h: L.y1 - L.top }; out.basket = clipBox(k.x - 3, k.y - 3, k.x + k.w + 3, k.y + k.h + 3); out.bellows = clipBox(l.x - 3, l.y - 3, l.x + l.w + 3, l.y + l.h + 3); }
     return out;
   };
-  /** where his two hands go while he does something: [[x, y], [x, y]], left one first */
-  room.marks = function (place, v) {
-    v = v || {}; if (!W) return null; const u = v.u || 0;
-    if (place === 'door') { const L = doorway(), at = swing(L.leaf, doorAngle(v)), h = y => L.leaf.y1 - y * L.pm, a = at(0.86, h(0.76)), b = at(0.5, h(1.22)); return { hands: [[R(a[0]), R(a[1])], [R(b[0]), R(b[1])]] }; }
-    if (place === 'window') { const L = win(), a = shutAngle(v), p = L.leafs.map(o => swing(o, a)(0.86, o.y1 - (o.y1 - o.y0) * 0.3)); return { hands: p.map(q => [clamp(R(q[0]), 4, W - 4), R(q[1])]) }; }
-    if (place === 'fire') { const L = hearth(v); if (v.use === 'bellows') { const b = L.work(u), c = Math.cos(b.a), n = Math.sin(b.a), k = 0.035 + 0.11 * b.open, p = (a, q) => [R(b.x + (a * c - q * n) * b.l), R(b.y + (a * n + q * c) * b.l)]; return { hands: [p(-0.5, 0.1 + k * 1.7), p(-0.5, -0.06)] }; } const o = L.logAt(u); return { hands: [[R(o.x - Math.cos(o.a) * o.l * 0.34), R(o.y - Math.sin(o.a) * o.l * 0.34 + o.l * 0.05)], [R(o.x + Math.cos(o.a) * o.l * 0.34), R(o.y + Math.sin(o.a) * o.l * 0.34 + o.l * 0.05)]] }; }
-    return null;
-  };
-  /** where he looks as he walks from the middle to a spot: a point in the middle's picture */
-  room.toward = function (place) { const b = room.boxes('middle', { head: [place === 'door' ? -1 : place === 'window' ? 1 : 0, 0] })[place]; return b ? [R(b.x + b.w / 2), R(b.y + b.h / 2)] : [R(W / 2), R(H / 2)]; };
   room.stand = function (id, place, v) {
     if (place === 'middle') { const L = M, a = AFTER[id] || AFTER.brace, [sx, sy] = pan(L, v), z = a[1], xx = L.tall ? a[0] * 0.52 : a[0]; return { x: R(L.X(xx, z)) - sx, y: R(L.Y(0, z)) - sy, h: R(a[2] * L.f / z) }; }
     if (L4[place]) return L4[place](id, v || {});
     if (place === 'path' && v) { const o = doorway().at(v.u || 0); return { x: R(o.x), y: R(o.y), h: R(o.h) }; }
-    if (place === 'face') { const L = doorway(), e = swing(L.leaf, 64)(1, L.y1)[0]; return { x: R((L.x0 + e) / 2 + L.pm * 0.05), y: L.y1 + R(L.pm * 0.02), h: R(L.hd * 0.98) }; }
+    if (place === 'face') { const L = doorway(); return { x: R((L.x0 + L.x1) / 2 + L.pm * 0.04), y: L.y1 + R(L.pm * 0.02), h: R(L.hd * 0.98) }; }
     return null;
   };
 

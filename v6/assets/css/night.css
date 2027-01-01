@@ -2,10 +2,8 @@
    shell's hotspots and show nothing; the pointer changes over them. The frame's window
    (games.css) holds the game's own pages: the title, the settings, the custom night. */
 
-/* while it is played there is only the picture and the frame's bar: the site's name and tabs come back with Pause */
+/* while it is played there is only the picture. The site's name and tabs come back with Pause (Escape), and it has no bar of its own (night.js, bare) */
 html.night-on .hud-top { visibility: hidden; }
-/* and while something is on you there is not even the bar */
-html.night-scare .layer--game-night .game-bar { visibility: hidden; }
 
 .night-ui { position: absolute; inset: 0; pointer-events: none; }
 .night-ui > * { pointer-events: auto; }
@@ -13,7 +11,9 @@ html.night-scare .layer--game-night .game-bar { visibility: hidden; }
 .night-b { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .night-b::after { content: none; }                                                 /* sized for a finger already */
 .night-ui .hot.night-b { z-index: 0; }
-.night-ui .hot.night-b--thing[data-spot="lantern"] { z-index: 2; }
+.night-ui .hot.night-b--light, .night-ui .hot.night-b--nose { z-index: 2; }
+/* a mouse has a button of its own for the light: a click goes through to the door or the shutters */
+html:not(.night-finger) .night-b--light { pointer-events: none; }
 .night-ui .hot.night-b--down { z-index: 1; }
 .night-ui .hot.night-b--tablet, .night-ui .hot.night-b--cam { z-index: 3; }
 .night-ui .hot.night-b:focus-visible { z-index: 4; }
@@ -43,6 +43,13 @@ html.night-still, html.night-still .night-ui * { cursor: none; }
 .night-skip { pointer-events: auto; flex: none; }
 .motion-on .night-say-p { animation: open-content 0.133s steps(1, end) both; }
 
+/* a finger has no Escape: a small key in the corner, as dim as the room (night-game.js, halt) */
+.night-halt { position: absolute; top: 8px; right: 8px; z-index: 6; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: none; border: 0; box-shadow: none; opacity: 0.55; }
+.night-halt:active, .night-halt:focus-visible { opacity: 1; }
+.night-halt[hidden] { display: none; }
+.night-halt-i { width: calc(var(--t) * 7); height: calc(var(--t) * 8); border: solid var(--text); border-width: 0 calc(var(--t) * 2); }
+html.night-finger .night-say { padding-right: 56px; }
+
 /* the hour, on a black screen */
 .night-card {
   position: absolute; left: 0; right: 0; top: 50%; margin: calc(var(--t) * -34) 0 0; z-index: 5;
@@ -60,7 +67,7 @@ html.night-still, html.night-still .night-ui * { cursor: none; }
 .night-mute { margin-top: calc(var(--t) * 6); padding-left: calc(var(--t) * 6); border-left: var(--t) solid var(--em); }
 .night-mute .game-win-line { margin-top: 0; }
 .night-page .night-mute .game-actions { margin-top: calc(var(--t) * 5); }
-/* between the site's bar and the game's own one, whatever is in it: what is too long scrolls (games.js, placeWin) */
+/* under the site's bar, whatever is in it: what is too long scrolls (games.js, placeWin) */
 .layer--game-night .game-win { width: min(calc(var(--t) * 236), calc(100vw - var(--gut) * 2)); max-height: min(calc(100vh - 16px), var(--room, 100vh)); max-height: min(calc(100dvh - 16px), var(--room, 100dvh)); }
 .night-set { display: grid; justify-items: start; gap: calc(var(--t) * 3); }
 .night-set .night-sub + .opt { margin-top: calc(var(--t) * 5); }
@@ -118,14 +125,14 @@ html.night-still, html.night-still .night-ui * { cursor: none; }
   .night-say { align-items: flex-start; gap: calc(var(--t) * 4); }
   .night-say-p { flex: 1 1 0; min-width: 0; }
 }
-/* on a phone the custom night takes the whole picture, from the top to the bar; how to play and the settings, too */
+/* on a phone the custom night takes the whole picture, from the top to the bottom; how to play and the settings, too */
 @media (max-width: 759px), (max-height: 520px) {
   html.night-custom .hud-top, html.night-how .hud-top { visibility: hidden; }
-  .layer--game-night .game-win[data-page="how"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
-  .layer--game-night .game-win[data-page="custom"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
+  .layer--game-night .game-win[data-page="how"] { top: 8px !important; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+  .layer--game-night .game-win[data-page="custom"] { top: 8px !important; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
 }
 @media (max-height: 520px) {
-  .layer--game-night .game-win[data-page="settings"] { top: 8px !important; max-height: calc(100vh - 16px - var(--night-foot, 64px)); max-height: calc(100dvh - 16px - var(--night-foot, 64px)); }
+  .layer--game-night .game-win[data-page="settings"] { top: 8px !important; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
   .game-win[data-page="settings"] .night-page .game-actions, .night-set .night-sub + .night-pick { margin-top: 0; }
 }
 /* a phone on its side */
