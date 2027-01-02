@@ -8,7 +8,7 @@
      room.middle(g, v)         the whole room, seen from its middle: the fire ahead, the door at the left, the window at the right. v.head turns it
      room.door(g, v) · room.window(g, v) · room.fire(g, v)
      room.ground(g, v, o)      the floor under his feet on a run, when he looks down: o = { y0, d, side, sway, lift, far, away }
-     room.boxes(place, v)      { name: { x, y, w, h } } in the picture as it is now.   middle: door, window, fire, clock, nose (what is in the picture, cut at its edge)
+     room.boxes(place, v)      { name: { x, y, w, h } } in the picture as it is now.   middle: door, window, fire, clock, nose (all of the plush bear; what is in the picture, cut at its edge)
                                door: door (its leaf), handle, light (the opening)     window: window, light (the glass)     fire: fire, basket, bellows
      room.stand(id, place, v)  { x, y, h } where a figure stands in the picture of its place
      The log on its way into the fire and the bellows at work belong to the painting. Nobody's hands are ever seen.
@@ -31,6 +31,7 @@
 
   /* ==================================================================== 1. RAMPS
      [in the fire's light, in cold light], dark to light. The base of a pixel and the light on it are added up, and that is the step it takes. */
+  const twice = a => [a, [a[0]].concat(a.slice(2, 9))];      // a color keeps a step more of itself in the dark, or by night it'd be gray like the rest
   const RAMPS = {
     line:  [[K0, K0, K0, DEEP, DEEP, INK, INK, INK, INK], [K0, K0, K0, S0, S0, DEEP, DEEP, INK]],
     wall:  [[K0, S0, DEEP, WD[0], WD[1], WD[2], WD[3], WD[4], SK[1], DU[5]], [K0, S0, NI[2], SL[1], HR[1], HR[2], HR[3], SL[5], SL[6]]],
@@ -48,6 +49,14 @@
     iron:  [[K0, S0, SL[1], SL[2], PL[2], PL[3], PL[4], PL[5], DU[5], FL[4], FL[5]], [K0, S0, SL[1], SL[2], SL[3], SL[4], SL[5], SL[6], SL[7], SL[8], SL[9]]],
     snow:  [[K0, NI[2], SL[1], PL[2], PL[3], PL[4], PL[5], PL[6], PL[7], FL[5], FL[5]], [K0, NI[1], NI[2], NI[4], SL[1], SL[2], SL[3], SL[5], SL[6], SL[7], SL[8]]],
     fir:   [[K0, K0, S0, DEEP, INK, WD[0], PL[2], PL[3], PL[4]], [K0, K0, S0, DEEP, SL[1], SL[2], SL[3], SL[5]]],
+    /* what has a color of its own in here: book covers, jars, cloth, and paper of different ages */
+    teal:  twice([K0, DEEP, '#08262a', TP.research[0], '#085c55', TP.research[1], '#30967f', TP.research[2], '#7fcbb4', TP.research[3]]),
+    green: twice([K0, DEEP, '#0e2417', TP.build[0], '#245f2d', TP.build[1], '#569c52', TP.build[2], '#9ccc8c', TP.build[3]]),
+    violet: twice([K0, DEEP, '#211633', TP.music[0], '#573278', TP.music[1], '#8b60b1', TP.music[2], '#c095d6', TP.music[3]]),
+    rose:  twice([K0, DEEP, '#2e1226', TP.shared[0], '#7d2a50', TP.shared[1], '#c0537a', TP.shared[2], '#ea98ab', TP.shared[3]]),
+    navy:  twice([K0, S0, '#121a30', '#1a2744', TP.rink[0], '#22557a', TP.rink[1], '#3f8eb5', TP.rink[2], '#7dc5dd']),
+    gold:  twice([K0, DEEP, '#2b1c12', '#5a3a1c', '#8a5a22', '#b57d2e', '#d9a441', '#efc15d', '#f8dd94', '#fdeec0']),
+    paper: [[K0, S0, '#2b2228', '#4a3d3c', '#75625a', '#a08a78', '#c9b298', '#e6d3b4', '#f5e8cd', '#fdf5e0'], [K0, S0, SL[1], SL[2], SL[3], SL[4], '#9a968e', '#b9b2a2', '#d2cab6', '#e6dfcc']],
     felt:  [[K0, DEEP, WD[0], '#4a2f2a', '#70462f', '#9a643c', '#c98f58', '#e2b680', '#f2d6ae'], [K0, DEEP, WD[0], '#4a2f2a', '#70462f', '#9a643c', '#c98f58']],
     hide:  [[K0, DEEP, PL[1], PL[2], PL[3], PL[4], PL[5], PL[6]], [K0, DEEP, PL[1], PL[2], PL[3], PL[4], PL[5], PL[6]]]
   };
@@ -138,7 +147,8 @@
     const x0 = Math.max(g.cx0, 0, -sx), x1 = Math.min(g.cx1, W, P.W - sx), y0 = Math.max(g.cy0, 0, -sy), y1 = Math.min(g.cy1, H, P.H - sy);
     for (let y = y0; y < y1; y++) {
       let i = (y + sy) * P.W + sx + x0, o = y * W + x0; const e = y * W + x1;
-      if (D) for (; o < e; o++, i++) { const a = A[i]; let f = TF[F[i]]; const d = TD[D[i]], c = TC[C[i]]; if (d > f) f = d; b[o] = f > c ? LUT[a + f] : LUT[a + 16 + c]; }
+      if (D && over) for (; o < e; o++, i++) { const a = A[i]; if (!a) continue; let f = TF[F[i]]; const d = TD[D[i]], c = TC[C[i]]; if (d > f) f = d; b[o] = f > c ? LUT[a + f] : LUT[a + 16 + c]; }
+      else if (D) for (; o < e; o++, i++) { const a = A[i]; let f = TF[F[i]]; const d = TD[D[i]], c = TC[C[i]]; if (d > f) f = d; b[o] = f > c ? LUT[a + f] : LUT[a + 16 + c]; }
       else if (over) for (; o < e; o++, i++) { const a = A[i]; if (a) { const f = TF[F[i]], c = TC[C[i]]; b[o] = f > c ? LUT[a + f] : LUT[a + 16 + c]; } }
       else for (; o < e; o++, i++) { const a = A[i], f = TF[F[i]], c = TC[C[i]]; b[o] = f > c ? LUT[a + f] : LUT[a + 16 + c]; }
     }
@@ -338,7 +348,7 @@
      Three walls: the fire's, straight ahead, and one at each side that opens toward us, so that what stands on them is seen almost from the front. A side
      wall is flat: L.K(t) says how large a metre is on it, t art px out from the middle, and L.at(side, t, metres up) where that is in the picture. */
   const ZB = 2.6, ZF = 2.14, YF = 1.15;                    // the fire's wall, the chimney's front, the height of his eyes
-  let W = 0, H = 0, M = null, DO = null, WI = null, FI = null;   // the size, and what was made for it
+  let W = 0, H = 0, M = null, DO = null, DC = null, WI = null, FI = null;   // the size, and what was made for it
   const edge = () => Math.max(1, R(Math.min(W, H * 1.6) / 360));     // how thick a mark is: 1 up to about 540 art px of width
 
   function layMiddle() {
@@ -428,6 +438,7 @@
       q4(xc, tn, 0, 0.12, { m: ID.beam, b: 1, f: onSide }); const a = at(sd, xc, 0.12), b = at(sd, tn, 0.12), c = at(sd, xc, 0), e = at(sd, tn, 0); P.line(a[0], a[1], b[0], b[1], ink); P.line(c[0], c[1], e[0], e[1], ink);
     }
 
+    onWalls(P, L, onSide, facing(ZB));
     /* ---- the chimney: its side, its front of hewn stones, and the shadow the mantel throws up it */
     const wb = 1.1, bx0 = X(-wb, ZF), bx1 = X(wb, ZF), by1 = Y(0, ZF), wo = 0.62, ho = 0.93, mY0 = 1.17, mY1 = 1.33;
     for (const sd of [-1, 1]) { P.poly([X(sd * wb, ZF), Y(HC, ZF), X(sd * wb, ZF), by1, X(sd * wb, ZB), yB, X(sd * wb, ZB), yT], { m: ID.stone, b: 1, f: 235 }); }
@@ -490,9 +501,7 @@
         q.poly([lerp(b[0], c[0], 0.3), b[1] - th * 0.9, lerp(b[0], c[0], 0.82), c[1] - th, lerp(b[0], c[0], 0.82), c[1] + th * 0.8, lerp(b[0], c[0], 0.3), b[1] + th], { m: ID.white, b: 4, f: Fs });
       });
     }
-    const maskY = R(clamp(crY - mhh * 0.56, L.pad + 2, 1e9)); L.mask = { x: R(cx - mww / 2) - 2, y: maskY - 2, w: mww + 4, h: mhh + 4 };
-    const under = new Plate(L.mask.w, L.mask.h), crop = (from, to, x, y) => { for (let j = 0; j < to.H; j++) for (let i = 0; i < to.W; i++) { const a = (y + j) * from.W + x + i, b = j * to.W + i; if (y + j < 0 || x + i < 0) continue; to.A[b] = from.A[a]; to.F[b] = from.F[a]; to.C[b] = from.C[a]; } };
-    crop(P, under, L.mask.x, L.mask.y); under.ox = -L.mask.x; under.oy = -L.mask.y; mask(under, cx, maskY, mww, mhh, F0, true); under.ox = under.oy = 0; L.turned = under;
+    const maskY = R(clamp(crY - mhh * 0.56, L.pad + 2, 1e9));
     mask(P, cx, maskY, mww, mhh, F0, false);
 
 
@@ -503,14 +512,14 @@
     /* the toys: as big as the room's scale asks, smaller where the two of a side would not fit. Freddy has his nose pressed, so he is made three times */
     { const n = L.n, c = L.clock, D = V6.plush, wide = id => D[id].rows[0].length;
       const room_ = Math.min(cx - mx0, mx1 - cx) - c.w / 2 - (L.tall ? 1 : s * 0.09 + 9 * ms) - 3 * n;
-      const k = Math.min(0.32 * n, room_ / Math.max(wide('bonnie') + wide('freddy'), wide('chica') + wide('foxy')));
+      const k = Math.min(0.275 * n, 0.86 * room_ / Math.max(wide('bonnie') + wide('freddy'), wide('chica') + wide('foxy')));
       const made = (id, sx, sy) => toy(id, Math.round(wide(id) * k) + sx, Math.round(D[id].rows.length * k) + sy);
       const T = { bonnie: made('bonnie', 0, 0), freddy: made('freddy', 0, 0), chica: made('chica', 0, 0), foxy: made('foxy', 0, 0) };
       const half = c.w / 2 + n, fx = half + T.freddy.w / 2, hx = half + T.chica.w / 2;
       const at = (q, x) => ({ q, x: R(cx + x - q.w / 2), y: my0 - q.h });
       L.toys = [at(T.bonnie, -(fx + T.freddy.w / 2 + n + T.bonnie.w / 2)), at(T.chica, hx), at(T.foxy, hx + T.chica.w / 2 + n + T.foxy.w / 2)];
       L.boop = [T.freddy, made('freddy', 4 * n, -4 * n), made('freddy', -2 * n, 2 * n)].map(q => at(q, -fx));
-      const f = L.boop[0]; L.nose = { x: f.x + R(0.435 * f.q.w), y: f.y + R(0.37 * f.q.h), w: Math.max(2, R(0.24 * f.q.w)), h: Math.max(2, R(0.095 * f.q.h)) }; }
+      const f = L.boop[0]; L.nose = { x: f.x + R(0.435 * f.q.w), y: f.y + R(0.4 * f.q.h), w: Math.max(2, R(0.24 * f.q.w)), h: Math.max(2, R(0.095 * f.q.h)) }; }
 
     /* ---- the clock: an old alarm clock of dark plum with a button on top, its face lit from inside */
     const C = L.clock, n = L.n, cF = Fm - 8;
@@ -525,14 +534,14 @@
     basket(P, X(L.tall ? -1.4 : -1.62, 2.12), Y(0, 2.1), R(0.46 * f / 2.12), R(0.27 * f / 2.12), u, fireOn(-1.5, 0.3, 2.05, 0.5, 0, -0.9), [1, 0]);
     if (!L.tall) { const x = X(1.27, 2.08), y0 = Y(0.94, 2.08), y1 = Y(0.02, 2.02), F = fireOn(1.2, 0.5, 2.05, -0.6, 0, -0.8); for (const [d, l] of [[0, 0], [0.13, 0.05]]) { const xx = x + d * s; P.inked([xx - 5, y0 - 2, 12, y1 - y0 + 4], q => { q.bar(xx, y0 + l * s, xx + 2 * u, y1, Math.max(1, u), { m: ID.iron, b: 3, f: F }); q.r(xx - u, y0 + l * s - u, 3 * u, 3 * u, { m: ID.beam, b: 4, f: F }); if (d) q.r(xx - u, y1 - 4 * u, 6 * u, 4 * u, { m: ID.iron, b: 2, f: F }); }); } }
 
-    doorInMiddle(P, L, onSide); windowInMiddle(P, L, onSide); couchInMiddle(P, L); rug(P, L, onFloor); coat(P, L);
+    doorInMiddle(P, L, onSide); windowInMiddle(P, L, onSide); couchInMiddle(P, L); rug(P, L, onFloor); coat(P, L); onTheFloor(P, L, onFloor); bench(P, L, onSide);
 
     /* ---- the string of bulbs, and what it lights when it's on */
     const wire = [], nk = L.tall ? 5 : 7; L.bulbs = [];
     for (let i = -1; i <= nk + 1; i++) wire.push([L.more + (PW - L.more * 2) * i / nk, L.pad + (i & 1 ? H * 0.055 : H * 0.035)]);
     for (let i = 0; i < wire.length - 1; i++) { const a = wire[i], b = wire[i + 1], sag = H * 0.035; let py = null, pxx = null; for (let k = 0; k <= 24; k++) { const t = k / 24, x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t) + sag * 4 * t * (1 - t); if (pxx !== null) P.line(pxx, py, x, y, { m: ID.line, b: 2 }); pxx = x; py = y; if (k % 6 === 3 && x > -4 && x < PW + 4) L.bulbs.push([R(x), R(y) + u]); } }
     P.D = new Uint8Array(PW * PH); for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let d = 1e9; for (const b of L.bulbs) { const q = (x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]) * 0.7; if (q < d) d = q; } P.D[y * PW + x] = clamp(R(Math.sqrt(d) / s * 34 + (bay(x, y) - 0.5) * 8), 0, 254); }
-    L.P = solid(P); return L;
+    L.caseP.D = P.D; L.P = solid(P); return L;
   }
 
   /** a wicker basket full of logs: x its left, y its foot */
@@ -541,28 +550,32 @@
     P.inked([x - r, top - r * 3, w + r * 2, h + r * 3], q => {
       for (const [dx, dy, k] of [[0.2, -0.1, 0], [0.52, -0.42, 1], [0.8, -0.05, 2], [0.4, 0.15, 3]]) {
         const cx = x + w * dx, cy = top + r * dy * 1.6 - r * 0.2;
-        q.ell(cx, cy, r + 0.6, r + 0.6, { m: ID.line, b: 0 }); q.ell(cx, cy, r, r, { m: ID.beam, b: 4, f }); q.ell(cx, cy, r * 0.62, r * 0.62, { m: ID.beam, b: 3, f }); q.ell(cx, cy, r * 0.25, r * 0.25, { m: ID.beam, b: 2, f });
+        q.ell(cx, cy, r + 0.6, r + 0.6, { m: ID.line, b: 0 }); const W2 = [[ID.beam, 2, ID.felt, 4], [ID.white, 2, ID.gold, 4], [ID.beam, 2, ID.felt, 5], [ID.red, 1, ID.felt, 4]][k]; q.ell(cx, cy, r, r, { m: W2[0], b: W2[1], f }); q.ell(cx, cy, r - Math.max(1, r * 0.22), r - Math.max(1, r * 0.22), { m: W2[2], b: W2[3], f }); q.ell(cx, cy, r * 0.44, r * 0.44, { m: W2[2], b: W2[3] - 1, f }); q.ell(cx, cy, r * 0.16, r * 0.16, { m: W2[2], b: W2[3] - 2, f });
       }
-      q.poly([x, top + r * 0.4, x + w, top + r * 0.4, x + w - w * 0.08, y, x + w * 0.08, y], { m: ID.cloth, b: 3, f });
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = ((FL0(i / (2 * u)) + FL0(j / (2 * u)) * 1) & 1); if (a && j > r * 0.4 + u) q.set(x + i, top + j, { on: ID.cloth, db: -1 }); }
-      q.r(x - u, top + r * 0.4, w + 2 * u, 2 * u, { m: ID.cloth, b: 5, f });
+      q.poly([x, top + r * 0.4, x + w, top + r * 0.4, x + w - w * 0.08, y, x + w * 0.08, y], { m: ID.felt, b: 3, f });
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const a = ((FL0(i / (2 * u)) + FL0(j / (2 * u)) * 1) & 1); if (a && j > r * 0.4 + u) q.set(x + i, top + j, { on: ID.felt, db: -1 }); }
+      { const y1 = top + r * 0.4 + (h - r * 0.4) * 0.42; q.r(x + w * 0.035, y1, w * 0.93, Math.max(2, h * 0.16), { m: ID.red, b: 2, f }); q.hl(x + w * 0.035, y1, w * 0.93, { m: ID.gold, b: 3, f }); }
+      q.r(x - u, top + r * 0.4, w + 2 * u, 2 * u, { m: ID.felt, b: 5, f });
     });
   }
 
 
   room.cloths = ['felt', 'hide'].map(k => RAMPS[k][0]);
-  /* ---- the plush toys (night-px-plush.js): his pictures, made smaller by averaging, with an ink line round them */
+  /* ---- the plush toys (night-px-plush.js): his pictures on the room's own pixels. A pixel takes the tone that fills most of it, never a mixture, so the edges stay sharp;
+     dark lines count for more, or they'd break; the eyes are set by hand, or they'd be a smear. An ink line goes round them */
   function toy(id, w, h) {
-    const D = V6.plush, m = D[id], W = m.rows[0].length, H = m.rows.length, rgb = [];
-    for (let i = 0; i < m.pal.length; i += 6) { const v = parseInt(m.pal.substr(i, 6), 16); rgb.push([v >> 16, (v >> 8) & 255, v & 255]); }
-    const ow = w + 2, oh = h + 2, on = new Uint8Array(ow * oh), c = new Uint8Array(ow * oh * 3);
+    const D = V6.plush, m = D[id], W = m.rows[0].length, H = m.rows.length, rgb = []; for (let i = 0; i < m.pal.length; i += 6) { const v = parseInt(m.pal.substr(i, 6), 16); rgb.push([v >> 16, (v >> 8) & 255, v & 255]); }
+    const ow = w + 2, oh = h + 2, on = new Uint8Array(ow * oh), c = new Uint8Array(ow * oh * 3), n = new Float32Array(rgb.length), set = (x, y, t) => { const d = (y + 1) * ow + x + 1; if (x < 0 || y < 0 || x >= w || y >= h) return; on[d] = 1; for (let i = 0; i < 3; i++) c[d * 3 + i] = rgb[t][i]; };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const x0 = FL0(x * W / w), x1 = Math.max(x0 + 1, FL0((x + 1) * W / w)), y0 = FL0(y * H / h), y1 = Math.max(y0 + 1, FL0((y + 1) * H / h));
-      let r = 0, g = 0, b = 0, k = 0, n = 0;
-      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const p = D.CH.indexOf(m.rows[j][i]); if (p >= 0) { const q = rgb[p], v = 1 + (Math.max(q[0], q[1], q[2]) - Math.min(q[0], q[1], q[2])) / 40; r += q[0] * v; g += q[1] * v; b += q[2] * v; n += v; k++; } }     // a strong colour counts for more, or an eye two pixels wide turns grey
-      if (k * 2 < (x1 - x0) * (y1 - y0)) continue;
-      const d = (y + 1) * ow + x + 1; on[d] = 1; c[d * 3] = r / n; c[d * 3 + 1] = g / n; c[d * 3 + 2] = b / n;
+      const x0 = x * W / w, x1 = (x + 1) * W / w, y0 = y * H / h, y1 = (y + 1) * H / h; let all = 0; n.fill(0);
+      for (let j = FL0(y0); j < Math.min(H, y1); j++) for (let i = FL0(x0); i < Math.min(W, x1); i++) { const t = D.CH.indexOf(m.rows[j][i]), part = (Math.min(i + 1, x1) - Math.max(i, x0)) * (Math.min(j + 1, y1) - Math.max(j, y0)); if (t >= 0) { n[t] += part * (t ? 1 : 1.15); all += part; } }
+      if (all * 2 < (x1 - x0) * (y1 - y0)) continue; let best = 0; for (let t = 1; t < n.length; t++) if (n[t] > n[best]) best = t; set(x, y, best);
     }
+    if (w * 3 < W) for (const [x, y, a, b, t] of m.marks) { const X = R(x * w / W), Y = R(y * h / H), e = Math.max(1, R(a * w / W)), f = Math.max(1, R(b * h / H)); for (let j = 0; j < f; j++) for (let i = 0; i < e; i++) set(X + i, Y + j, t); }
+    /* an eye: white, its corners cut, the iris, one dark pixel in it, one light */
+    for (const [ex, ey, r] of m.eyes) { const d = R(r * 2 * w / W); if (d > 6 || d < 3) continue; const X = R(ex * w / W - d / 2), Y = R(ey * h / H - d / 2), q = d > 4 ? 1 : 0;
+      for (let y = -1; y <= d; y++) for (let x = -1; x <= d; x++) { const ex2 = x < 0 || x === d, ey2 = y < 0 || y === d; if (ex2 && ey2) continue; if (ex2 || ey2) { if (y < d && (x > 0 && x < d - 1 || y > 0 && y < d - 1)) set(X + x, Y + y, 0); continue; } set(X + x, Y + y, (x === 0 || x === d - 1) && (y === 0 || y === d - 1) && d > 3 ? 0 : m.white); }
+      const k = d - 2; for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) set(X + 1 + x, Y + 1 + y, m.iris); set(X + 1 + (k >> 1), Y + 1 + (k >> 1), 0); if (d === 6) { set(X + 2, Y + 3, 0); set(X + 3, Y + 2, 0); set(X + 2, Y + 2, 0); } if (q) set(X + 1, Y + 1, m.white); }
     for (let d = 0; d < ow * oh; d++) if (!on[d]) { const x = d % ow; if (x && on[d - 1] === 1 || x < ow - 1 && on[d + 1] === 1 || on[d - ow] === 1 || on[d + ow] === 1) { on[d] = 2; c[d * 3] = 14; c[d * 3 + 1] = 9; c[d * 3 + 2] = 20; } }
     return { w, h, ow, oh, on, c, lit: [] };
   }
@@ -654,7 +667,7 @@
     for (const q of [0.03, 0.95]) { const a = p(q, 0.09, 1), b = p(q, 0, 1); P.r(a[0], a[1], 3 * u, b[1] - a[1], { m: ID.beam, b: 2, f: 128 }); P.vl(a[0] - 1, a[1], b[1] - a[1], ink); P.vl(a[0] + 3 * u, a[1], b[1] - a[1], ink); }
     /* his plaid blanket, thrown over the back and down onto the seat */
     const B = [p(0.6, seat + 0.01, 0.62), p(0.79, seat + 0.01, 0.6), p(0.78, seat, 0.27), p(0.77, top + 0.015, 0.25), p(0.77, top, 0), p(0.61, top, 0), p(0.61, top + 0.015, 0.25), p(0.61, seat, 0.27)], In = within([].concat(...B)), bx = B[0][0], by = B[3][1];
-    for (let y = FL0(by) - 3; y < B[0][1] + 2; y++) for (let x = FL0(bx) - 3; x < B[1][0] + 3; x++) if (In(x, y)) { const i = FL0((x - bx) / (0.055 * s)), j = FL0((y - by) / (0.055 * s)), va = ((i % 3) + 3) % 3 === 0, vb = ((j % 3) + 3) % 3 === 0; P.set(x, y, va || vb ? { m: ID.white, b: va && vb ? 2 : 1, f: lit(4) } : { m: ID.cloth, b: 2, f: lit(4) }); }
+    for (let y = FL0(by) - 3; y < B[0][1] + 2; y++) for (let x = FL0(bx) - 3; x < B[1][0] + 3; x++) if (In(x, y)) { const i = FL0((x - bx) / (0.055 * s)), j = FL0((y - by) / (0.055 * s)), va = ((i % 3) + 3) % 3 === 0, vb = ((j % 3) + 3) % 3 === 0; P.set(x, y, va && vb ? { m: ID.gold, b: 2, f: lit(4) } : va || vb ? { m: ID.paper, b: 2, f: lit(4) } : { m: ID.teal, b: 2, f: lit(4) }); }
     P.loop([].concat(...B), ink);
   }
 
@@ -671,13 +684,94 @@
     P.line(a[0], a[1], a[2], a[3], ink); P.line(a[2], a[3], a[4], a[5], ink); P.line(a[6], a[7], a[0], a[1], ink); L.rug = { y0: a[1], y1: a[5], hw };
   }
 
-  /** his coat on a peg between the door and the corner, a red scarf over it. From far away it's a person */
+  /* ---- what has piled up in here: books, pictures, and music everywhere. The cabin camera (night-px-cams.js) shows the same things in the same places:
+     by the door, from the corner to the back: his coat, the door, the bench with the viola case and the metronome, a shelf and pinned music over it */
+  /** a sheet of music. q(a, b): metres across and up from its middle -> a point of the picture */
+  function sheet(P, q, w, h, turn, seed, f, o) {
+    const c = Math.cos(turn), n = Math.sin(turn), pt = (a, b) => q(a * c - b * n, a * n + b * c), A = pt(-w / 2, -h / 2), B = pt(w / 2, -h / 2), C = pt(w / 2, h / 2), D = pt(-w / 2, h / 2), tone = (o && o.b) || 3 + (hash(seed, 1, 94) < 0.4 ? 1 : 0), tallPx = Math.abs(D[1] - A[1]) + Math.abs(D[0] - A[0]), rowsN = clamp(FL0(tallPx / 4), 2, 6);
+    const age = hash(seed, 7, 94), old = age > 0.44, pencil = age < 0.16 ? 'red' : age > 0.86 ? 'navy' : age > 0.36 && age < 0.44 ? 'green' : '';
+    P.poly(flat4(A, B, C, D), { m: old ? ID.paper : ID.white, b: age > 0.74 && age < 0.86 ? tone - 1 : tone, f });
+    for (let i = 0; i < rowsN; i++) { const y = h / 2 - h * (i + 0.9) / (rowsN + 0.6); lin(P, pt(-w * 0.38, y), pt(w * (i === rowsN - 1 ? 0.1 : 0.38), y), lo); for (let k = 0; k < 4; k++) if (hash(i * 5 + k, seed, 95) < 0.55) { const e = pt(w * (-0.32 + 0.2 * k + 0.08 * hash(k, i, seed)), y + h * 0.03 * (hash(k, seed, 96) < 0.5 ? 1 : -1)); P.p(e[0], e[1], { db: -3 }); } }
+    if (pencil && tallPx > 9) { const a = pt(-w * 0.3, h * (0.28 - 0.5 * hash(seed, 8, 94))), b = pt(w * 0.24, h * (0.3 - 0.5 * hash(seed, 8, 94))); lin(P, a, b, { m: ID[pencil], b: 4, f }); }
+    P.loop(flat4(A, B, C, D), ink); if (o && o.pin) { const e = pt(0, h / 2 - 0.02); P.r(e[0], e[1], 2, 1, { m: ID[['red', 'gold', 'teal', 'navy'][FL0(hash(seed, 9, 94) * 4)]], b: 5, f }); }
+  }
+  const COVERS = ['red', 'teal', 'slate', 'gold', 'navy', 'green', 'red', 'violet', 'felt', 'rose', 'paper', 'navy', 'teal', 'red'];
+  /** books on a shelf from a0 to a1, at height b: upright, a few that lean, a few that lie */
+  function books(P, q, a0, a1, b, seed, f, most) {
+    let a = a0, i = 0;
+    while (a < a1 - 0.03) { const v = hash(i, 1, seed), w = Math.min(a1 - a, 0.035 + 0.035 * hash(i, 2, seed)), h = (most || 0.26) * (0.66 + 0.34 * hash(i, 3, seed)), pen = { m: ID[COVERS[FL0(hash(i, 4, seed) * COVERS.length)]], b: 2 + FL0(hash(i, 5, seed) * 2), f };
+      if (v < 0.13 && a + 0.2 < a1) { for (let k = 0; k < 3; k++) { const y = b + 0.045 * k, x = a + 0.02 * hash(k, i, seed); const Q = flat4(q(x, y), q(x + 0.19, y), q(x + 0.19, y + 0.04), q(x, y + 0.04)); P.poly(Q, { m: ID[COVERS[FL0(hash(k, i, seed + 1) * COVERS.length)]], b: 3, f }); P.loop(Q, ink); } a += 0.23; }
+      else if (v < 0.24) a += w * 1.4;
+      else { const ln = v > 0.88 ? 0.06 : 0, Q = flat4(q(a, b), q(a + w, b), q(a + w + ln, b + h), q(a + ln, b + h)); P.poly(Q, pen); P.loop(Q, ink); const mark = hash(i, 6, seed); if (mark < 0.7) for (const e of mark < 0.3 ? [0.74, 0.24] : [0.72]) { const x = q(a + ln * e, b + h * e), y = q(a + w + ln * e, b + h * e); P.line(x[0] + 1, x[1], y[0] - 1, y[1], mark < 0.5 ? { m: ID.gold, b: 4, f } : { m: ID.paper, b: 4, f }); } a += w + ln; } i++; }
+  }
+  const plank = (P, q, a0, a1, b, th, f) => { const Q = flat4(q(a0, b - th), q(a1, b - th), q(a1, b), q(a0, b)); P.poly(flat4(q(a0 + 0.02, b - th - 0.05), q(a1 + 0.02, b - th - 0.05), q(a1, b - th), q(a0, b - th)), lo); P.poly(Q, { m: ID.beam, b: 3, f }); P.loop(Q, ink); lin(P, [q(a0, b)[0], q(a0, b)[1] + 1], [q(a1, b)[0], q(a1, b)[1] + 1], hi); };
+  const thing = (P, q, a, b, w, h, pen, top) => { const Q = flat4(q(a - w / 2, b), q(a + w / 2, b), q(a + w / 2 * (top || 1), b + h), q(a - w / 2 * (top || 1), b + h)); P.poly(Q, pen); P.loop(Q, ink); };
+  /** a picture in its frame, a little crooked. kind: 0 the pond, 1 two people, 2 a viola */
+  function framed(P, q, a, b, w, h, turn, kind, f) {
+    const c = Math.cos(turn), n = Math.sin(turn), pt = (x, y) => q(a + x * c - y * n, b + x * n + y * c), box = (x, y, k) => flat4(pt(-x, -y), pt(x, -y), pt(x, y), pt(-x, y)); P.poly(box(w / 2, h / 2), { m: kind === 1 ? ID.gold : kind === 2 ? ID.cloth : ID.beam, b: kind === 2 ? 2 : 4, f }); P.loop(box(w / 2, h / 2), ink); const x = w / 2 - 0.025, y = h / 2 - 0.025; P.poly(box(x, y), { m: ID.white, b: 3, f }); P.poly(box(x - 0.02, y - 0.02), { m: kind === 0 ? ID.navy : kind === 1 ? ID.teal : ID.gold, b: kind === 2 ? 2 : 3, f }); P.loop(box(x, y), ink);
+    if (kind === 0) { P.poly(flat4(pt(-x + 0.02, -y + 0.02), pt(x - 0.02, -y + 0.02), pt(x - 0.02, -0.02), pt(-x + 0.02, 0.01)), { m: ID.white, b: 4, f }); const g = pt(0.02, 0); P.r(g[0], g[1], 2, 2, { m: ID.red, b: 4, f }); } else if (kind === 1) for (const d of [-0.045, 0.05]) { const e = pt(d, 0.02), g = pt(d, -y + 0.03); P.r(e[0] - 1, e[1], 3, Math.max(2, g[1] - e[1]), { m: d < 0 ? ID.red : ID.gold, b: 4, f }); P.r(e[0], e[1] - 2, 2, 2, { m: ID.brass, b: 6, f }); } else { const e = pt(0, -0.03), g = pt(0, y - 0.04); P.ell(e[0], e[1], 3, 4, { m: ID.brass, b: 4, f }); P.line(e[0], e[1], g[0], g[1], { m: ID.beam, b: 5, f }); }
+  }
+  /** on the walls, all behind what stands in front of them */
+  function onWalls(P, L, Fs, Fb) {
+    const { X, Y, K, at, s, u, more } = L, F = (x, y) => clamp(Fs(x, y) - 14, 0, 250), wall = (sd, t0) => (a, b) => at(sd, t0 + a * K(t0), b), back = (a, b) => [X(a, ZB), Y(b, ZB)], G = (x, y) => clamp(Fb(x, y) - 10, 0, 250);
+    /* beside the chimney, at the left: a shelf of books over the basket, music pinned under it, two pictures */
+    if (!L.tall) {
+      plank(P, back, -2.14, -1.4, 1.62, 0.04, G); books(P, back, -2.1, -1.66, 1.62, 71, G, 0.24); thing(P, back, -1.56, 1.62, 0.1, 0.16, { m: ID.brass, b: 3, f: G }, 0.8); thing(P, back, -1.56, 1.78, 0.05, 0.05, { m: ID.iron, b: 3, f: G });
+      framed(P, back, -1.96, 2.08, 0.27, 0.22, 0.06, 1, G); framed(P, back, -1.6, 2.1, 0.19, 0.24, -0.05, 2, G);
+      for (const [a, b, t, n] of [[-1.98, 1.32, 0.08, 1], [-1.74, 1.2, -0.1, 2], [-1.52, 1.36, 0.05, 3], [-2.0, 0.94, -0.06, 4], [-1.76, 0.82, 0.12, 5]]) sheet(P, (x, y) => back(a + x, b + y), 0.2, 0.28, t, n, G, { pin: true });
+      /* at the right: pictures up to the roof, a shelf with jars, a pennant */
+      framed(P, back, 1.62, 2.02, 0.3, 0.24, -0.04, 0, G); framed(P, back, 1.97, 1.94, 0.2, 0.26, 0.05, 1, G); framed(P, back, 1.96, 1.58, 0.22, 0.2, -0.07, 2, G); sheet(P, (x, y) => back(1.68 + x, 1.62 + y), 0.19, 0.26, 0.06, 6, G, { pin: true });
+      plank(P, back, 1.72, 2.16, 1.18, 0.04, G); for (const [a, m, h] of [[1.8, 'green', 0.14], [1.92, 'gold', 0.1], [2.05, 'rose', 0.16]]) { thing(P, back, a, 1.18, 0.09, h, { m: ID[m], b: 3, f: G }); thing(P, back, a, 1.18 + h, 0.07, 0.03, { m: ID.beam, b: 4, f: G }); } sheet(P, (x, y) => back(1.96 + x, 0.84 + y), 0.19, 0.26, -0.09, 7, G, { pin: true });
+    }
+    /* by the door, over the bench: pinned music in heaps, a shelf that has too much on it, and the school's pennant */
+    { const t0 = L.door.t1 + 0.24 * s, q = wall(-1, t0), end = (PWof(L) - t0) / K(t0);
+      for (let i = 0, a = 0.16; a < end; i++, a += 0.2 + 0.06 * hash(i, 1, 97)) for (const b of [1.3, 0.98]) { const n = i * 3 + (b > 1 ? 0 : 1); if (hash(n, 2, 97) < 0.12) continue; const x0 = a + 0.05 * hash(n, 3, 97), y0 = b + 0.09 * (hash(n, 4, 97) - 0.5); sheet(P, (x, y) => q(x0 + x, y0 + y), 0.21, 0.29, 0.34 * (hash(n, 5, 97) - 0.5), 20 + n, F, { pin: true }); }
+      plank(P, q, 0.06, end + 0.2, 1.66, 0.045, F); books(P, q, 0.1, 0.52, 1.66, 73, F); thing(P, q, 0.6, 1.66, 0.13, 0.05, { m: ID.iron, b: 2, f: F }); thing(P, q, 0.6, 1.71, 0.1, 0.13, { m: ID.brass, b: 5, f: F }, 0.8); thing(P, q, 0.6, 1.84, 0.06, 0.05, { m: ID.iron, b: 3, f: F }); books(P, q, 0.72, end + 0.1, 1.66, 74, F);
+      const A = q(0.12, 2.28), B = q(0.12, 2.0), C = q(0.74, 2.1); P.poly([A[0], A[1], B[0], B[1], C[0], C[1]], { m: ID.red, b: 2, f: F }); const B2 = q(0.19, 2.02), A2 = q(0.19, 2.265); P.poly(flat4(A, B, B2, A2), { m: ID.white, b: 3, f: F }); P.loop([A[0], A[1], B[0], B[1], C[0], C[1]], ink); framed(P, q, 1.0, 2.1, 0.3, 0.24, 0.07, 0, F); }
+    /* on the other side, past the couch: a tall bookcase */
+    { const t0 = L.win.t1 + (L.tall ? 0.26 : 0.5) * s, q = wall(1, t0), w = 0.86, Q = flat4(q(0, 0), q(w, 0), q(w, 1.98), q(0, 1.98)); P.poly(Q, { m: ID.beam, b: 1, f: F });
+      for (let j = 0; j < 5; j++) { const b = 0.1 + 0.38 * j; P.poly(flat4(q(0.04, b), q(w - 0.04, b), q(w - 0.04, b + 0.33), q(0.04, b + 0.33)), { m: ID.line, b: 1, f: F }); books(P, q, 0.05, w - 0.05, b, 75 + j, F, 0.28); plank(P, q, 0.02, w - 0.02, b, 0.045, F); }
+      for (const a of [0, w - 0.045]) { const E = flat4(q(a, 0), q(a + 0.045, 0), q(a + 0.045, 2), q(a, 2)); P.poly(E, { m: ID.beam, b: 3, f: F }); P.loop(E, ink); } plank(P, q, -0.03, w + 0.03, 2.02, 0.05, F); thing(P, q, 0.3, 2.02, 0.34, 0.09, { m: ID.cloth, b: 3, f: F }); for (const n of [0, 1, 2]) sheet(P, (x, y) => q(0.62 + x, 2.03 + 0.02 * n + y), 0.24, 0.025, 0.06 * n, 50 + n, F); }
+  }
+  const PWof = L => L.PW / 2 + 4;
+  /** the bench by the door, half behind him. The viola case on it is a plate of its own: when its owner has gone there is an empty place */
+  function bench(P, L, Fs) {
+    const { s, u, cx, cy, K } = L, t0 = L.door.t1 + 0.3 * s, tE = PWof(L), F = (x, y) => clamp(Fs(x, y) - 10, 0, 250), top = 0.47, tm = t0 + 0.5 * s, q = (a, h, dp) => { const t = t0 + a * K(t0); return [cx - lerp(t, tm + 0.07 * s + (t - tm) * 1.16, dp), cy + (YF - h) * K(t) * (1 + 0.22 * dp)]; }, end = (tE - t0) / K(t0), Q = (a, b, c, d, pen) => face(P, a, b, c, d, pen);
+    P.poly([].concat(q(-0.04, 0, 0), q(end, 0, 0), q(end, 0, 1.15), q(-0.06, 0, 1.15)), { on: ID.floor, f: 246 });
+    /* under it: books, a heap of music, boots */
+    Q(q(0.06, 0, 0.15), q(0.14, 0, 0.15), q(0.14, top, 0.15), q(0.06, top, 0.15), { m: ID.beam, b: 1, f: 246 });
+    { const w = (a, b) => q(a, b, 0.55); for (let k = 0; k < 5; k++) { const a = 0.2 + 0.03 * hash(k, 1, 98), E = flat4(w(a, 0.05 * k), w(a + 0.3, 0.05 * k), w(a + 0.3, 0.05 * k + 0.045), w(a, 0.05 * k + 0.045)); P.poly(E, { m: ID[['navy', 'gold', 'red', 'teal', 'violet'][k]], b: 3, f: (x, y) => clamp(F(x, y) + 20, 0, 250) }); P.loop(E, ink); } books(P, w, 0.56, 0.96, 0, 79, (x, y) => clamp(F(x, y) + 22, 0, 250), 0.3); }
+    /* the top, and the board at its front */
+    Q(q(-0.02, top, 0), q(end, top, 0), q(end, top, 1), q(-0.02, top, 1), { m: ID.beam, b: 3, f: F }); Q(q(-0.02, top - 0.07, 1), q(end, top - 0.07, 1), q(end, top, 1), q(-0.02, top, 1), { m: ID.beam, b: 2, f: F }); lin(P, q(0, top - 0.008, 1), q(end, top - 0.008, 1), hi); lin(P, q(0, top, 0.5), q(end, top, 0.5), lo);
+    Q(q(0.03, 0, 1), q(0.12, 0, 1), q(0.12, top - 0.07, 1), q(0.03, top - 0.07, 1), { m: ID.beam, b: 2, f: F });
+    /* music all over it, some of it on its way down */
+    const flatOn = (a, d) => (x, y) => q(a + x, top + 0.004, d + y * 2.2), over_ = a => (x, y) => q(a + x, top - 0.13 + y, 1.03);
+    for (const [a, d, t, n] of [[0.1, 0.3, 0.5, 30], [0.26, 0.72, -0.3, 31], [0.6, 0.25, 0.2, 32], [1.0, 0.8, 0.7, 33], [1.3, 0.3, -0.5, 34]]) sheet(P, flatOn(a, d), 0.22, 0.3, t, n, F, { b: 4 });
+    /* the place where the case lies: paler, where there's no dust */
+    const prof = e => (e < 0.16 ? 0.6 + 2 * e : e < 0.34 ? 0.92 : e < 0.46 ? 0.92 - 2.2 * (e - 0.34) : e < 0.62 ? 0.66 + 1.3 * (e - 0.46) : 0.87 - 1.25 * (e - 0.62)), N = 14, c0 = 0.3, len = 1.16, row = (h, d) => { const o = []; for (let i = 0; i <= N; i++) { const e = i / N, w = 0.36 * Math.max(0.3, prof(1 - e)); o.push(q(c0 + len * e, h, 0.5 + d * w)); } return o; }, flat = (a, b) => [].concat(...a, ...b.slice().reverse());
+    P.poly(flat(row(top, 1), row(top, -1)), { on: ID.beam, db: 1 });
+    const B = L.caseP = new Plate(P.W, P.H), h1 = top + 0.17, side = flat(row(top, 1), row(h1, 1)), lid = flat(row(h1, 1), row(h1, -1)); B.poly(side, { m: ID.cloth, b: 2, f: F }); B.poly(lid, { m: ID.cloth, b: 4, f: F }); B.loop(side, ink); B.loop(lid, ink);
+    { const e = row(top + 0.1, 1); for (let i = 0; i < N; i++) B.line(e[i][0], e[i][1], e[i + 1][0], e[i + 1][1], ink); const g = row(h1, 0.72); for (let i = 1; i < N - 1; i++) B.line(g[i][0], g[i][1], g[i + 1][0], g[i + 1][1], lo); for (const i of [3, 9]) { const a = e[i]; B.r(a[0] - 1, a[1] - 2 * u, 2 * u + 1, 3 * u + 1, { m: ID.brass, b: 5, f: F }); } const a = e[5], b = e[7]; B.bar(a[0], a[1] + 2 * u, b[0], b[1] + 2 * u, Math.max(1, 1.6 * u), { m: ID.felt, b: 4, f: F }); }
+    sheet(B, (x, y) => q(0.62 + x, h1 + 0.004, 0.45 + y * 2), 0.2, 0.28, 0.9, 41, F, { b: 4 });
+    for (const [a, n] of [[0.2, 35], [0.84, 36]]) sheet(P, over_(a), 0.2, 0.27, 0.1 * (n & 1 ? 1 : -1), n, F, { b: 3 });
+  }
+  /** on the boards: music that the draft has carried off, his boots, a pile of books that has become a table, a cushion before the fire */
+  function onTheFloor(P, L, Fo) {
+    const { X, Y, s, u } = L, flatOn = (x, z) => (a, b) => [X(x + a, z + b), Y(0, z + b)], F = (x, y) => clamp(Fo(x, y) - 12, 0, 250), up = (x, z) => (a, b) => [X(x + a, z), Y(b, z)], k = L.tall ? 0.56 : 1;
+    for (const [x, z, t, n] of [[-1.52, 1.72, 0.4, 60], [-1.3, 1.5, -0.7, 61], [-1.72, 1.42, 1.1, 62], [-1.24, 1.22, 0.2, 63], [-1.62, 1.2, -0.3, 64], [1.34, 1.62, 0.9, 65], [1.2, 1.3, -0.4, 66]]) sheet(P, flatOn(x * k, z), 0.21, 0.29, t, n, F, { b: 3 });
+    if (L.tall) return;
+    { const w = up(-1.98, 2.2), G = (x, y) => clamp(F(x, y) + 4, 0, 250); let y = 0; for (let i = 0; i < 6; i++) { const h = 0.045 + 0.02 * hash(i, 1, 99), a = 0.03 * (hash(i, 2, 99) - 0.5); const E = flat4(w(a - 0.15, y), w(a + 0.15, y), w(a + 0.15, y + h), w(a - 0.15, y + h)); P.poly(E, { m: ID[['navy', 'gold', 'red', 'teal', 'paper', 'violet'][i]], b: 3, f: G });
+        for (const e of i % 3 === 1 ? [-0.09, 0.07] : i % 3 === 2 ? [-0.02] : [-0.11, -0.08]) { const A = w(a + e, y), B = w(a + e + 0.022, y + h); P.r(A[0], B[1], Math.max(1, B[0] - A[0]), A[1] - B[1], { m: ID[['gold', 'red', 'paper', 'gold', 'rose', 'paper'][i]], b: 4, f: G }); } P.loop(E, ink); y += h; }
+      thing(P, w, -0.02, y, 0.1, 0.11, { m: ID.navy, b: 4, f: G }); { const A = w(-0.065, y + 0.075), B = w(0.025, y + 0.045); P.r(A[0] + 1, A[1], B[0] - A[0] - 1, Math.max(1, B[1] - A[1]), { m: ID.white, b: 4, f: G }); } }
+    { const w = up(1.52, 1.95), G = F; thing(P, w, 0, 0, 0.44, 0.14, { m: ID.green, b: 3, f: G }, 0.86); for (let i = 1; i < 5; i++) lin(P, w(-0.2 + 0.08 * i, 0.01), w(-0.18 + 0.075 * i, 0.13), { m: i & 1 ? ID.gold : ID.paper, b: 4, f: G }); lin(P, w(-0.2, 0.07), w(0.2, 0.07), { m: ID.paper, b: 4, f: G }); }
+  }
+
   /** his coat on a peg between the corner and the door, a red scarf over it. From far away it's a person */
   function coat(P, L) {
     if (L.tall) return; const { s, u, cx, cy, K } = L, t = L.xc + 0.31 * s, k = K(t), x = cx - t, y = h => cy + (YF - h) * k, F = 126, w = 0.15 * k;
     P.inked([x - w * 1.6, y(1.72), w * 3.2, y(0.7) - y(1.72)], q => {
-      q.poly([x - w * 0.35, y(1.62), x + w * 0.35, y(1.62), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96), x + w * 0.9, y(0.78), x - w * 0.95, y(0.76), x - w * 1.0, y(0.97), x - w * 1.35, y(0.95), x - w * 1.05, y(1.49)], { m: ID.cloth, b: 2, f: F });
-      q.poly([x + w * 0.5, y(1.55), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96)], { db: 1 }); q.line(x, y(1.56), x + w * 0.05, y(0.78), { m: ID.line, b: 0 }); q.line(x - w * 0.75, y(1.4), x - w * 0.8, y(0.98), { m: ID.line, b: 0 }); q.line(x + w * 0.7, y(1.36), x + w * 0.86, y(0.98), { m: ID.line, b: 0 });
+      q.poly([x - w * 0.35, y(1.62), x + w * 0.35, y(1.62), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96), x + w * 0.9, y(0.78), x - w * 0.95, y(0.76), x - w * 1.0, y(0.97), x - w * 1.35, y(0.95), x - w * 1.05, y(1.49)], { m: ID.navy, b: 2, f: F });
+      q.poly([x + w * 0.5, y(1.55), x + w * 1.05, y(1.5), x + w * 1.3, y(0.98), x + w * 0.95, y(0.96)], { db: 1 }); q.line(x, y(1.56), x + w * 0.05, y(0.78), { m: ID.line, b: 0 }); for (const h of [1.38, 1.22, 1.06]) q.r(x + w * 0.12, y(h), u, u, { m: ID.gold, b: 4, f: F }); q.line(x - w * 0.75, y(1.4), x - w * 0.8, y(0.98), { m: ID.line, b: 0 }); q.line(x + w * 0.7, y(1.36), x + w * 0.86, y(0.98), { m: ID.line, b: 0 });
       q.poly([x - w * 0.42, y(1.63), x + w * 0.42, y(1.63), x + w * 0.5, y(1.55), x + w * 0.16, y(1.5), x - w * 0.12, y(1.5), x - w * 0.5, y(1.55)], { m: ID.red, b: 3, f: F }); for (const [a, b, e] of [[-0.5, -0.14, 1.1], [0.16, 0.46, 1.2]]) { q.poly([x + w * a, y(1.56), x + w * b, y(1.54), x + w * (b + 0.06), y(e), x + w * a, y(e - 0.02)], { m: ID.red, b: 2, f: F }); q.r(x + w * a, y(e + 0.08), w * (b - a) + 1, Math.max(1, u), { m: ID.white, b: 2, f: F }); }
     });
     P.r(x - u, y(1.7), 2 * u, y(1.62) - y(1.7), { m: ID.beam, b: 3, f: F });
@@ -707,16 +801,15 @@
     const day = v.dawn || 0, storm = v.storm || 0;
     TC.fill(0); TC[0] = day > 0.55 ? 1 : 0; TC[5] = 2; TC[6] = day > 0.4 ? 4 : 0; TC[7] = day > 0.4 ? 4 : 0; TC[8] = day > 0.4 ? 4 : 1; TC[9] = day > 0.4 ? 5 : 0; TC[10] = day > 0.4 ? 2 : 0; TC[11] = day > 0.4 ? 6 : 0;
     const lamp = v.lamp || 0; if (lamp > 0.02) for (let i = 0; i < 256; i++) TD[i] = i === 254 ? R(1.6 * lamp) : clamp(FL0((lamp * 4.6) - i / 34), 0, 5) || (lamp > 0.4 ? 1 : 0);
-    if (v.mask && L.turned) { if (!L.shown) { swap(P, L.turned, L.mask); L.shown = true; } } else if (L.shown) { swap(P, L.turned, L.mask); L.shown = false; }
     show(g, P, sx, sy, TF, TC, lamp > 0.02 ? TD : null);
     /* the plush toys, lit by the clock, the fire, the bulbs, and the morning. Freddy's nose can be pressed: flat for a moment, then a little too tall, then himself again */
-    { const b = v.boop || 0, k = !V6.motion ? 0 : b > 0.55 ? 1 : b > 0.2 ? 2 : 0, light = 0.6 + 0.2 * (v.fire || 0) + 0.3 * lamp + 0.4 * day;
+    { const b = v.boop || 0, k = !V6.motion ? 0 : b > 0.55 ? 1 : b > 0.2 ? 2 : 0, light = 0.36 + 0.2 * (v.fire || 0) + 0.34 * lamp + 0.35 * day;
       for (const t of L.toys) putToy(g, t, sx, sy, light);
       putToy(g, L.boop[k], sx, sy, light); }
     g.push(-sx, -sy);
-    /* outside the window: nearly nothing, but once in a while there is one there. Snow, when it's light */
+    /* outside the window there's nearly nothing to see by night. Snow, when it's light. The morning */
     const pane = L.pane, isOut = (x, y) => { if (x < 0 || y < 0 || x >= P.W || y >= P.H) return false; const i = y * P.W + x, c = P.C[i], m = P.A[i] >> 5; return c > 8 && c < 11 || m >= SKY[0] && m <= MOONS[2]; };
-    if (v.figs) for (const q of v.figs) if (q.id === 'backup' && q.place !== 'after' && q.place !== 'asleep') { const o = standOut(L, q); if (o) inside(g, pane, isOut, s => px.draw(q.id, s, Object.assign({ place: q.place, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light, face: q.face, k: q.k }, o))); }
+    g.pop(); if (!v.loose) show(g, L.caseP, sx, sy, TF, TC, lamp > 0.02 ? TD : null, true); g.push(-sx, -sy);
     flakes(g, pane, isOut, v, u, storm); if (day > 0.4) flakes(g, L.outDoor, isOut, v, u, storm);
     /* the fire, and the logs before it */
     const fr = L.fire, clip = [L.open[0], L.open[1], L.open[2] - L.open[0], L.open[3] - L.open[1]];
@@ -737,7 +830,6 @@
     L.open = [R(L.X(-0.62, ZF)), R(L.Y(0.93, ZF)) + 1, R(L.X(0.62, ZF)), R(L.Y(0.075, ZF))];
     logs(P, fr.x, fr.y, fr.half, u, false, 40); L.front = new Plate(L.PW, L.PH); logs(L.front, fr.x, fr.y, fr.half, u, true, 46);
   }
-  function swap(P, q, b) { for (let j = 0; j < q.H; j++) for (let i = 0; i < q.W; i++) { const x = b.x + i, y = b.y + j; if (x < 0 || y < 0 || x >= P.W || y >= P.H) continue; const d = y * P.W + x, s = j * q.W + i; let t = P.A[d]; P.A[d] = q.A[s]; q.A[s] = t; t = P.F[d]; P.F[d] = q.F[s]; q.F[s] = t; t = P.C[d]; P.C[d] = q.C[s]; q.C[s] = t; } }
   /** draw something, but only where it's really outside: behind the bars, the frost, and the frame */
   function inside(g, b, isOut, draw) {
     const s = px.scratch(b.w, b.h); s.push(-b.x, -b.y); draw(s); s.pop();
@@ -758,16 +850,6 @@
   /** what a lit clock does to the dark round it */
   const DARKS = new Map([[col(K0), PAL.flameDeep], [col(S0), PAL.flameDeep], [col(DEEP), PAL.flameDeep], [col(NI[2]), PAL.flameDeep], [col(SL[1]), GR[0]], [col(SL[2]), GR[0]], [col(INK), GR[0]], [col(WD[0]), GR[0]], [col(PL[2]), FL[0]], [col(WD[1]), FL[0]]].map(e => [e[0], col(e[1])]));
   function glow(g, cx, cy, rx, ry) { for (let y = R(cy - ry); y <= cy + ry; y++) for (let x = R(cx - rx); x <= cx + rx; x++) { const d = Math.hypot((x - cx) / rx, (y - cy) / ry); if (d >= 1 || bay(x, y) > (1 - d) * 1.5) continue; const c = DARKS.get(g.get(x, y)); if (c) g.p(x, y, c); } }
-  /** where the Backup is, seen from the middle */
-  function standOut(L, q) {
-    const b = L.pane, u = q.u || 0;
-    if (q.place === 'ice') return { x: R(b.x + b.w * (0.64 + 0.08 * u)), y: R(b.hz + (b.y + b.h - b.hz) * (0.3 + 0.2 * u)), h: R(Math.max(14, b.h * (0.16 + 0.08 * u))) };
-    if (q.place === 'snow') return { x: R(b.x + b.w * (0.72 - 0.02 * u)), y: R(b.y + b.h * (0.94 + 0.05 * u)), h: R(b.h * (0.46 + 0.2 * u)) };
-    if (q.place === 'glass') { const h = Math.min(b.h * 1.28, b.w * 1.16); return { x: R(b.x + b.w * 0.5 - h * 0.15), y: b.y + b.h - 2, h: R(h) }; }
-    if (q.place === 'edge') return { x: R(b.x + b.w * 0.9), y: b.y + b.h - 2, h: R(b.h * 1.24) };
-    return null;
-  }
-
   /* ==================================================================== 5. WHAT THE CLOSE PICTURES SHARE
      Each looks straight at a wall: pm art px to a metre on it, D metres away, the eye at (vx, vy). The fire is out of the picture, to one side.
      Four more ways that aren't the fire's: 251 .. 254 are the flashlight's, from its brightest to its rim, on what is outside. Without it, outside is black. */
@@ -800,14 +882,17 @@
      It hangs open on its left side: the latch is broken, and only he can hold it shut. What was its outside catches the fire. Behind it a path runs down between the firs, and only the flashlight shows who is on it. */
   const lowFoot = () => { const a = px.area; return a && a.h < 160 && a.w > a.h * 1.9 ? a.y + a.h : 0; };
   /** the painted door. It is painted again when the free part of a low screen ends somewhere else */
-  const doorway = () => { const f = lowFoot(); if (!DO || DO.low !== f) { DO = paintDoor(); DO.low = f; DO.again = ++doors; } return DO; }; let doors = 0;
-  function layDoor() {
+  const doorway = () => { const f = lowFoot(); if (!DO || DO.low !== f) { DO = paintDoor(1); DO.low = f; DO.again = ++doors; } return DO; }; let doors = 0;
+  /** the same door from right behind it, with his weight on it: he has stepped up to it to hold it shut */
+  const CLOSE = 1.5, upClose = () => { if (!DC) { DC = paintDoor(H > W * 1.1 ? 1.34 : CLOSE); DC.again = ++doors; } return DC; };
+  function layDoor(near) {
     /* on a low, wide screen the tablet's tab covers the foot of the picture: the sill ends above it */
     const tall = H > W * 1.1, low = lowFoot(), pm = low ? Math.min(H * 0.385, (low - 2) / 2.24) : Math.min(H * 0.385, W * 0.55), y1 = low ? R(low - 0.25 * pm) : R(H * (tall ? 0.72 : 0.835)), wd = 1.12 * pm, hd = 1.98 * pm, u = edge(), x0 = R(W * (tall ? 0.47 : 0.455) - wd / 2), D = 2.25;
+    if (near > 1) { const p = pm * near, y = R(H * (tall ? 0.43 : 0.46) + 1.15 * p), w = 1.12 * p, x = R(W * 0.49 - w / 2); return { tall, pm: p, y1: y, y0: R(y - 1.98 * p), x0: x, x1: R(x + w), wd: w, hd: 1.98 * p, u, D: D / near, vx: x + w * 0.44, vy: y - 1.15 * p, corner: R(Math.min(W + 9, x + w + 1.02 * p)) }; }
     return { tall, pm, y1, y0: R(y1 - hd), x0, x1: R(x0 + wd), wd, hd, u, D, vx: x0 + wd * 0.44, vy: y1 - 1.15 * pm, corner: R(Math.min(W + 9, x0 + wd + 1.02 * pm)) };
   }
-  function paintDoor() {
-    const L = layDoor(), P = new Plate(W, H), { pm, x0, x1, y0, y1, wd, hd, u, D, vx, vy, corner } = L, mid = (x0 + x1) / 2, post = R(0.15 * pm);
+  function paintDoor(near) {
+    const L = layDoor(near), P = new Plate(W, H), { pm, x0, x1, y0, y1, wd, hd, u, D, vx, vy, corner } = L, mid = (x0 + x1) / 2, post = R(0.15 * pm);
     /* the fire is behind us at the right. What is right of the coat stands in the chimney's shadow, with a hard edge */
     const lit = (X, Y2, Z, nx, ny, nz) => { const dx = 1.75 - X, dy = 0.5 - Y2, dz = 1.75 - Z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2); return way(2.9 * Math.max(0.03, (dx * nx + dy * ny + dz * nz) / d) / d2); };
     const cut = L.cut = corner - pm * 0.17, F = (x, y) => { const X = (x - mid) / pm, h = (y1 - y) / pm; return rim(lit(X, h, 0, 0, 0, 1) + (x > cut + (y1 - y) * 0.1 ? 62 : 0), x, y); };
@@ -870,21 +955,21 @@
       P.r(x1 + post + 2, y(1.72), Math.min(corner, W) - x1 - post - 4, R(0.09 * pm), { m: ID.beam, b: 2, f: F }); P.hl(x1 + post + 2, y(1.72) - 1, Math.min(corner, W) - x1 - post - 4, ink); P.hl(x1 + post + 2, y(1.72) + R(0.09 * pm), Math.min(corner, W) - x1 - post - 4, ink);
       P.poly([cxx - w * 1.5, y(1.5), cxx - w * 0.6, y(1.62), cxx - w * 0.6, y(0.8), cxx - w * 1.7, y(0.86)], { db: -1 });
       P.inked([cxx - w * 1.7, y(1.68), w * 3.4, y(0.66) - y(1.68)], g => {
-        g.poly([cxx - w * 0.36, y(1.6), cxx + w * 0.36, y(1.6), cxx + w * 1.05, y(1.48), cxx + w * 1.36, y(0.98), cxx + w * 0.98, y(0.94), cxx + w * 0.92, y(0.72), cxx - w * 0.96, y(0.7), cxx - w * 1.0, y(0.95), cxx - w * 1.38, y(0.96), cxx - w * 1.05, y(1.47)], { m: ID.cloth, b: 2, f: Fc });
+        g.poly([cxx - w * 0.36, y(1.6), cxx + w * 0.36, y(1.6), cxx + w * 1.05, y(1.48), cxx + w * 1.36, y(0.98), cxx + w * 0.98, y(0.94), cxx + w * 0.92, y(0.72), cxx - w * 0.96, y(0.7), cxx - w * 1.0, y(0.95), cxx - w * 1.38, y(0.96), cxx - w * 1.05, y(1.47)], { m: ID.navy, b: 2, f: Fc });
         g.poly([cxx + w * 0.55, y(1.55), cxx + w * 1.05, y(1.48), cxx + w * 1.36, y(0.98), cxx + w * 0.98, y(0.94), cxx + w * 0.82, y(1.3)], { db: 1 }); g.line(cxx, y(1.52), cxx + w * 0.04, y(0.74), { m: ID.line, b: 0 }); g.line(cxx - w * 0.78, y(1.36), cxx - w * 0.84, y(0.96), { m: ID.line, b: 0 }); g.line(cxx + w * 0.74, y(1.34), cxx + w * 0.92, y(0.95), { m: ID.line, b: 0 }); for (const h of [1.3, 1.12, 0.94]) g.r(cxx + 2 * u, y(h), u, u, { m: ID.iron, b: 4 });
         g.poly([cxx - w * 0.5, y(1.6), cxx + w * 0.5, y(1.6), cxx + w * 0.62, y(1.48), cxx + w * 0.2, y(1.42), cxx - w * 0.2, y(1.42), cxx - w * 0.62, y(1.48)], { m: ID.red, b: 3, f: Fc }); g.hl(cxx - w * 0.5, y(1.53), w, lo);
         for (const [a, b, e] of [[-0.58, -0.16, 0.98], [0.2, 0.56, 1.1]]) { g.poly([cxx + w * a, y(1.5), cxx + w * b, y(1.46), cxx + w * (b + 0.08), y(e), cxx + w * (a + 0.02), y(e - 0.03)], { m: ID.red, b: 2, f: Fc }); for (const t of [0.04, 0.1]) g.r(cxx + w * a, y(e + t), w * (b - a) + 2, Math.max(1, R(0.02 * pm)), { m: ID.white, b: 3, f: Fc }); }
       });
       P.r(cxx - u, y(1.68), 2 * u, y(1.6) - y(1.68), { m: ID.brass, b: 2, f: Fc });
     }
-    /* ---- his skates on a nail at the left, and a stick that leans in the corner */
-    if (x0 - post > pm * 1.02) {
-      const nx = x0 - post - pm * 0.8, ny = y1 - 1.62 * pm, k = pm / 87, sk = (x, y, d) => {
-        P.line(nx, ny + 2 * u, x + d * 4 * k, y, { m: ID.white, b: 2, f: F });
-        P.inked([x - 22 * k, y - 3, 46 * k, 36 * k], g => { const X = v => x + d * v * k, Y2 = v => y + v * k; g.poly([X(0), Y2(0), X(10), Y2(0), X(10), Y2(10), X(21), Y2(15), X(22), Y2(21), X(-1), Y2(21)], { m: ID.iron, b: 1, f: F }); g.poly([X(8), Y2(-1), X(12), Y2(1), X(12), Y2(9), X(9), Y2(10)], { m: ID.white, b: 2, f: F }); g.r(Math.min(X(0), X(8)), Y2(2), 8 * k, Math.max(1, u), hi); g.poly([X(1), Y2(22), X(4), Y2(22), X(4), Y2(26), X(1), Y2(26)], { m: ID.iron, b: 3, f: F }); g.poly([X(16), Y2(22), X(19), Y2(22), X(19), Y2(26), X(16), Y2(26)], { m: ID.iron, b: 3, f: F }); g.poly([X(-3), Y2(26), X(23), Y2(26), X(25), Y2(24), X(24), Y2(29), X(-3), Y2(29)], { m: ID.iron, b: 5, f: F }); });
-      };
-      sk(nx - 9 * k, ny + 15 * k, -1); sk(nx + 1 * k, ny + 27 * k, 1); P.r(nx - u, ny, 3 * u, 2 * u, { m: ID.brass, b: 3, f: F });
-      const bx = nx - pm * 0.62, ty = y1 - 1.5 * pm; if (bx > 2 * u) { P.bar(bx + pm * 0.13, ty, bx + pm * 0.02, y1 - pm * 0.1, 3 * u, { db: -1 }); P.inked([bx - pm * 0.05, ty - 4, pm * 0.6, 1.6 * pm], g => { g.bar(bx + pm * 0.18, ty, bx + pm * 0.07, y1 - pm * 0.08, Math.max(2, 0.034 * pm), { m: ID.beam, b: 2, f: F }); g.bar(bx + pm * 0.18, ty, bx + pm * 0.165, ty + pm * 0.22, Math.max(2, 0.04 * pm), { m: ID.white, b: 2, f: F }); g.poly([bx + pm * 0.04, y1 - pm * 0.12, bx + pm * 0.13, y1 - pm * 0.12, bx + pm * 0.4, y1 - pm * 0.02, bx + pm * 0.4, y1 + pm * 0.06, bx + pm * 0.07, y1 + pm * 0.03], { m: ID.beam, b: 2, f: F }); g.poly([bx + pm * 0.18, y1 - pm * 0.1, bx + pm * 0.34, y1 - pm * 0.04, bx + pm * 0.34, y1 + pm * 0.05, bx + pm * 0.18, y1 + pm * 0.035], { m: ID.white, b: 2, f: F }); }); }
+    /* ---- at the left what the middle shows there (onWalls, bench): the pinned music, the shelf over it, and the end of the bench */
+    if (x0 - post > pm * 0.3) {
+      const q = (a, h) => [x0 - post - (a + 0.02) * pm, y1 - h * pm], end = (x0 - post) / pm + 0.1, G = (x, y) => clamp(F(x, y) - 6, 0, 250);
+      for (let i = 0, a = 0.16; a < end; i++, a += 0.2 + 0.06 * hash(i, 1, 97)) for (const b of [1.3, 0.98]) { const n = i * 3 + (b > 1 ? 0 : 1); if (hash(n, 2, 97) < 0.12) continue; const x = a + 0.05 * hash(n, 3, 97), y = b + 0.09 * (hash(n, 4, 97) - 0.5); sheet(P, (e, f) => q(x - e, y + f), 0.21, 0.29, 0.34 * (hash(n, 5, 97) - 0.5), 20 + n, G, { pin: true }); }
+      plank(P, q, 0.06, end, 1.66, 0.045, G); books(P, q, 0.1, Math.min(0.52, end), 1.66, 73, G); if (end > 0.7) books(P, q, 0.72, end, 1.66, 74, G);
+      const B = (a, b, c, d, pen) => face(P, q(a, b), q(c, b), q(c, d), q(a, d), pen); P.r(0, q(0, 0.3)[1], q(0.08, 0)[0], q(0, -0.07)[1] - q(0, 0.3)[1], { m: ID.line, b: 1, f: G });
+      books(P, (a, h) => q(a, h - 0.05), 0.2, Math.min(0.62, end), 0, 79, G, 0.28); B(0.06, 0.39, end, 0.47, { m: ID.beam, b: 3, f: G }); B(0.06, 0.31, end, 0.39, { m: ID.beam, b: 2, f: G }); B(0.09, -0.08, 0.17, 0.31, { m: ID.beam, b: 2, f: G });
+      sheet(P, (e, f) => q(0.34 - e, 0.26 + f), 0.2, 0.27, 0.1, 35, G, { b: 3 });
     }
     L.leaf = { x: x0, dir: 1, len: wd, y0: y0 + 1, y1: y1 - Math.max(2, R(0.035 * pm)), d: pm * D, vx, vy }; L.F = F; L.P = solid(P); return L;
   }
@@ -917,7 +1002,14 @@
   }
   const doorAngle = v => { const o = Math.max(v.crack || 0, 0), d = v.door || 0, a = Math.max(o, d) * 92, n = a > 4 ? R(a / 5) * 5 : a > 1 ? R(a) : 0; return n + (n < 4 && v.push > 0.04 ? 1 + R(v.push * 5) : 0); };
   room.door = function (g, v) {
-    room.build(g.W, g.H); const L = doorway(), P = L.P, u = L.u, a = doorAngle(v), open = a > 8; dawnTo(v.dawn || 0); lightFire(v); lantern(open && !!v.lit);
+    room.build(g.W, g.H); const c = clamp(v.shut || 0, 0, 1); if (c > 0.55 || c > 0.02 && !V6.motion) { atDoor(g, v, upClose()); return; }
+    if (c < 0.02) { atDoor(g, v, doorway()); return; }
+    /* the step up to it: two or three frames of the picture that is there, made bigger toward where the near one has the door */
+    const s = px.scratch(g.W, g.H), A = doorway(), B = upClose(), k = lerp(1, B.pm / A.pm, c / 0.55), fx = (B.x0 - A.x0 * B.pm / A.pm) / (1 - B.pm / A.pm), fy = (B.y1 - A.y1 * B.pm / A.pm) / (1 - B.pm / A.pm), b = g.buf; atDoor(s, v, A);
+    for (let y = 0; y < H; y++) { const o = clamp(FL0(fy + (y - fy) / k), 0, H - 1) * W; for (let x = 0; x < W; x++) b[y * W + x] = s.buf[o + clamp(FL0(fx + (x - fx) / k), 0, W - 1)]; } px.free(s);
+  };
+  function atDoor(g, v, L) {
+    const P = L.P, u = L.u, a = doorAngle(v), open = a > 8; dawnTo(v.dawn || 0); lightFire(v); lantern(open && !!v.lit);
     TC.fill(0); outTones(v); TC[0] = v.dawn > 0.55 ? 1 : 0; TC[11] = open && v.dawn > 0.4 ? 5 : 0;
     show(g, P, 0, 0, TF, TC, null);
     const b = L.out, near = open && v.figs && v.figs.some(q => q.place === 'face'); if (near && TF[LAMP]) { for (let i = 0; i < 4; i++) TF[LAMP + i] = Math.max(0, TF[LAMP + i] - 5); const e = Math.max(3, R(0.07 * L.pm)), x = b.x + e + 1, y = b.y + R(e * 0.8) + 1; g.push(0, 0, [x, y, b.x + b.w - x, b.y + b.h - Math.max(2, R(0.035 * L.pm)) - y]); show(g, P, 0, 0, TF, TC, null); g.pop(); lantern(true); }      // it stands in the light: what is behind it gets little of it
@@ -926,7 +1018,7 @@
       flakes(g, b, isOut, v, u, v.storm || 0, P);
       if (v.figs) for (const q of v.figs) if ((q.place === 'path' || q.place === 'face') && (v.lit || q.light || v.dawn > 0.4)) { const o = room.stand(q.id, q.place, q); { const e = Math.max(3, R(0.07 * L.pm)) + 1; g.push(0, 0, [b.x + e, b.y, b.w - e, b.h]); } px.draw(q.id, g, { place: q.place, x: o.x, y: o.y, h: o.h, t: q.t === undefined ? v.t : q.t, u: q.u, light: q.light || (open && v.lit ? 'beam' : 'dark'), face: q.face, k: q.k }); g.pop(); }
     }
-    show(g, over('leaf', a + L.again * 1000, q => leafOfDoor(q, L, a)), v.push > 0.3 && V6.motion && (FL0(v.t * 16) & 1) ? -1 : 0, 0, TF, TC, null, true);
+    show(g, over(L === DC ? 'leafC' : 'leaf', a + L.again * 1000, q => leafOfDoor(q, L, a)), v.push > 0.3 && V6.motion && (FL0(v.t * 16) & 1) ? -1 : 0, 0, TF, TC, null, true);
   };
 
   /* ==================================================================== 7. THE WINDOW
@@ -1157,7 +1249,7 @@
 
   /* ==================================================================== 9. THE CALLS */
   room.build = function (w, h) {
-    if (w !== W || h !== H) { W = w; H = h; M = DO = WI = FI = null; for (const k in flames) delete flames[k]; }
+    if (w !== W || h !== H) { W = w; H = h; M = DO = DC = WI = FI = null; for (const k in flames) delete flames[k]; }
     return room;
   };
   const win = () => WI || (WI = paintWindow()), hearth = () => FI || (FI = paintFire());
@@ -1176,7 +1268,7 @@
     if (!W) return out;
     if (!place || place === 'middle') {
       if (!M) { M = paintMiddle(); finishMiddle(M); } const L = M, [sx, sy] = pan(L, v), put = (k, x0, y0, x1, y1) => { const b = clipBox(x0 - sx, y0 - sy, x1 - sx, y1 - sy); if (b) out[k] = b; }, d = L.doorQ, w = L.winQ;
-      put('door', d[4][0], d[1][1], d[0][0], d[5][1]); put('window', w[0], Math.min(w[5], w[7]), w[2], Math.max(w[1], w[3])); put('fire', L.open[0] - L.s * 0.3, L.mantel.y1, L.open[2] + L.s * 0.3, L.open[3] + L.s * 0.1); put('clock', L.clock.x, L.clock.y - 3 * L.n, L.clock.x + L.clock.w, L.clock.y + L.clock.h); put('nose', L.nose.x, L.nose.y, L.nose.x + L.nose.w, L.nose.y + L.nose.h);
+      put('door', d[1][0], d[1][1], d[0][0], d[2][1]); put('window', w[0], Math.min(w[5], w[7]), w[2], Math.max(w[1], w[3])); put('fire', L.open[0] - L.s * 0.3, L.mantel.y1, L.open[2] + L.s * 0.3, L.open[3] + L.s * 0.1); put('clock', L.clock.x, L.clock.y - 3 * L.n, L.clock.x + L.clock.w, L.clock.y + L.clock.h); { const f = L.boop[0]; put('nose', f.x, f.y, f.x + f.q.w, f.y + f.q.h); }      // all of the bear: his head turns after the pointer, and a nose alone would slide out from under it
     }
     /* the door: its leaf while it hangs open, all of it when it's shut. light: what a flashlight can look through */
     if (place === 'door') { const L = doorway(), a = doorAngle(v), at = swing(L.leaf, a), e = at(1, L.y1)[0], open = a > 8; out.light = clipBox(L.x0, L.y0, L.x1, L.y1); out.door = open ? clipBox(Math.min(e, L.x0), L.y0, Math.max(L.x0, Math.min(e, L.x1)), H) : out.light; const h0 = at(0.9, L.leaf.y1 - 1.1 * L.pm), h1 = at(0.74, L.leaf.y1 - 0.6 * L.pm); out.handle = clipBox(Math.min(h0[0], h1[0]), Math.min(h0[1], h1[1]), Math.max(h0[0], h1[0]), Math.max(h0[1], h1[1])); }

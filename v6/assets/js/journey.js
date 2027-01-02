@@ -400,21 +400,13 @@
       'space-moon', 'space-mercury', 'space-venus', 'space-mars', 'space-jupiter', 'space-saturn', 'space-uranus', 'space-neptune', 'space-travel', 'space-warp'],
     micro: ['sound-micro', 'micro-art', 'micro-slide', 'micro-cell', 'micro-nucleus', 'micro-protein', 'micro-energy', 'micro-move', 'micro-atom', 'micro-travel', 'micro-bang'],
     dive: ['sound-dive', 'dive-water', 'dive-answers', 'dive-animals', 'dive-dusk', 'dive-deep', 'dive-abyss', 'dive-trench', 'dive-game', 'dive-scene'],
-    night: ['sound-night', 'night-rules', 'night-game'],                      // and one of its two pictures (WITH)
-    night3d: ['night-gl', 'night-figures-a', 'night-figures-b', 'night-set'],
+    night: ['sound-night', 'night-rules', 'night-game'],                      // and its picture (WITH)
     nightpx: ['night-px', 'night-px-plush', 'night-px-room', 'night-px-cams', 'night-px-a', 'night-px-b']
   };
-  /* Night Shift needs one picture, not both. The one that was chosen comes with the game; the other one only if this one doesn't come or can't be drawn here,
-     or when somebody changes to it (night-game.js, hang). Without either the game says so itself */
-  const WITH = {
-    night: s => {
-      const N = () => V6.night || {}, two = [['nightpx', () => !!(N().px && N().px.room && N().px.cams)], ['night3d', () => !!(N().set && N().gl && N().gl.ok)]];
-      if (s && s.night3 === '3d') two.reverse();
-      return V6.load(two[0][0]).then(ok => (ok && two[0][1]()) || V6.load(two[1][0])).then(() => true);
-    }
-  };
+  /* Night Shift's picture comes with the game. Without it the game says so itself */
+  const WITH = { night: () => V6.load('nightpx').then(() => true) };
   /* in these groups each file stands on the ones before it: after a hole they run again */
-  const AGAIN = { night3d: true, nightpx: true };
+  const AGAIN = { nightpx: true };
   const got = {}, loading = {}, done = {};
   function one(name) {
     return new Promise((ok, no) => {

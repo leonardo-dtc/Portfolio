@@ -57,16 +57,21 @@ into every place on the pond; cards that stay put; computed orbitals in the carb
 a hydrogen atom that somebody can try to split; new lists of answers in the ocean.
 
 Round eleven (2026-12-30): photographs for Daedalus and FreeCode. Night Shift is walked with
-the mouse, its cameras have work to do, an alarm clock shows the time, and it can be played in
-3D or as drawn pixel art, like the rest of the site ("Night Shift" in the Variations). This edition
+the mouse, its cameras have work to do, an alarm clock shows the time, and it's drawn in
+pixels, like the rest of the site. This edition
 is now a part of a larger site: the signpost at the left end of the shore leads back to
 the front page (`../`), and the Variations start folded.
 
 Round twelve (2026-12-31): Night Shift again. The room is darker, and outside there is nothing to
 see without the flashlight. The door stands open until it is held shut, the clock shows the hour and
 no minutes, walking is a turn and then a run, and the bar under the game is gone. Four plush toys from
-Five Nights at Freddy's sit on the mantel, and the bear's nose honks. The drawn pixel
-picture is now the one the game opens with.
+Five Nights at Freddy's sit on the mantel, and the bear's nose honks.
+
+Round thirteen (2027-01-02): Night Shift once more. The 3D picture is gone. You stand right up
+against the door while you hold it shut. The flashlight lets in whoever is right there, and you only
+hear the exoskeleton at the door and the backup goalie at the window. The night can be paused between
+midnight and 6 a.m., and at no other time. The cabin is full of books, pictures, and sheet music in
+many colors, and the Cabin camera looks at the whole room from a corner and shows it as it is.
 
 `BUILD.md` is the contract
 between the parts; `REFERENCES.md` records the online pixel art each choice
@@ -94,7 +99,6 @@ a first visit; opening it is remembered.
 | Archive | Logbook, Strata, Chest | Choosing one shows the archive view. |
 | Sky | Groton now, Night, Dusk, Day | Groton now follows the clock in Groton, rechecked every minute. |
 | Motion | On, Off | Starts from the system's reduced-motion setting. Off means no transitions and still frames. |
-| Night Shift | Pixel, 3D | The picture of the night game: drawn pixel art, or 3D scenery in the site's colors. It opens with Pixel. The game's own settings hold the same choice. |
 | Look | Edit look | Opens the look editor (below). The chosen look is kept in the URL and remembered. |
 
 The tabs at the top right (Home, Topics, Archive, Games) are the views; the name
@@ -399,14 +403,15 @@ with something at the door, something at the window, something in the chimney, a
 case that shouldn't move. The first visit starts with a tutorial that runs into midnight by
 itself; a night won opens the custom night, where each of the four goes from 0 to 20.
 The mouse walks (touch an edge of the window), Ctrl is the flashlight, Shift is to use what is
-there, and Esc pauses or leaves; keys and touch work, too. It's too dark to see outside without
-the flashlight. The door doesn't stay shut by itself, so at the door you either hold it shut or
+there, and Esc pauses the night, or leaves before it starts; keys and touch work, too. It's too dark to see outside without
+the flashlight. What is at the door is only heard at the door, and what is at the window only at the
+window. Light sends home whoever is still on
+the way, and lets in whoever is already there. The door doesn't stay shut by itself, so at the door you either hold it shut or
 shine the light out. The clock only tells the hour. The tablet has five cameras, and one of
 them winds the metronome. The mantel has four plush toys from Five Nights at Freddy's, and the bear's
-nose honks. It opens in drawn pixel art, and the Variations can change that to 3D; the rules,
-the controls, and the sound are the same for both.
+nose honks.
 `#games/night`; `?night=1&seed=7#games/night` starts a night directly (`night=tutorial`,
-or `night=custom&levels=20,0,5,10`), and `shift=3d` or `shift=pixel` chooses the picture.
+or `night=custom&levels=20,0,5,10`).
 
 **The shelf** hangs in the cabin of the games. It holds a trinket for each of thirteen
 secrets; a gap shows a hint. What has been found stays in the visitor's own browser

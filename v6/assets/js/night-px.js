@@ -1,7 +1,6 @@
 'use strict';
-/* v6 · night-px.js: the pixel picture of Night Shift, its core (rounds eleven and twelve). V6.night.px
-   The same night as night-set.js, drawn by hand like the rest of the site. It answers to the same calls (night-set.js's header is the long
-   description). It keeps no time and knows no rules: tell it what the night looks like, step it, draw it.
+/* v6 · night-px.js: the pixel picture of Night Shift, its core (rounds eleven to thirteen). V6.night.px
+   The whole night, drawn by hand like the rest of the site. It keeps no time and knows no rules: tell it what the night looks like, step it, draw it.
 
    ==== 1. THE FILES THAT DRAW FOR IT      each one registers itself on V6.night.px:  const px = (V6.night.px = V6.night.px || {});
      px.room = { build(W, H), middle(g, v), door(g, v), window(g, v), fire(g, v) }       night-px-room.js: the four paintings, each fills W x H
@@ -16,24 +15,24 @@
      storm   0 .. 1      dawn 0 .. 1 (it gets light outside)      dark 0 .. 1 (the core darkens the picture itself; a painting may ignore it)
      lamp    0 .. 1 the red bulbs on the string     stars 0 .. 5 how many hang from the beam over the fire       hour -1 .. 6
      clock   '3 AM' for the alarm clock              ring  true while it rings at 6
-     crack   0 .. 1 how far the door stands open: 1 unless he holds it shut              door 0 .. 1 open for good (the morning)     beam 0 .. 1 his flashlight is on
-     lit     true: the flashlight shines out of the door or through the window. Only then can anything be seen out there
+     crack   0 .. 1 how far the door stands open     shut 0 .. 1 he holds it shut     door 0 .. 1 open for good (the morning)     beam 0 .. 1 his flashlight is on
+     lit     true: the flashlight shines out of the door or through the window. It shows the step or the sill, and one that is right there. By night nothing else out there is ever seen
      shutters 0 .. 1 closed       push 0 .. 1 the door is pushed right now       boop 1 .. 0 the plush Freddy's nose was pressed on the mantel
      knock   0 .. 1 a blow on the shutters, the glass, or the chimney right now                 kick 0 .. 1 the case jumps right now
-     soot    0 .. 1 it falls from the chimney       mask  true: the mask over the fire has turned           mist 0 .. 1 somebody breathes on the window from outside
+     soot    0 .. 1 it falls from the chimney       mist 0 .. 1 somebody breathes on the window from outside
      use, u  what he does ('door' 'shutters' 'log' 'bellows' 'wind' or null) and how far 0 .. 1. use 'log': u is the log's way into the fire
      charge  0 .. 1 the tablet's      cam  the camera that is on       wind 0 | 1 the winding motor's key turns
      wound   0 .. 1 the metronome's spring      swing -1 .. 1 its rod, or null when it has stopped          bpm
-     loose   true: the Case is out: an empty place on the table, the lid's red plush on the floor          couch, extra   true: the two small scares on the cabin's camera
+     loose   true: the Case is out: an empty place on the bench, the lid's red plush on the floor
      place   'middle' 'door' 'window' 'fire'    p   0 .. 1 how far out there he is        lean 0 .. 1 he leans in to look
      figs    [{ id, place, u, light, k, face, t }] who is there now, everybody whom this picture can show, far ones first. Filled per picture:
              middle: 'after' ones, the backup 'asleep' (in the morning, by the fire), the resurfacer 'chimney' (small, in the hearth)
-             door: the brace on the 'path' or its 'face'          window: the backup 'ice' 'snow' 'glass' 'edge': both only in the flashlight          fire: the resurfacer 'chimney'
+             door: the brace's 'face'          window: the backup at the 'glass': both only in the flashlight          fire: the resurfacer 'chimney'
              pond: backup 'net' 'ice' 'snow', resurfacer 'rink', case 'net'       path: brace 'path' 'door', case 'tree'       lab: brace 'stand' 'floor', case 'lab'
-             roof: resurfacer 'roof', case 'chimney'                              cabin: case 'shut' 'out' 'beam', backup 'couch'
+             roof: resurfacer 'roof', case 'chimney'                              cabin: case 'shut' 'out' 'beam'
              A painting loops over it and calls  px.draw(f.id, g, { place, x, y, h, t, u, light, face, k })  where it belongs in the order of things.
      WHO DRAWS WHAT IN THE ROOM: the paintings draw everything that belongs to the room, also the log on its way into the fire and the bellows at work.
-     The core draws over them the flashlight's round spot, his breath (and the one that isn't his), and the tablet. His hands are never seen.
+     The core draws over them the flashlight's round spot, his breath, and the tablet. His hands are never seen.
      The first time a painting is made it takes 30 to 50 ms: ahead() has them all made in the dark before midnight, one with each frame. For that px.room has
        boxes(place, v) -> { name: { x, y, w, h } }     where things are in the picture as it is now.  middle: door, window, fire, clock, nose, only what is in the picture
              door: door (its leaf), handle, light (the opening)       window: window, light       fire: fire, basket, bellows
@@ -52,8 +51,8 @@
      px.at(t, fps)                  t in steps: the time of the picture that is on now, for movement drawn 8 to 12 times a second
      px.scratch(w, h) / px.free(s)  a clean Surface to paint on for a moment, and its way back
 
-   ==== 4. FOR THE GAME      the calls of night-set.js: ok, isBuilt, build, reset, snap, area, state, follow, event, step, draw, put, figs, boxes, camNames, jolt, glitch, onstep,
-     onlog, scare, cam, portrait, rest. Section 3 of the design says what each one is. */
+   ==== 4. FOR THE GAME      ok, isBuilt, build, reset, snap, area, state, follow, event, step, draw, put, figs, boxes, camNames, jolt, glitch, onstep,
+     onlog, scare, cam, portrait, rest. */
 (function () {
   const V6 = window.V6 = window.V6 || {}, N = V6.night = V6.night || {};
   const px = N.px = N.px || {};
@@ -258,27 +257,25 @@
   const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, span = (v, a, b) => clamp((v - a) / (b - a), 0, 1), R_ = Math.round;
   const FRESH = {
     spot: 'fire', p: 0, goal: 'middle', lean: 0, look: null,
-    use: null, u: 0, beam: 0, crack: 1, door: 0, push: 0, shutters: 0, knock: 0,
+    use: null, u: 0, beam: 0, crack: 1, shut: 0, door: 0, push: 0, shutters: 0, knock: 0,
     fire: 0.85, wound: 0.9, bpm: 100, swing: 0, lamp: 0, wind: 0, tablet: 0, cam: 'cabin', charge: 1, dead: false, loose: false,
-    storm: 0, hour: 0, clock: '12 AM', dawn: 0, stars: 0, dark: 0, couch: false, extra: false, mask: false, breath: 0, soot: 0
+    storm: 0, hour: 0, clock: '12 AM', dawn: 0, stars: 0, dark: 0, soot: 0
   };
-  const OLD = { stranger: 'extra', handle: '', lid: '', faced: '', lantern: '', feet: '' };    // names the 3D picture knows and this one doesn't need
   const st = px.now = Object.assign({}, FRESH), cur = {};
-  const RATE = { lean: 5, beam: 26, crack: 30, door: 1.6, push: 12, shutters: 13, knock: 30, fire: 4, wound: 8, lamp: 7, storm: 0.6, soot: 2, breath: 3 };
+  const RATE = { lean: 5, beam: 26, crack: 30, shut: 13, door: 1.6, push: 12, shutters: 13, knock: 30, fire: 4, wound: 8, lamp: 7, storm: 0.6, soot: 2 };
   const pulse = { push: 0, knock: 0, kick: 0, boop: 0 }, LAST = { push: 0.42, knock: 0.42, kick: 0.3, boop: 0.34 };
   let W = 0, H = 0, K = 1, built = false, T0 = 2.3, backT = T0, rise = 0, jump = 0, blink = 1, ringT = 0, clockWas = '', walkP = 0, way = 1, hx = 0, hy = 0, hx0 = 0, hy0 = 0, sx = 0, sy = 0, foot = 0, side = 1, mist = 0, thrown = false, camAge = 9, camWas = '', tabAge = 9, noiseN = 0;
   px.area = null; px.figs = {}; px.onstep = null; px.onlog = null;
   px.camNames = { pond: 'Pond', path: 'Path', lab: 'Lab', roof: 'Roof', cabin: 'Cabin' }; px.camList = ['pond', 'path', 'lab', 'roof', 'cabin'];
   const IDS = ['backup', 'brace', 'case', 'resurfacer'];
   for (const id of IDS) px.figs[id] = { id, hide: true, place: null, u: 0, k: 0, face: 1, pose: null };
-  const F = px.figs, eye = { at: [0, 1.6, 0.6] }; px.cam = { eye, yaw: 0 };
+  const F = px.figs, eye = { at: [0, 1.6, 0.6] }; px.cam = { eye, yaw: 0, head: [0, 0] };
 
   px.ok = () => true; px.isBuilt = () => built;
   px.build = function () { if (built) return px; built = true; for (const k in FRESH) cur[k] = FRESH[k]; pot(); px.step(0); return px; };
   px.state = function (o) {
     for (const k in o) {
       if (k === 'place') { st.spot = o.place === 'middle' ? 'fire' : o.place; st.p = o.place === 'middle' ? 0 : 1; st.goal = o.place; continue; }
-      if (k in OLD) { if (OLD[k]) st[OLD[k]] = o[k]; continue; }
       if (!(k in FRESH)) { console.warn('night-px: no state called ' + k); continue; }
       st[k] = o[k];
     }
@@ -299,9 +296,9 @@
   px.follow = function (R) {
     const y = R.you, tb = R.tablet, b = R.backup, k = R.brace, c = R.case, r = R.resurfacer, h = y.hold, f = h === 'door' ? k : h === 'shutters' ? b : h === 'bellows' ? r : null, o = fo;
     o.spot = y.spot; o.p = y.p; o.goal = y.goal; o.use = h; o.u = h === 'log' ? y.done : h === 'wind' ? R.wound : f && f.need ? clamp(f.held / f.need, 0, 1) : 0;
-    o.beam = y.beam && !h && !tb.want ? 1 : 0; o.crack = y.open; o.shutters = h === 'shutters' ? 1 : 0; o.fire = R.fire; o.wound = R.wound; o.bpm = R.bpm; o.swing = c.place === 'loose' || c.strings > 0 || R.wound <= 0 ? null : R.swing; o.wind = h === 'wind' ? 1 : 0; o.loose = c.place === 'loose';
+    o.beam = y.beam && !h && !tb.want ? 1 : 0; o.crack = y.open; o.shut = h === 'door' ? 1 : 0; o.shutters = h === 'shutters' ? 1 : 0; o.fire = R.fire; o.wound = R.wound; o.bpm = R.bpm; o.swing = c.place === 'loose' || c.strings > 0 || R.wound <= 0 ? null : R.swing; o.wind = h === 'wind' ? 1 : 0; o.loose = c.place === 'loose';
     o.tablet = tb.want ? 1 : 0; o.cam = tb.cam; o.charge = tb.charge; o.dead = !!tb.black; o.storm = R.storm; o.lamp = R.lesson && R.lesson.id !== 'end' ? 1 : 0; o.hour = R.lesson ? -1 : R.hour;
-    o.clock = (R.clock && R.clock.face) || HOUR(o.hour); o.soot = r.place === 'chimney' ? 1 : r.place === 'roof' ? 0.18 : 0; o.couch = R.scare === 'couch'; o.extra = R.scare === 'extra'; o.mask = R.scare === 'mask'; o.breath = R.scare === 'breath' ? 1 : 0;
+    o.clock = (R.clock && R.clock.face) || HOUR(o.hour); o.soot = r.place === 'chimney' ? 1 : r.place === 'roof' ? 0.18 : 0;
     px.state(o); mods = R.mods || null;
     const far = f => (f.wait > -1 ? f.since / Math.max(0.01, f.since + Math.max(0, f.wait)) : 1);
     if (!k.isLit) goneU = k.place === 'path' ? far(k) : 0;
@@ -312,19 +309,18 @@
   let mods = null, goneU = 0; const SO = { u: 0, k: 0, face: 1 };
   function stand(id, place, u, k) { SO.u = u; SO.k = k; SO.face = id === 'resurfacer' && place === 'rink' && u > 0.5 ? -1 : 1; px.put(id, place, SO); }
   /* how one goes that he can see: the machine pulls itself back up the chimney; when the light has sent one away the flashlight dies for a moment, and when it is back
-     nobody is there. Without motion they are just gone */
+     it's quiet out there. Without motion they are just gone */
   const leave = { id: null, at: 0, place: null, u: 0 };
   function going() {
     blink = 1; if (!leave.id) return; const u = T0 - leave.at; if (!V6.motion || u < 0 || u > 0.55) { leave.id = null; return; }
     if (leave.id === 'resurfacer') { SO.u = 1 - Math.pow(u / 0.55, 1.6); SO.k = 0; SO.face = 1; px.put('resurfacer', 'chimney', SO); return; }
-    if (u < 0.14) { SO.u = leave.id === 'brace' ? leave.u : 1; SO.k = 0; SO.face = 1; px.put(leave.id, leave.place, SO); }
     blink = u < 0.05 ? 1 : u < 0.09 ? 0 : u < 0.14 ? 1 : u < 0.36 ? 0 : u < 0.41 ? 1 : u < 0.45 ? 0 : 1;
   }
   /** event(e): what one event of the rules moves in the picture. Everything it does not know it leaves alone */
   px.event = function (e) {
     const n = e.name;
-    if (n === 'gone') { const f = F[e.id]; if (f && !f.hide && (e.how === 'lit' && f.place !== 'glass' || e.id === 'resurfacer' && f.place === 'chimney')) { leave.id = e.id; leave.at = T0; leave.place = f.place; leave.u = goneU; } }
-    else if (n === 'push') px.jolt(e.id === 'brace' ? 'push' : 'knock'); else if (n === 'alarm') px.jolt('knock'); else if (n === 'kick' || n === 'string' || n === 'lid') px.jolt('kick', n === 'kick' ? 1 : 0.6);
+    if (n === 'gone') { const f = F[e.id]; if (f && !f.hide && (e.how === 'lit' || e.id === 'resurfacer' && f.place === 'chimney')) { leave.id = e.id; leave.at = T0; leave.place = f.place; leave.u = goneU; } }
+    else if (n === 'here') px.jolt(e.id === 'brace' ? 'push' : 'knock', 0.9); else if (n === 'motor') px.jolt('push', 0.4); else if (n === 'push') px.jolt(e.id === 'brace' ? 'push' : 'knock'); else if (n === 'alarm') px.jolt('knock'); else if (n === 'kick' || n === 'string' || n === 'lid') px.jolt('kick', n === 'kick' ? 1 : 0.6);
     else if (n === 'seen' || n === 'cam') px.glitch(1); else if (n === 'hide') { if (st.tablet && (e.cam === st.cam || e.from === st.cam)) px.glitch(1); } else if (n === 'loose') px.glitch(1);
     else if (n === 'lamp') { st.lamp = 0; cur.lamp = 0; } else if (n === 'won') ringT = RING;
     return px;
@@ -356,11 +352,11 @@
     if (walkP <= 0) { hx += (lx * fr - hx) * q; hy += (ly * fr - hy) * q; if (Math.abs(hx) < 0.002) hx = 0; if (Math.abs(hy) < 0.002) hy = 0; hx0 = hx; hy0 = hy; }
     else if (way > 0) { const e = smooth(span(walkP, 0, FILM(1)[0])); hx = lerp(hx0, go, e); hy = lerp(hy0, 0, e); } else { hx = hx0 = lx * fr; hy = hy0 = ly * fr; }
     { const z = calm || dt === 0 ? 1 : 1 - Math.exp(-15 * dt); sx += (lx - sx) * z; sy += (ly - sy) * z; }
+    px.cam.head[0] = hx; px.cam.head[1] = hy;
     const a = POSE.middle, b = POSE[st.spot] || POSE.fire, e = smooth(walkP), f = FILM(way), turnE = way > 0 ? smooth(span(walkP, 0, f[0])) : 1 - smooth(span(1 - walkP, 0, f[1])); for (let i = 0; i < 3; i++) eye.at[i] = lerp(a[i], b[i], e); px.cam.yaw = lerp(hx * 38, b[3], walkP >= 1 ? 1 : walkP <= 0 ? 0 : turnE);
     if (st.use === 'log' && st.u > 0.86) { if (!thrown) { thrown = true; if (px.onlog) px.onlog(); } } else if (st.use !== 'log' || st.u < 0.5) thrown = false;
-    const ice = st.tablet || walking || st.use || st.beam || st.dawn > 0.4 ? 0 : at === 'door' ? 0.25 + 0.6 * cur.crack : at === 'window' ? 0.4 : 0; cold = calm || dt === 0 ? ice : cold + (ice - cold) * Math.min(1, dt * (ice ? 2 : 7));
-    other = !st.breath ? -1 : calm ? 0 : other < 0 ? 0 : Math.min(1, other + dt / 1.7);
-    { const on = F.backup.place === 'glass' && !F.backup.hide || st.mask ? 0.62 + (calm ? 0 : 0.38 * Math.sin(T0 * 1.9)) : 0; mist = calm || dt === 0 ? on : mist + (on - mist) * Math.min(1, dt * (on ? 1.6 : 0.5)); }
+    const ice = st.tablet || walking || st.use || st.beam || st.dawn > 0.4 ? 0 : at === 'door' ? 0.2 + 0.7 * cur.crack : at === 'window' ? 0.4 : 0; cold = calm || dt === 0 ? ice : cold + (ice - cold) * Math.min(1, dt * (ice ? 2 : 7));
+    { const on = F.backup.place === 'glass' && !F.backup.hide ? 0.62 + (calm ? 0 : 0.38 * Math.sin(T0 * 1.9)) : 0; mist = calm || dt === 0 ? on : mist + (on - mist) * Math.min(1, dt * (on ? 1.6 : 0.5)); }
     return px;
   };
 
@@ -369,8 +365,8 @@
   function fill(v, w, h) {
     const m = V6.motion, k = Math.max(cur.push, m ? pulse.push : 0);
     v.t = T0; v.W = w; v.H = h; v.head[0] = hx; v.head[1] = hy; v.fire = cur.fire; v.storm = cur.storm; v.dawn = st.dawn; v.dark = st.dark; v.lamp = cur.lamp; v.stars = st.stars | 0; v.hour = st.hour; v.clock = st.clock; v.ring = ringT > 0;
-    v.crack = cur.crack; v.door = cur.door; v.beam = cur.beam * blink; v.shutters = cur.shutters; v.push = k; v.boop = m ? pulse.boop : 0; v.mist = mist; v.knock = Math.max(cur.knock, m ? pulse.knock : 0); v.kick = m ? pulse.kick : 0; v.soot = cur.soot; v.mask = !!st.mask; v.breath = cur.breath;
-    v.use = st.use; v.u = clamp(st.u, 0, 1); v.charge = st.charge; v.cam = st.cam; v.wind = st.wind ? 1 : 0; v.wound = cur.wound; v.swing = st.swing; v.bpm = st.bpm; v.loose = !!st.loose; v.couch = !!st.couch; v.extra = !!st.extra;
+    v.crack = cur.crack; v.shut = cur.shut; v.door = cur.door; v.beam = cur.beam * blink; v.shutters = cur.shutters; v.push = k; v.boop = m ? pulse.boop : 0; v.mist = mist; v.knock = Math.max(cur.knock, m ? pulse.knock : 0); v.kick = m ? pulse.kick : 0; v.soot = cur.soot;
+    v.use = st.use; v.u = clamp(st.u, 0, 1); v.charge = st.charge; v.cam = st.cam; v.wind = st.wind ? 1 : 0; v.wound = cur.wound; v.swing = st.swing; v.bpm = st.bpm; v.loose = !!st.loose;
     v.place = walkP >= 1 ? st.spot : 'middle'; v.p = walkP; v.lean = cur.lean; v.lit = v.beam > 0.5 && !(mods && mods.dark) && walkP >= 1 && (v.place === 'window' || v.place === 'door' && v.crack > 0.35);
     return v;
   }
@@ -378,8 +374,8 @@
   function who(v, pic) {
     const L = v.figs; L.length = 0; const b = F.backup, k = F.brace, c = F.case, r = F.resurfacer, add = (f, place, light, u, kk) => { const o = SEEN[L.length] || (SEEN[L.length] = {}); o.id = f.id; o.place = place; o.light = light; o.u = u === undefined ? f.u : u; o.k = kk === undefined ? f.k : kk; o.face = f.face || 1; o.t = f === b ? backT : T0; L.push(o); };
     const is = (f, ...p) => !f.hide && p.indexOf(f.place) >= 0, lit = v.lit, warm = v.fire > 0.1 ? 'fire' : 'dark', cam = pic !== 'middle' && !POSE[pic];
-    /* what is outside is there only in the flashlight: nobody sees the Backup come, and the Brace may be at the door already */
-    if (pic === 'window' && lit) { if (is(b, 'ice', 'snow', 'glass', 'edge')) add(b, b.place, 'beam', b.u, Math.max(b.k, v.knock)); else if (v.mask) add(b, 'edge', 'beam', 1, 0); }
+    /* what is outside is there only in the flashlight: nobody sees the Backup come, and the Brace may be at the door already. Right there, it's the last thing he sees */
+    if (pic === 'window' && lit && is(b, 'ice', 'snow', 'glass', 'edge')) add(b, b.place, 'beam', b.u, Math.max(b.k, v.knock));
     if (pic === 'middle') { if (is(r, 'chimney')) add(r, 'chimney', warm, r.u, Math.max(r.k, v.knock)); for (const id of IDS) if (is(F[id], 'after', 'asleep')) add(F[id], F[id].place, F[id].place === 'asleep' ? 'moon' : warm); }
     if (pic === 'door' && lit) { if (is(k, 'path')) add(k, 'path', 'beam'); else if (is(k, 'door', 'face')) add(k, 'face', 'beam', 0, v.push); }
     if (pic === 'fire' && is(r, 'chimney')) add(r, 'chimney', v.fire > 0.06 ? 'fire' : 'dark', r.u, Math.max(r.k, v.knock));
@@ -389,7 +385,7 @@
     if (pic === 'path') { if (hid) add(c, 'tree', 'dark'); if (is(k, 'path', 'door')) add(k, k.place, 'dark'); }
     if (pic === 'lab') { if (hid) add(c, 'lab', 'dark'); if (is(k, 'stand', 'floor')) add(k, k.place, 'cam'); }
     if (pic === 'roof') { if (hid) add(c, 'chimney', 'dark'); if (is(r, 'roof')) add(r, 'roof', 'cam'); }
-    if (pic === 'cabin') { if (st.couch) add(b, 'couch', 'cam', 0, 0); if (is(c, 'shut', 'out')) add(c, c.place, 'cam', c.u, c.place === 'shut' ? Math.max(c.k, v.kick) : 0); if (hid) add(c, 'beam', 'dark'); }
+    if (pic === 'cabin') { if (is(c, 'shut', 'out')) add(c, c.place, 'cam', c.u, c.place === 'shut' ? Math.max(c.k, v.kick) : 0); if (hid) add(c, 'beam', 'dark'); }
     return L;
   }
 
@@ -461,11 +457,10 @@
       if (m <= 0 || Math.min(1, m * 2.2) * k <= bay(x, y)) continue; const i = y * W + x, v = b[i]; if (v !== lv) { lv = v; lr = T.get(v); } b[i] = lr;
     }
   }
-  let cold = 0, other = -1;
-  /** his own, where it is cold: it comes up from below his chin at the door and the window. And one that is not his: it comes over his shoulder, from behind */
+  let cold = 0;
+  /** his own, where it is cold: it comes up from below his chin at the door and the window */
   function breath(g) {
     if (cold > 0.05) { const t = V6.motion ? px.at(T0, 10) : 1.1, n = Math.floor(t / 3.9), p = V6.motion ? (t / 3.9 - n) * 3 : 0.45; if (p < 1) { const s = 1 - p; puff(g, W * 0.46 + Math.sin(n * 2.3) * 9 * K + p * 7 * K, H * 0.92 - p * 34 * K, (7 + 20 * Math.sqrt(p)) * K, 0.62 * cold * s, n); } }
-    if (other >= 0 && other < 1) { const p = V6.motion ? px.at(other, 17) : 0.45, s = Math.sin(Math.PI * Math.pow(p, 0.55)); for (let i = 0; i < 3; i++) { const q = p * 1.25 - i * 0.12; if (q > 0 && q < 1.1) puff(g, W * (0.05 + 0.3 * q) - i * 5 * K, H * 0.47 + q * 12 * K - i * 7 * K, (13 + 27 * q - i * 4) * K, 0.8 * s * (1 - i * 0.2), i * 2 + 1); } }
   }
 
   /* ==================================================================== 7. THE TABLET
@@ -580,18 +575,18 @@
   const oneFigure = px.draw; px.draw = (a, g, o) => (typeof a === 'string' ? oneFigure(a, g, o) : picture(a));
 
   /* ==================================================================== 9. BEING CAUGHT, THE PORTRAITS, THE BUTTONS */
-  const SILENT = 0.25, BLACK = 0.4;
-  /** scare(id, { from, sound, onend }): a quarter second of dark and nothing, the figure's own frames with its scream, then black. step(dt) is false when it is over */
+  const SILENT = 0.25, BLACK = 0.4, FOUND = 0.34;
+  /** scare(id, { from, sound, onend, lit }): lit: his own light has found it, so first it's seen right there, in the light, for a third of a second. Then a quarter second of dark and nothing, the figure's own frames with its scream, then black. step(dt) is false when it is over */
   px.scare = function (id, o) {
-    o = o || {}; const d = px.defs[id], sc = (d && d.scare) || { secs: 1, frame: (g, u, t, w, h) => lunge(id, g, u, t, w, h) }, secs = sc.secs || 1, still = !V6.motion; let t = 0, played = false, back = null;
-    st.tablet = 0; rise = 0; st.use = null; st.beam = 0; cur.beam = 0; if (o.sound !== false && N.quiet) try { N.quiet(0.04); } catch (err) { /* it may not be there yet */ }
+    o = o || {}; const d = px.defs[id], sc = (d && d.scare) || { secs: 1, frame: (g, u, t, w, h) => lunge(id, g, u, t, w, h) }, secs = sc.secs || 1, still = !V6.motion; let t = o.lit ? -FOUND : 0, played = false, back = null;
+    st.tablet = 0; rise = 0; st.use = null; leave.id = null; blink = 1; const off = () => { st.beam = 0; cur.beam = 0; }; if (!o.lit) off(); else { st.beam = cur.beam = 1; if (st.spot === 'door') st.crack = cur.crack = 1; cur.shut = cur.shutters = st.shut = st.shutters = 0; } if (o.sound !== false && N.quiet) try { N.quiet(0.04); } catch (err) { /* it may not be there yet */ }
     /* the dark room behind it. At the fire it is darker, or the stones would float beside the figure */
-    const dim = () => { back = V6.make(W, H, () => {}); const had = IDS.map(q => F[q].hide), f = cur.fire, m = st.mask; IDS.forEach(q => { F[q].hide = true; }); cur.fire = Math.min(f, 0.12); st.mask = false; fill(V, W, H); const at = walkP >= 0.5 && POSE[st.spot] ? st.spot : 'middle'; paint(at, back, V); darken(back, at === 'fire' ? 0.8 : 0.45); IDS.forEach((q, i) => { F[q].hide = had[i]; }); cur.fire = f; st.mask = m; };
+    const dim = () => { back = V6.make(W, H, () => {}); const had = IDS.map(q => F[q].hide), f = cur.fire; off(); IDS.forEach(q => { F[q].hide = true; }); cur.fire = Math.min(f, 0.12); fill(V, W, H); const at = walkP >= 0.5 && POSE[st.spot] ? st.spot : 'middle'; paint(at, back, V); darken(back, at === 'fire' ? 0.8 : 0.45); IDS.forEach((q, i) => { F[q].hide = had[i]; }); cur.fire = f; };
     const R = {
-      over: false, id, get dark() { return t < SILENT || t >= SILENT + secs; },
+      over: false, id, get dark() { return t >= 0 && t < SILENT || t >= SILENT + secs; },
       step(dt) { if (R.over) return false; t += dt; if (V6.motion) T0 += dt; if (t >= SILENT && !played) { played = true; if (o.sound !== false && V6.sound) { const s = [].concat(sc.scream || (d && d.scream) || ['night.scream.' + id, { secs }]); V6.sound.play(s[0], s[1]); } } return t >= SILENT + secs + BLACK ? R.end() : true; },
       draw(g) {
-        if (g.W !== W || g.H !== H) { size(g.W, g.H); back = null; } if (!back && W) dim(); const a = t - SILENT; if (a >= secs || !back) { g.clear(NI0); return true; }
+        if (g.W !== W || g.H !== H) { size(g.W, g.H); back = null; } if (t < 0 && W) { fill(V, W, H); room(g); return true; } if (!back && W) dim(); const a = t - SILENT; if (a >= secs || !back) { g.clear(NI0); return true; }
         g.buf.set(back.buf); if (a < 0) { darken(g, 0.45 + 0.4 * clamp(t / 0.1, 0, 1)); return true; } sc.frame(g, still ? (sc.still === undefined ? 0.6 : sc.still) : clamp(a / secs, 0, 1), still ? 0 : a, W, H); return true;
       },
       end() { if (R.over) return false; R.over = true; if (o.onend) o.onend(); return false; }

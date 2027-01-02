@@ -14,7 +14,7 @@
                               in one frame hand over their events together. With the Deaf ear on it stays silent. Go on calling it after a win: the
                               clock's ring comes from the event 'won'. Then door, 0 .. 1, is how far the door stands open to the morning.
      A.pause() A.resume()     everything holds its breath, and goes on
-     V6.night.quiet(fade)     (or A.quiet) all of it out over fade s, 0.3 if not given: dead silence. night-gl.js's G.scare calls it before a scream. It
+     V6.night.quiet(fade)     (or A.quiet) all of it out over fade s, 0.3 if not given: dead silence. the picture's scare calls it before a scream. It
                               starts again with start(), not by itself. Leaving the game for another place calls it, too.
      A.morning()              the storm dies down, and then birds and a thaw. follow() calls it at 6 a.m., and rings the clock. Until quiet().
      A.rest()                 lets the buffers go (35 MB), once somebody has left
@@ -23,7 +23,7 @@
                               cut off at secs, and then only your own ears ring. 'night.scream', { who } and 'night.bang', { who } are the same.
    Without the rules (a model's page, a test):
      A.ears({ x, z, yaw, lean, atDoor, atWindow, door, shutters, tablet, hiss, wind, wound, near, storm, fire, breath })      once a frame. Only what is
-                              given changes. x, z: metres, where the head is; yaw as in night-gl.js; atDoor, atWindow 0 .. 1 you stand there (or by x and z);
+                              given changes. x, z: metres, where the head is; yaw: radians, 0 is toward the fire; atDoor, atWindow 0 .. 1 you stand there (or by x and z);
                               lean 0 .. 1 how close the ear is to the wood or the glass (left out: by those); door 0 .. 1 how far it stands open; shutters 0 .. 1;
                               tablet 0 .. 1; wind 0 | 1 the metronome's motor, wound 0 .. 1 how far it is; near 0 .. 1 the low note; storm; fire
      A.figure(who, what, { near, secs, led })      a presence that goes on, until the next call. what: null, or
@@ -32,13 +32,17 @@
                               The Brace and the Case have none, on purpose: see the next part.
 
    ==== WHAT MAY BE HEARD OF WHOM
-     The Brace: nothing at all on its way, at the door, or once it is ready. A small servo tick when the flashlight finds it in the doorway, face to face. Then
-       only when it is over: it turns round, and its steps go away. And its scream. (While you hold the door shut the door itself jumps in its frame.)
+     The Brace is only ever heard at the door, and the Backup only at the window (N.hears): from the middle, the fire, the other side, and under the tablet there is
+       nothing of either of them, and nothing else changes, either. Where you can hear them they are loud, and they start as you arrive.
+     The Brace: nothing at all on its way. At the door it lands on the boards, and then its motors strain and its steel grinds until it is sent off. Nothing says
+       when it is ready. Held off, it turns round, and its steps go away. And its scream.
+     The Backup: its gear on the ice and the snow. At the glass it lands against the wall, and then there's its glove on the pane and its breath behind the mask,
+       and when its time runs out it pounds on the glass.
      The Case: its metronome, slower and a little lower the less it is wound, and its kicks. When it stops, four strings wind up and snap, the lid falls, and
        claws climb off the wood. After that a plucked string or a claw on a beam now and then, at your left, your right, or behind you. They say
        that it is out. In the last 3 s before it comes there is none, and no other sign either.
-     The Backup and the Resurfacer: all they do, nearer and nearer, and their last chance from everywhere.
-     The table is behind you and far away under the tablet's hiss. With the Cabin camera on you hear it through the tablet's little speaker, too: the
+     The Resurfacer: all it does, nearer and nearer, and its last chance from everywhere.
+     The bench is behind you, at the left, and far away under the tablet's hiss. With the Cabin camera on you hear it through the tablet's little speaker, too: the
        ticking, the winding motor (start, run, stop), and the metronome as it comes back up to speed.
      The clock on the mantel: a hum, only for somebody at the fire. One click at each hour. At 6:00 its two bells, until the spring has run down.
 
@@ -56,9 +60,9 @@
      the loudest other things, for 30 ms: a kick -18 (peak -10), the ring at the fire -16 (peak -9), a last chance in the storm -19 (peak -6.5)
      how far something stands over the bed in the band where it is clearest (calm / storm):
        the metronome 21 / 12 dB in the middle, 15 / 5 at the fire         a pluck or a claw 13 to 20 / 3 to 9, on purpose easy to miss in the storm
-       the tick in the doorway 22 / 5                                       its steps away 17 down to 11 / 11 down to 4
+       its steps away 17 down to 11 / 11 down to 4
        the clock's click 15 / 7                                           its hum: only within 2 m, and there under the fire
-       the table through the tablet's speaker 13 (it is 8 without)        the motor 11
+       the bench through the tablet's speaker 13 (it is 8 without)        the motor 11
      tools/v6-sound-levels.mjs measures every name; its --night part plays whole nights and checks what is said above about the Brace and the screams.
      Nobody has listened to a number. If something is wrong to the ear, its loudness is the third thing in its bake(). */
 (function () {
@@ -402,7 +406,7 @@
   bake('shutters.open', 2, -32, w => { const d = w.z(0.9), c = creak(w, 0.45, [[0, 30], [0.25, 74], [0.45, 40]], [[0, 0], [0.15, 1], [0.45, 0]], HINGE); hook(w, d, 0, 1); hook(w, d, 0.05, 0.6); w.add(d, w.norm(c), 0.1, 0.35); leaf(w, d, 0.52, 0.45, 1.1); leaf(w, d, 0.6, 0.35, 1); return d; });
 
   /* ---- the plush Freddy's nose: the honk Leonardo gave (audio/honk.mp3). If the file doesn't come, a rubber bulb with a reed in it, made here */
-  bake('boop', 1, -23, w => {
+  bake('boop', 1, -19, w => {
     const x = w.take('honk', 0); if (x) { const h = w.z(0.8); return w.add(h, x, 0, 1); }
     const d = w.z(0.46), k = 1, a = 0.13, b = 0.1;
     const q = w.osc(a, [[0, 520 * k], [0.03, 610 * k], [a, 470 * k]], 'saw'); w.fil(q, 'bp', [[0, 900], [0.04, 1700], [a, 1050]], 1.4); w.env(q, [[0, 0], [0.008, 1], [0.08, 0.8], [a, 0]]); w.add(d, w.norm(q), 0, 0.9);
@@ -424,7 +428,7 @@
     const f = w.fil(w.noise(s, 'brown'), 'lp', 520, 0.7); w.env(f, [[0, 0], [0.18, 0.4], [0.36, 1], [s, 0]]); w.add(d, f, 0, 1.6); w.add(d, w.norm(creak(w, 0.3, [[0, 52], [0.3, 96]], [[0, 0], [0.1, 1], [0.3, 0]], HIDE)), 0.02, 0.22); w.add(d, w.norm(creak(w, 0.2, [[0, 90], [0.2, 55]], [[0, 0], [0.1, 1], [0.2, 0]], HIDE)), 0.54, 0.13); struck(w, d, 0.5, 0.12, 1.4 + 0.1 * i, PANEL); spray(w, d, 0.2, 10, 0.5, 2300, 0.8); return d;
   });
 
-  /* ---- the metronome's motor, on the table behind you: a small geared motor on a spring with a ratchet. The loop spins up and runs down by its speed */
+  /* ---- the metronome's motor, on the bench behind you: a small geared motor on a spring with a ratchet. The loop spins up and runs down by its speed */
   const tooth = (w, d, t, k, a, wrap) => { w.crumb(d, t, 3000 * k, 3, 0.007, a, wrap); w.bell(d, t, 1780 * k, 0.1 * a, STEEL, { t: 0.2, off: 0.02, wrap }); w.ring(d, t, 415 * k, 0.2 * a, 0.04, { a: 0.0015, wrap }); };
   bake('wind.click', 2, -35, (w, i) => { const d = w.z(0.2), k = 1 - 0.12 * i; w.crumb(d, 0, 2300 * k, 2, 0.013, 1); w.ring(d, 0, 640 * k, 0.24, 0.045); if (i) { tooth(w, d, 0.045, 0.9, 0.5); tooth(w, d, 0.115, 0.86, 0.25); } return d; });      // its switch: on, and off with the last two teeth
   bake('wind.run', 1, -32, w => { const s = 2, d = w.loop(servo(w, s + 0.3, 1, { push: 0.42, f0: 70, f1: 172 }), s); w.norm(d, 0.5); for (let j = 0; j < 22; j++) tooth(w, d, (j / 11 + 0.02 + w.rr(-0.004, 0.004)) % s, 1 + 0.03 * w.rr(-1, 1), 0.5 + 0.16 * (j & 1), true); return d; }, { loop: true });
@@ -440,9 +444,17 @@
   bake('tab.low', 1, -40, w => { const d = w.z(0.3); for (const t of [0, 0.11]) w.ring(d, t, 587, 0.4, 0.09, { a: 0.005 }); return d; });
   bake('tab.hiss', 1, -39, w => { const s = 5, x = w.fil(w.fil(w.noise(s + 0.4), 'hp', 650, 0.6), 'lp', 6500, 0.6), J = w.wander(7); w.env(x, t => 0.8 + 0.2 * J(t)); const d = w.loop(x, s), b = w.osc(s, 120, 'sq', { w: 0.13, ph: 0 }), c = w.osc(s, 60, 'saw', { ph: 0 }); w.add(b, c, 0, 0.8); w.add(d, round(b, y => w.fil(y, 'bp', 1100, 0.5)), 0, 0.55); for (let i = 0; i < 26; i++) w.crumb(d, w.r() * s, w.rr(1200, 5000), 1.5, 0.01, 1.6 * w.r() * w.r(), true); return d; }, { loop: true, sr: LO });
 
-  /* ---- the Brace: motors, steel, straps; one leg short. It comes without a sound and it stands at the door without one. There is the tick of a servo when
-     light falls on it, a motor as it turns round to go, and its steps, going away */
-  bake('brace.tick', 2, -38, (w, i) => { const s = 0.075 + 0.02 * i, d = w.z(0.24); w.add(d, w.norm(servo(w, s, [[0, 0], [s * 0.3, 0.55], [s * 0.7, 0.4], [s, 0]], { push: 0.25, f0: 140, f1: 420 })), 0, 0.5); w.crumb(d, s * 0.9, 4200, 2, 0.006, 0.5); w.bell(d, s * 0.9, 2870, 0.2, STEEL, { t: 0.3, off: 0.01 }); return d; });
+  /* ---- the Brace: motors, steel, straps; one leg short. It comes without a sound. At the door it lands, hard, and then its motors work and its joints grind
+     there until it goes: it turns round, and its steps go away */
+  bake('brace.here', 2, -19, (w, i) => {                                             // one foot, the short one, and then all of its weight
+    const d = w.z(1.7); thump(w, d, 0, 104, 1.2); struck(w, d, 0.001, 0.9, 0.58, PANEL); clank(w, d, 0.003, 610 + 30 * i, 0.5); thump(w, d, 0.24, 88, 1.3); struck(w, d, 0.241, 1, 0.52, PANEL); clank(w, d, 0.243, 470 + 20 * i, 0.6, { t: 1.5 });
+    w.add(d, w.norm(servo(w, 1.15, [[0, 0], [0.08, 0.9], [0.3, 1.1], [0.55, 0.5], [0.8, 0.85], [1.15, 0]], { push: 0.9, f0: 84, f1: 330 })), 0.3, 0.7); w.add(d, w.norm(creak(w, 0.7, [[0, 30], [0.3, 92], [0.7, 40]], [[0, 0], [0.15, 1], [0.7, 0]], HINGE)), 0.42, 0.5); return d;
+  });
+  bake('brace.motor', 4, -18.8, (w, i) => {                                            // it shifts its weight: a motor that is asked for too much, a dry joint, a strut that knocks
+    const s = [0.8, 1.05, 0.7, 0.95][i], go = [[[0, 0], [0.1, 0.8], [0.45, 1], [0.6, 0.45], [s, 0]], [[0, 0], [0.12, 0.5], [0.4, 0.62], [0.55, 1.05], [0.85, 0.9], [s, 0]], [[0, 0], [0.06, 1], [0.25, 0.3], [0.38, 0.95], [s, 0]], [[0, 0], [0.3, 0.5], [0.62, 1.15], [s, 0]]][i], d = w.z(s + 0.5);
+    w.add(d, w.norm(servo(w, s, go, { push: 0.92, f0: 78, f1: 360 })), 0, 0.8); w.add(d, w.norm(creak(w, 0.55, [[0, 38], [0.25, 110 + 14 * i], [0.55, 52]], [[0, 0], [0.12, 1], [0.35, 0.7], [0.55, 0]], HINGE)), 0.12 + 0.05 * i, 0.55);
+    clank(w, d, s * 0.92, 540 + 45 * i, 0.5, { t: 1.3 }); if (i & 1) clank(w, d, s * 0.92 + 0.09, 760, 0.3); thump(w, d, s * 0.92, 120, 0.5); return d;
+  });
   bake('brace.turn', 2, -29, (w, i) => { const s = 0.75, d = servo(w, s, [[0, 0], [0.05, 0.55], [0.2, 0.9 + 0.12 * i], [0.31, 0.2], [0.4, 0.6], [0.56, 0.38], [0.67, 0]], { push: 0.5 }); w.norm(d, 0.7); snowfoot(w, d, 0.32, 0.6, 0.95); w.add(d, w.norm(creak(w, 0.3, [[0, 24], [0.3, 46]], [[0, 0], [0.1, 1], [0.3, 0]], HIDE)), 0.12, 0.1); return d; }, { rec: ['step.snow'] });
   const swing = (w, d, at, len, up) => w.add(d, w.norm(servo(w, len, [[0, 0], [len * 0.25, up], [len * 0.7, up * 0.8], [len, 0]], { push: 0.4 })), at, 0.3);
   bake('brace.snow.long', 3, -31, (w, i) => { const d = w.z(0.62); swing(w, d, 0, 0.27, 0.8); snowfoot(w, d, 0.26, 1, 0.84); clank(w, d, 0.262, 590 + 20 * i, 0.3, { t: 0.7 }); return d; }, { rec: ['step.snow'] });
@@ -453,12 +465,19 @@
   bake('door.jolt', 3, -23, (w, i) => { const d = w.z(0.85); thump(w, d, 0, 98 + 6 * i, 1.1); struck(w, d, 0.001, 0.75, 0.6 + 0.03 * i, PANEL); struck(w, d, 0.06 + 0.01 * i, 0.26, 0.78, PANEL); w.add(d, w.norm(creak(w, 0.6, [[0, 22], [0.22, 58], [0.6, 26]], [[0, 0], [0.16, 1], [0.6, 0]], BEAM)), 0.08, 0.45); w.crumb(d, 0.012, 1700, 1.6, 0.016, 0.35); w.ring(d, 0.012, 700, 0.1, 0.04); return d; });
 
   /* ---- the Backup: leather, felt, foam, a stick. No voice */
-  bake('backup.glove', 4, -28, (w, i) => {                                           // four fingers down the pane
+  bake('backup.glove', 4, -16.5, (w, i) => {                                           // four fingers down the pane
     const s = 1.25 + 0.12 * i, d = w.z(s + 0.2), J = w.wander(6), G = w.wander(9), v = t => clamp(t / 0.12, 0, 1) * clamp((s - t) / 0.16, 0, 1) * (0.45 + 0.55 * Math.abs(J(t)));
     const n = w.noise(s); w.add(d, w.env(w.fil(n.slice(), 'bp', 2500, 0.7), v), 0, 0.5); w.add(d, w.env(w.fil(n.slice(), 'bp', 780, 0.8), v), 0, 0.7);                                       // leather on glass
     const sq = w.modal(w.slip(s, t => 330 + 210 * Math.abs(J(t)) + 60 * G(t), 0.03, t => (G(t) > 0.02 ? 1 : 0.04) * v(t)), PANE); w.add(d, w.norm(sq), 0, 0.5);                          // and where it catches, it squeaks
     w.add(d, w.env(w.fil(w.noise(s, 'brown'), 'bp', 210, 2.5), v), 0, 1.1);                                                                                                                   // the whole pane hums with it
     if (i !== 2) for (let j = 0; j < 4; j++) { const t = 0.004 + j * w.rr(0.018, 0.034); w.ring(d, t, 243, 0.3, 0.09, { a: 0.004 }); w.crumb(d, t, 620, 1.2, 0.03, 0.4); } return d;
+  });
+  bake('backup.here', 2, -19, (w, i) => {                                            // both pads against the wall, a glove flat on the glass
+    const d = w.z(1.3); thump(w, d, 0, 92, 1.3); struck(w, d, 0.001, 0.8, 0.62, PANEL); thump(w, d, 0.13 + 0.03 * i, 104, 1); w.bell(d, 0.27, 243, 0.55, [[1, 1, 0.3], [2.32, 0.6, 0.22], [3.9, 0.4, 0.16]]); w.crumb(d, 0.27, 900, 0.9, 0.05, 1.1); for (let j = 0; j < 7; j++) w.ring(d, 0.29 + j * 0.028, 262, 0.22 * Math.pow(0.78, j), 0.08, { a: 0.002 });
+    w.add(d, w.norm(creak(w, 0.5, [[0, 50], [0.2, 104], [0.5, 60]], [[0, 0], [0.12, 1], [0.5, 0]], HIDE)), 0.4, 0.3); return d;
+  });
+  bake('backup.breath', 3, -17.5, (w, i) => {                                          // behind a cage and close to the glass: in, and a long one out
+    const d = w.z(2); w.add(d, w.norm(air(w, 0.72, [[0, 0], [0.2, 0.5], [0.58, 1], [0.72, 0]], [[0, 300 + 20 * i], [0.7, 430]], 1.1, 0.25)), 0, 0.7); w.add(d, w.norm(air(w, 1.1, [[0, 0], [0.09, 1], [0.5, 0.75], [1.1, 0]], [[0, 410], [1.1, 250 + 15 * i]], 0.8, 0.5)), 0.82, 1); w.comb(d, 1.1, 0.4, 0.4); return d;
   });
   bake('backup.lean', 3, -32, (w, i) => { const d = w.z(1); w.add(d, w.norm(creak(w, 0.55, [[0, 48], [0.2, 104 + 9 * i], [0.4, 66], [0.55, 90]], [[0, 0], [0.12, 0.8], [0.3, 0.3], [0.42, 0.9], [0.55, 0]], HIDE)), 0, 0.7); const n = w.fil(w.noise(0.7, 'pink'), 'bp', [[0, 600], [0.35, 1300], [0.7, 700]], 0.9); w.env(n, t => Math.sin(Math.PI * t / 0.7)); w.add(d, n, 0.1, 0.55); w.ring(d, 0.62, 262, 0.16, 0.16, { a: 0.01 }); clank(w, d, 0.6, 2450, 0.05, { t: 0.6 }); return d; });
   bake('backup.knock', 4, -17, (w, i) => { const d = w.z(0.5), k = 1 + 0.035 * (i - 1.5), x = w.take('puck.hit', i, 0.95 * k); if (x) w.add(d, x, 0, 0.6); thump(w, d, 0, 158 * k, 0.9); struck(w, d, 0.0005, 1.2, 1.12 * k, PANEL); hook(w, d, 0.012, 0.8); hook(w, d, 0.06, 0.4); return d; }, { rec: ['puck.hit'] });      // the end of the stick on the shutters
@@ -493,14 +512,14 @@
   });
   bake('case.thump', 4, -19, (w, i) => { const d = w.z(0.9); thump(w, d, 0, 138 + 7 * i, 1.1); struck(w, d, 0.001, 0.8, 0.7 + 0.04 * i, PANEL); clank(w, d, 0.006, 1380, 0.2, { t: 0.5 }); clank(w, d, 0.05, 1290, 0.12, { t: 0.5 }); VIOLA.forEach(f => w.bell(d, 0.004, f * w.rr(0.96, 1.05), 0.12, [[1, 1, 0.8], [2, 0.7, 0.6], [3, 0.5, 0.45], [5, 0.3, 0.3]], { a: 0.006 })); return d; });                          // the lid jumps under your hands
   bake('case.legs', 3, -29, (w, i) => { const d = w.z(0.9); let t = 0; for (let j = 0; j < 9 + i; j++) { const a = w.rr(0.4, 1), k = w.rr(0.9, 1.15); w.crumb(d, t, 2100 * k, 2.5, 0.01, a); w.ring(d, t, 1480 * k, 0.24 * a, 0.03); w.ring(d, t, 590 * k, 0.2 * a, 0.04); t += j % 4 === 3 ? w.rr(0.09, 0.16) : w.rr(0.025, 0.06); } const n = w.fil(w.noise(0.7), 'bp', 3300, 1.5); w.env(n, t2 => 0.4 * Math.sin(Math.PI * t2 / 0.7)); w.rough(n, 23, 0.9); return w.add(d, n, 0, 0.12); });     // four bows, walking
-  bake('case.lid', 1, -21, w => {                                                     // it throws the lid open, and the lid falls back on the table
+  bake('case.lid', 1, -21, w => {                                                     // it throws the lid open, and the lid falls back on the bench
     const d = w.z(1.4), n = w.fil(w.noise(0.24, 'pink'), 'bp', [[0, 500], [0.22, 1500]], 0.7); w.env(n, [[0, 0], [0.2, 1], [0.24, 0]]); w.add(d, n, 0, 0.7); w.add(d, w.norm(creak(w, 0.26, [[0, 34], [0.2, 170], [0.26, 120]], [[0, 0.4], [0.18, 1], [0.26, 0]], HINGE)), 0, 0.45);
     thump(w, d, 0.25, 132, 1.1); for (const [t, a, k] of [[0.251, 1, 0.74], [0.36, 0.35, 0.8], [0.43, 0.16, 0.82]]) struck(w, d, t, a, k, PANEL); for (const [t, f, a] of [[0.252, 1380, 0.3], [0.3, 1290, 0.2], [0.37, 1350, 0.13], [0.45, 1310, 0.08]]) clank(w, d, t, f, a, { t: 0.7 });
     for (const [f, a] of [[204, 0.2], [262, 0.14], [421, 0.08]]) w.ring(d, 0.255, f, a, 0.5, { a: 0.01 }); return d;                                     // an empty box answers
   });
   /** a claw in wood: it bites, and drags a little */
   const claw = (w, d, at, k, a) => { const l = w.rr(0.04, 0.09), n = w.fil(w.noise(l), 'bp', [[0, 3400 * k], [l, 1700 * k]], 1.6); w.env(n, [[0, 0], [0.008, 1], [l, 0]]); w.rough(n, w.rr(90, 160), 0.8); w.add(d, n, at + 0.006, 0.55 * a); w.crumb(d, at, 3100 * k, 2.2, 0.008, a * 1.2); w.ring(d, at, 1480 * k, 0.18 * a, 0.03); struck(w, d, at, 0.22 * a, 1.5 * k, BEAM); };
-  bake('case.climb', 1, -24, w => {                                                   // off the table, up the wall, and into the rafters: two seconds
+  bake('case.climb', 1, -24, w => {                                                   // off the bench, up the wall, and into the rafters: two seconds
     const d = w.z(2.8), n = w.fil(w.noise(0.55, 'pink'), 'bp', [[0, 400], [0.55, 780]], 1.1); w.env(n, t => Math.sin(Math.PI * t / 0.55)); w.rough(n, 27, 0.6); w.add(d, n, 0.1, 1.2); w.add(d, w.norm(creak(w, 0.5, [[0, 18], [0.3, 46], [0.5, 24]], [[0, 0], [0.2, 1], [0.5, 0]], BEAM)), 0.14, 0.35); thump(w, d, 0.72, 118, 0.5);
     let t = 0.04; for (let j = 0; t < 1.92; j++) { claw(w, d, t, 0.8 + 0.2 * t, w.rr(0.6, 1) * (j % 4 ? 0.8 : 1.1)); t += j % 4 === 3 ? w.rr(0.12, 0.2) : w.rr(0.045, 0.085); }
     w.add(d, w.norm(creak(w, 0.65, [[0, 9], [0.3, 27], [0.65, 12]], [[0, 0], [0.2, 1], [0.65, 0]], BEAM)), 1.95, 0.6); thump(w, d, 1.98, 92, 0.35); return d;                       // and a beam takes its weight
@@ -522,7 +541,6 @@
     const h2 = w.fil(n.slice(), 'bp', t => 840 + 760 * g(t), 12); w.env(h2, t => Math.pow(g(t), 3)); w.add(x, h2, 0, 2.2); const sn = w.fil(w.noise(S), 'bp', 2700, 0.45); w.env(sn, t => 0.35 + 0.65 * g(t)); w.add(x, sn, 0, 0.34); return w.loop(x, s);
   }, { loop: true, sr: LO });
   bake('lamp.out', 1, -34, w => { const d = w.z(0.9), n = w.fil(w.noise(0.35, 'pink'), 'bp', [[0, 1200], [0.35, 420]], 0.8); w.perc(n, 0.02, 0.3); w.add(d, n, 0, 1.2); w.crumb(d, 0, 2300, 2, 0.012, 0.5); for (const t of [0.24, 0.41, 0.68]) w.ring(d, t, 3400 + 300 * t, 0.06, 0.05); return d; });
-  bake('couch', 2, -35, (w, i) => { const d = w.z(1); w.add(d, w.norm(creak(w, 0.6, [[0, 30], [0.3, 54 + 8 * i], [0.6, 24]], [[0, 0], [0.2, 1], [0.6, 0]], BEAM)), 0, 0.5); w.bell(d, 0.12, 214, 0.12, [[1, 1, 0.5], [2.3, 0.6, 0.4], [3.9, 0.4, 0.3]]); const n = w.fil(w.noise(0.6, 'pink'), 'bp', 700, 0.8); w.env(n, t => Math.sin(Math.PI * t / 0.6)); return w.add(d, n, 0, 0.5); }, { sr: LO });      // somebody sits down
 
   /* ---- the clock, the morning */
   bake('strike', 1, -31, w => { const d = w.z(5); for (const [m, g, t] of [[0.5, 0.5, 4.2], [1, 0.8, 3], [1.19, 0.7, 2.2], [1.5, 0.35, 1.6], [2, 1, 1.5], [2.66, 0.35, 0.8], [3.01, 0.25, 0.6], [4.1, 0.12, 0.35]]) w.ring(d, 0, 208 * m, g, t, { a: 0.01 }); w.crumb(d, 0, 700, 0.8, 0.05, 0.5); w.comb(d, 211, 0.26, 0.6); return w.fil(d, 'lp', 1500, 0.6); }, { sr: LO });      // midnight, from a bell on the other side of the pond
@@ -575,8 +593,8 @@
   /** one of a sound's takes, never the one before */
   function pick(name) { const n = BAKE[name].n; if (n < 2) return 0; let i = Math.floor(Math.random() * (LAST[name] === undefined ? n : n - 1)); if (LAST[name] !== undefined && i >= LAST[name]) i++; return (LAST[name] = i); }
 
-  /* ---------------------------------------------------------- where things are (the cabin's own metres, night-gl.js), and what is between */
-  const AT = { door: [-2.5, 0], window: [2.5, 0], fire: [0, -2.05], shaft: [0, -2.2], table: [0, 1.85], clock: [0, -1.72] };
+  /* ---------------------------------------------------------- where things are (the cabin's own metres: x to the right, z away from the fire). The table is the bench by the door, behind him at the left: as near as his own ears need it, and what is between */
+  const AT = { door: [-2.5, 0], window: [2.5, 0], fire: [0, -2.05], shaft: [0, -2.2], table: [-0.95, 1.5], clock: [0, -1.72] };
   const WALL = { door: { gain: -15, hz: 480, leanGain: -1, leanHz: 4200 }, window: { gain: -9, hz: 1000, leanGain: -1, leanHz: 5600 } };      // from the room, and with your ear to it
   const RAD = Math.PI / 180, wrap = a => ((a + 540) % 360 + 360) % 360 - 180;
   const curve = (function () { const n = 2049, a = new Float32Array(n), T = 0.74, H = 0.12; for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, m = Math.abs(x); a[i] = Math.sign(x) * (m <= T ? m : T + H * Math.tanh((m - T) / H)); } return a; })();      // the last wall: straight up to -2.6 dBFS, and never over -1.3
@@ -760,15 +778,16 @@
     'night.dead': ['tab', 1, ONE('tab.dead')],
     'night.back': ['tab', 1, ONE('tab.back')],
     'night.low': ['tab', 1, ONE('tab.low')],
-    'night.face': ['beyond.door', 1, ONE('brace.tick')],
+    /* there: on your side of the wall, loud. lift: the tablet's hiss and the storm, and how much it goes over them */
+    'night.here': [o => (o.who === 'brace' ? 'door' : 'window'), 1, o => [[(o.who === 'brace' ? 'brace' : 'backup') + '.here', 0, 1]]],
+    'night.motor': ['door', 1, ONE('brace.motor')],
+    'night.rasp': ['window', 2, o => (o.n & 1 ? [['backup.breath', 0, 1]] : [['backup.glove', 0, 1]])],
     'night.turn': ['beyond.door', 1, ONE('brace.turn')],
     'night.jolt': ['door', 2, () => [['door.jolt', 0, some(0.8, 1)]]],
-    'night.glove': [o => (o.inside ? 'window' : 'beyond.window'), 1, ONE('backup.glove')],
     'night.knock': [o => (o.inside === false ? 'beyond.window' : 'window'), 3, () => [['backup.knock', 0, 0.55]]],
     'night.snow': ['fire', 2, () => [['snow.hiss', 0, 1.2], ['grit', 0.1, 0.8]]],
     'night.other': ['r2', 1, ONE('other')],
     'night.board': ['r1', 2, ONE('boards')],
-    'night.couch': ['r2', 1, ONE('couch')],
     'night.ice': ['out', 1, ONE('ice')],
     'night.lamp': ['me', 1, ONE('lamp.out')],
     'night.twelve': ['out', 1, () => strokes(12, 1.3)],
@@ -782,7 +801,7 @@
     /* the Brace, going away: the boards before the door, then the snow of the path */
     'night.pace': ['beyond.door', 4, o => { const n = clamp(o.near === undefined ? 1 : o.near, 0, 1), floor = n > 0.66; return [['brace.' + (floor ? 'board.' : 'snow.') + (o.long ? 'long' : 'short'), 0, floor ? 1.35 : 2 * dB(-13 * (1 - n)), -1, floor ? null : { lp: 900 * Math.pow(10, n) }]]; }],
     'night.shuffle': ['beyond.window', 2, o => { const n = clamp(o.near === undefined ? 1 : o.near, 0, 1), q = by(n), x = { lp: q.lp }, d = o.away ? [[0, 1], [0.5, 0.7], [1.05, 0.45]] : [[0, 0.8], [0.62, 1]]; return d.map(([t, g]) => ['backup.shuffle', t, g * q.g, -1, x]).concat([['backup.stick', 0.35, q.g, -1, x]]); }],
-    'night.pound': ['window', 2, o => (o.held ? [['backup.knock', 0, some(0.3, 0.45)], ['backup.rattle', 0.02, some(0.3, 0.5)]] : [['backup.knock', 0, 0.55], ['backup.knock', some(0.16, 0.21), 0.42], ['backup.rattle', 0.02, 0.45]])],
+    'night.pound': ['window', 2, o => (o.held ? [['backup.knock', 0, some(0.3, 0.45)], ['backup.rattle', 0.02, some(0.3, 0.5)]] : [['backup.knock', 0, 0.9], ['backup.knock', some(0.16, 0.21), 0.75], ['backup.rattle', 0.02, 0.75]])],
     'night.flinch': ['beyond.window', 1, () => [['backup.rattle', 0, 0.25, 1], ['backup.lean', 0.05, 1]]],
     'night.gear': ['shaft', 2, o => [['gear', 0, o.g === undefined ? 0.5 : o.g]]],
     'night.scrape': ['shaft', 2, o => [['grit', 0, o.g === undefined ? 1 : o.g]].concat(o.snow ? [['snow.hiss', 0.12, 0.7]] : [])],
@@ -858,9 +877,10 @@
   A.names = NAMES;
 
   /* ---------------------------------------------------------- the rules' night, heard: their state is where everything is, their events are what happens.
-     The Brace has no line here for coming nearer, for standing at the door, or for being ready: nothing may give it away */
+     The Brace has no line here for coming nearer or for being ready: nothing may give that away */
   function Follower(H) {
-    const HOLD = { backup: 'shutters', resurfacer: 'bellows' }, IDS = Object.keys(HOLD); let gone = 0, clock = 0, last = 0, pump = 0; const p = H.play, soon = (t, name, o) => p(name, Object.assign({ delay: t }, o));
+    const HOLD = { backup: 'shutters', resurfacer: 'bellows' }, IDS = Object.keys(HOLD); let gone = 0, clock = 0, last = 0, pump = 0, rasps = 0; const over_ = s => 1 + 0.6 * s.storm,       // over the storm
+       p = H.play, soon = (t, name, o) => p(name, Object.assign({ delay: t }, o));
     const SPAN = [0.25, 0.35, 0.35, 0.35], mic = s => s.tablet.up && !s.tablet.black && s.tablet.cam === 'cabin';
     /** something at the table: there, and through the tablet when the Cabin camera is on (a touch later, and its own pitch: a small speaker) */
     const table = (s, name, o, g) => { p(name, o); if (mic(s)) p(name, Object.assign({}, o, { mic: true, delay: 0.035, rate: (o && o.rate || 1) * 0.985, gain: g || 0.7 })); };
@@ -877,31 +897,36 @@
       lid: (e, s) => { if (e.open) table(s, 'night.lid', { gain: 1 + 0.3 * s.storm }, 0.5); }, loose: (e, s) => { soon(0.2, 'night.climb', { gain: 1 + 0.5 * s.storm }); },
       /* it is out: that is all this may say. The rules send none in the seconds before it comes (K.loose.mute) */
       creep: (e, s) => { p(e.kind === 'claw' ? 'night.claw' : 'night.pluck', { side: e.side, gain: 1 + s.storm }); },
-      /* the Brace: a tick when light falls on it. Then nothing, until it goes */
-      face: e => { if (e.on) p('night.face'); }, step: (e, s) => { if (e.away) p('night.pace', { near: e.near, long: e.long, gain: 1 + 0.7 * s.storm }); },
-      shuffle: e => p('night.shuffle', { near: Math.max(0.2, e.near), away: e.away }), drag: () => p('night.glove'), scrape: () => p('night.scrape'),
+      /* right there, and loud */
+      here: (e, s) => { rasps = 0; p('night.here', { who: e.id, gain: over_(s) }); }, motor: (e, s) => p('night.motor', { gain: over_(s) }), drag: (e, s) => p('night.rasp', { n: ++rasps, gain: over_(s) }),
+      step: (e, s) => { if (e.away) p('night.pace', { near: e.near, long: e.long, gain: 1 + 0.7 * s.storm }); },
+      shuffle: e => p('night.shuffle', { near: Math.max(0.2, e.near), away: e.away }), scrape: () => p('night.scrape'),
       engine: e => { if (e.away) { gone = clock + 3; H.figure('resurfacer', 'leave', { secs: 1.8, again: true }); } else p('night.gear', { g: 0.2 + 0.5 * e.near }); },
       push: e => p(e.id === 'brace' ? 'night.jolt' : e.id === 'backup' ? 'night.pound' : 'night.scrape', { held: true, snow: true }),
       alarm: (e, s) => p(e.id === 'backup' ? 'night.pound' : 'night.scrape', { snow: true, g: 1.25, gain: 1.15 + 0.5 * Math.max(s.storm, s.tablet.k) }),
       gone: (e, s) => { if (e.id === 'brace') p('night.turn', { gain: 1 + 0.7 * s.storm }); else if (e.how === 'lit') p('night.flinch'); },
       tablet: e => { if (e.what === 'up' || e.what === 'down') p('night.tablet', { down: e.what === 'down' }); else p(e.what === 'low' ? 'night.low' : e.what === 'dead' ? 'night.dead' : 'night.back'); },
       cam: () => p('night.camera'), seen: () => p('night.static'),
-      scare: e => { if (!e.on) return; if (e.kind === 'breath') p('night.other'); else if (e.kind === 'couch') p('night.couch', { gain: 1.8 }); else if (e.kind === 'mask') p('night.other', { gain: 0.6 }); else if (e.kind === 'extra') p('night.static', { gain: 0.7 }); },
+      scare: e => { if (e.on) p('night.board', { gain: 2.2, rate: e.kind === 'knock' ? 0.62 : 0.86 }); },
       hour: e => { if (e.hour > 0 && e.hour < 6) p('night.clock'); }, lamp: () => p('night.lamp'), strike: () => p('night.twelve'),
       won: () => { p('night.ring'); soon(4.3, 'night.win'); H.morning(); }
     };
+    /* whose sound an event is, for the two that are only heard where they come in */
+    const OF = { motor: 'brace', step: 'brace', drag: 'backup', shuffle: 'backup' }, TELLS = { here: 1, gone: 1, push: 1, alarm: 1 };
+    const heard = (N, e) => { const id = OF[e.name] || (TELLS[e.name] ? e.id : null); return !id || N.hears(id); };
     /** N: a night of the rules; ev: what its step gave; o: { yaw, at } of the camera, { steps: false } if the camera's own feet play night.step, { door } how far the door
         stands open once the night is won. After that only the ears are followed: what plays is the morning */
     return function (N, ev, o) {
       const s = N.S, y = s.you, E = H.W.ears, over = !!s.over; o = o || {}; const dt = Math.max(0, s.t < last ? 0 : Math.min(0.1, s.t - last)); last = s.t; clock += dt || 1 / 60;
       if (o.at) { E.x = o.at[0]; E.z = o.at[2]; } if (o.yaw !== undefined) E.yaw = o.yaw;
-      if (ev && ev.length) for (const e of ev) if (ON[e.name]) ON[e.name](e, s, o);
+      if (ev && ev.length) for (const e of ev) if (ON[e.name] && heard(N, e)) ON[e.name](e, s, o);
       if (over) { E.door = o.door || 0; E.atDoor = E.atWindow = E.shutters = E.tablet = E.hiss = E.near = E.wind = 0; return; }
       const lean = y.p * y.p * (3 - 2 * y.p); E.atDoor = y.spot === 'door' ? lean : 0; E.atWindow = y.spot === 'window' ? lean : 0; E.wind = y.hold === 'wind' ? 1 : 0; E.wound = s.wound;
       E.door = y.at === 'door' ? y.open : 0; E.shutters = y.hold === 'shutters' ? 1 : 0; E.tablet = s.tablet.k; E.hiss = s.tablet.black ? 0 : s.tablet.k; E.near = N.dread(); E.storm = s.storm; E.fire = s.fire;
       for (const id of IDS) {
         const f = s[id]; let w = null;
-        if (f.there) w = y.hold === HOLD[id] ? 'push' : f.last > 0 ? 'last' : id === 'backup' ? 'window' : 'chimney';
+        if (!N.hears(id)) w = null;
+        else if (f.there) w = y.hold === HOLD[id] ? 'push' : f.last > 0 ? 'last' : id === 'backup' ? 'window' : 'chimney';
         else if (id === 'resurfacer' && f.level > 0) w = f.place === 'roof' ? 'roof' : 'rink';
         if (id === 'resurfacer' && !f.there && clock < gone) continue;
         H.figure(id, w, { near: id === 'resurfacer' ? (f.there ? clamp(0.6 + f.since * 0.12, 0, 1) : f.place === 'roof' ? 0.6 : 0.12) : 1, led: true });

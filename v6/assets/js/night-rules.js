@@ -1,7 +1,7 @@
 'use strict';
-/* v6 · night-rules.js: the rules of Night Shift (round twelve). Pure: no page, no drawing, no sound, no clock of its own.
+/* v6 · night-rules.js: the rules of Night Shift (rounds twelve and thirteen). Pure: no page, no drawing, no sound, no clock of its own.
    V6.night.rules. The same seed and the same presses give the same night, to the step. The rules in plain words, every number and
-   why it is what it is: notes/round-twelve/night.md. The simulated players the numbers were found with: notes/round-twelve/night-sim.mjs.
+   why it is what it is: notes/round-twelve/night.md, and what changed since: notes/round-thirteen/plan.md. The simulated players: notes/round-thirteen/night-sim.mjs.
    Change a number in K, MAIN or CURVE only together with a run of those players.
 
    ==== 1. A NIGHT
@@ -14,11 +14,12 @@
      const ev = N.step(1 / 60)      one step; gives back what happened since the step before, presses included: a list of { name, t, ... }. Section 4.
                                     Use it before the next step (the list is used again). Always step by K.STEP; to pause, don't step.
      N.S                       the state. Read it, never write it. Section 3.
-     N.near(id)                0 .. 1 how close that one is to getting you, as far as you may know it: always 0 for the Brace, and the same number all the time
-                               for the Case once it is loose.   N.dread()  0 .. 1 all of them together: the drone. It never gives the Brace away.
+     N.near(id)                0 .. 1 how close that one is to getting you, as far as you may know it: 0 for the Brace and the Backup unless you stand where they come in, and
+                               the same number all the time for the Case once it is loose.   N.dread()  0 .. 1 all of them together: the drone. It gives neither of those two away.
+     N.hears(id)               may anything of this one be heard now? The Brace only at the door, the Backup only at the window, and never from under the tablet. The other two: always.
      N.loud(id)                0 .. 1 how loud it is where you stand, right now, the storm and the tablet's hiss counted in. For "Visual cues", too: a mark at
-                               SIDE[id] ('left' 'right' 'front' 'back'), as strong as this; S[id].last > 0 makes it the urgent one. The Brace: 0, but for the few
-                               seconds in which it walks away. The loose Case: only for a second after each of its small sounds.
+                               SIDE[id] ('left' 'right' 'front' 'back'), as strong as this; S[id].last > 0 makes it the urgent one. The Brace
+                               and the Backup are 0 unless N.hears(id); there they are loud. The loose Case: only for a second after each of its small sounds.
      N.does()                  what "use" would do here and now: 'door' | 'shutters' | 'log' | 'bellows' | 'wind' | null
      rules.time(t)             { h, m, text, face } of a moment of the night (t in s; below 0 it is still before midnight). It is only ever told by the hour: '3 a.m.', on a clock '3 AM'
 
@@ -29,7 +30,7 @@
      'use', true | false       true when it goes down, false when it comes up. At a place it holds the thing there. With the tablet up and the Cabin camera on it
                                winds the metronome. In the last steps of a walk it counts from the moment you arrive. With mods.once only true matters: it
                                takes hold, and again lets go (or it is over by itself).
-     'beam', true | false      the flashlight. Without it there's nothing to see outside. "use" goes before it. (Held with mods.once, too: give true and false
+     'beam', true | false      the flashlight. It shows the path, or the snow in front of the window, and with somebody right there it's over at once. "use" goes before it. (Held with mods.once, too: give true and false
                                from a key that toggles.)
      'tablet', true | false | undefined (the other one)          up or down. Asked for at a place or on a walk, he goes back to the middle first, and it comes up
                                when he is there; any other walk calls that off.
@@ -49,15 +50,15 @@
      fire 0 .. 1    K.stone is where a fire is low    wound 0 .. 1    bpm    swing -1 .. 1 the pendulum (0 when it has stopped)
      backup   place 'net' 'ice' 'snow' 'glass'       brace   place 'stand' 'floor' 'path' 'door'        resurfacer   place 'rink' 'roof' 'chimney'
               each: i (0 is home), there (at the last place), since: s in this place, wait: s left before it comes nearer (so since / (since + wait) is how far along the
-              path it is), held, need (s), lit 0 .. 1 of the light it takes to send it back, isLit, glare (s of light on the Backup at the glass), level (its speed in this hour, 1 to 21; it isn't the
+              path it is), held, need (s), lit 0 .. 1 of the light it takes to send it back, isLit, level (its speed in this hour, 1 to 21; it isn't the
               dial), pose (the name of the figure's pose there). On Path the Brace stands still for K.shy.brace s from when that camera first shows it there
-     backup, resurfacer    last: s left of its last chance (0: none), lastOf, bold (how many last chances it has had without being sent off before one: each leaves you less time to spare)
-     brace    ready: it will come in behind you if you arrive at the window or the fire (nothing tells you)        faced: light falls on it right outside the door
+     backup, resurfacer    last: s left of its last chance (0: none), lastOf, bold (only the Resurfacer: how many last chances it has had without being sent off before one. Each leaves you less time to spare)
+     brace    ready: it will come in behind you if you arrive at the window or the fire (nothing tells you when; that it's there you only hear at the door)
      case     place 'shut' | 'loose'      strings 0 .. 4 of them gone (they snap before the lid opens)       out 0 .. 1 while it climbs off the table, then 1
               hide: null | 'cabin' | 'lab' | 'path' | 'roof' | 'pond': the camera it hides on       watched: that camera shows it right now
               (there is false and last is 0 for good, so code that asks all four gets an answer)
      sees     what the tablet shows right now: { backup, brace, resurfacer, case } true or false. The Path camera shows the Brace on the path and at the door.
-     scare    null | 'couch' | 'extra' (both on the Cabin camera, from the moment it comes on until you leave it) | 'mask' | 'breath'      a small one is on now
+     scare    null | 'knock' | 'creak'      a small one is on now: only ever a sound from the walls. The pictures never show anybody who isn't there
      lesson   null, or the tutorial's step: section 5
 
    ==== 4. WHAT HAPPENS        (events; near 0 .. 1 is how close the sound is)
@@ -70,14 +71,15 @@
                    hide { cam, from }  it hides somewhere else now (from: null the first time)
                    creep { cam, kind: 'pluck' | 'claw', side: -1 .. 1 }  one of its small sounds, from anywhere. It says that it is out, never when it comes:
                          there is none in the last K.loose.mute s before that
-     a figure      moved { id, from, to, near, back }   for the pictures; for the ears only the ones below. The Brace makes NO sound when it comes nearer
+     a figure      moved { id, from, to, near, back }   for the pictures; for the ears only the ones below. The Brace makes no sound on its way, only once it is there
                    seen { id, cam }  it moved in the camera you look at: the picture jumps         lit { id, on }  light on it
-                   face { on }  light falls on the Brace in the doorway, face to face. It doesn't move
+                   here { id }  the Brace or the Backup has just come to the door or the glass. This and every other sound of those two is for N.hears(id) only
                    gone { id, how: 'held' | 'lit' | 'hot' }  sent home
      last chances  last { id, secs }   safe { id }  met   alarm { id, n }  again and again in it        only the Backup and the Resurfacer have them
      its sounds    step { near, long, away: true }  the Brace WALKING AWAY, one foot a time: long, short, long, short. It has no other steps
+                   motor                            the Brace in the doorway: its motors and its joints, loud, again and again
                    shuffle { near, away }           the Backup's gear
-                   drag                             a glove over the glass
+                   drag                             a glove over the glass, and its breath: loud, again and again
                    engine { near, place, away }     the Resurfacer has come nearer or gone (its hum is near('resurfacer') all the time)
                    scrape                           the auger in the chimney
                    push { id }                      while you hold it back: the door jumps, the shutters knock, the engine strains
@@ -85,8 +87,8 @@
      small ones    scare { kind, on }
      the tutorial  say { step, text, done }   oops { id, why, text }   lamp   strike   midnight
      Who lets you know by ear also shows it, quietly: the Backup's breath on the glass, two dim lights and falling soot in the chimney, the pendulum and the
-     gauge on the Cabin camera. The Brace is only to be seen: on Path, and by the flashlight in the doorway. It's too dark outside to see anybody without that.
-     why: brace 'left' · backup 'lit' 'early' 'late' · resurfacer 'early' 'late' · case 'loose'
+     gauge on the Cabin camera. The Brace and the Backup can't be heard from anywhere but the door and the window. They're on the cameras, and in the flashlight while they're still on their way.
+     why: brace 'left' 'lit' · backup 'lit' 'early' 'late' · resurfacer 'early' 'late' · case 'loose'
 
    ==== 5. THE TUTORIAL        const T = rules.tutorial({ seed, mods, say: { touch: true } });
      say: { touch } for fingers, { keys } for somebody who walks with the arrow keys, neither for the mouse; { once } comes from mods.
@@ -107,12 +109,11 @@
     walk: { door: 0.95, window: 0.95, fire: 0.75 },             // s from the middle, and back: first he turns, then he runs (TURN of it, night-px.js)
     buffer: 0.5,                                                // s a direction pressed with your hands full is remembered
     crack: { door: 0.1, window: 0.1 },                          // s until the beam is out there
-    glare: 0.4,                                                 // s of light on the Backup at the glass until it comes in: a flash as short as that shows it, and you get away with it
     grip: 0.5,                                                  // s from the start of a hold in which you may still let go of it: it hasn't leaned on it yet
     slid: 1.2,                                                  // the same when your hand went from a log to the bellows by itself, because the key was still down
     slip: 0.35,                                                 // s your grip may slip while you hold somebody back
     almost: 0.25,                                               // s before the end of a hold from which letting go is forgiven
-    fresh: 0.8,                                                 // s after the Backup came to the glass in which nothing you do about it is a mistake yet
+    fresh: 0.8,                                                 // s after the Backup came to the glass in which letting go of the shutters is no mistake yet. The light always is one
 
     /* the tablet */
     tablet: { rise: 0.3, charge: 12, back: 0.5, dead: 8, low: 0.25 },  // s up and down; s of picture; share of that speed it charges at (24 s for all of it); s black; share it warns at
@@ -155,6 +156,7 @@
        only turns it round */
     after: { lit: { to: 0, rest: [9, 14] }, held: { to: 1, rest: [1, 2.5] }, resurfacer: { to: 0, rest: [4, 6] }, brace: { lit: { to: 0, rest: [20, 28] }, held: { to: 1, rest: [0, 0.4] } } },
     shy: { backup: 7, brace: 8 },                               // s the Backup stays where it is after a camera was on it: it can't tell when you stopped watching. And s the Brace stands still on the path from when the Path camera first shows it there
+    hums: [1.1, 1.7],                                           // s between two sounds of the Brace's motors in the doorway
     push: [1.8, 2.6],                                           // s of holding before it first pushes back
     most: 21, alone: { backup: 28, brace: 27, case: 15, resurfacer: 28 },       // no level counts for more than this; and when the other three are asleep
 
@@ -164,12 +166,12 @@
 
     /* the Brace at the door: s until it is ready, by the hour, give or take `vary`, and a level more or less than 10 changes it by `per`. grace: s after that in
        which no last chance starts, so there's time to clear the door. after: s after a last chance in which it doesn't get ready */
-    brace: { ready: [9, 7, 5.5, 4.5, 4, 3.5], vary: 0.3, per: 0.02, least: 0.5, grace: 8, linger: 4, after: 3 },
+    brace: { ready: [9, 7, 5.5, 4.5, 4, 3.6], vary: 0.3, per: 0.02, least: 0.5, grace: 8, linger: 4, after: 3 },
 
     /* there: how long the other two wait before their last chance starts, and how long that is. At level 10; a level more or less changes it by `per` */
-    waits: { by: [9, 8, 7, 6, 5, 4.5], vary: 0.2, per: 0.03, least: 0.6, backup: 1, resurfacer: 0.5 },
+    waits: { by: [9, 8, 7, 6, 5, 4.5], vary: 0.2, per: 0.03, least: 0.6, backup: 3.2, resurfacer: 0.5 },          // the Backup waits long: you only know about it once you've been to the window or the pond's camera
     last: { by: [4.2, 4, 3.8, 3.6, 3.5, 3.4], per: 0.015, backup: 1, resurfacer: 0.9 },
-    /* they get bolder: every last chance it comes to makes the next one of the same figure shorter (times this), but never under `least` s. Sending it off
+    /* the Resurfacer gets bolder: every last chance it comes to makes the next one of the same figure shorter (times this), but never under `least` s. Sending it off
        before that takes one of these back, and light or a high fire takes them all back */
     bolder: 0.8, least: 1.25,
     /* fairness: a last chance only starts when it can be met, after whatever you must finish first and together with the other one. This is what is left over for
@@ -190,7 +192,7 @@
   const MAIN = {
     backup: [7.5, 11, 13.5, 14, 14.5, 15],
     brace: [9, 13.5, 16, 17, 18, 18.5],
-    case: [7.5, 10.5, 11.5, 12.5, 13, 13],
+    case: [7.5, 10, 11, 11.5, 12, 12],
     resurfacer: [8, 11.5, 14, 14.5, 15, 15.5]
   };
   /* a custom night: the dial times this */
@@ -201,7 +203,7 @@
   const PLACES = ['middle', 'door', 'window', 'fire'];
   const CAMS = ['pond', 'path', 'lab', 'roof', 'cabin'];
   const WAY = { backup: ['net', 'ice', 'snow', 'glass'], brace: ['stand', 'floor', 'path', 'door'], resurfacer: ['rink', 'roof', 'chimney'], case: ['shut', 'loose'] };
-  const POSE = {                                                 // the names night-set.js and the figures use: the Brace's 'lab' is on its stand, its 'stand' is off it
+  const POSE = {                                                 // the names the pictures and the figures use: the Brace's 'lab' is on its stand, its 'stand' is off it
     backup: { net: 'net', ice: 'ice', snow: 'path', glass: 'glass' }, brace: { stand: 'lab', floor: 'stand', path: 'path', door: 'door' },
     resurfacer: { rink: 'rink', roof: 'roof', chimney: 'chimney' }, case: { shut: 'shut', loose: 'loose' }
   };
@@ -248,7 +250,7 @@
 
     const one = id => ({
       id, i: 0, place: WAY[id][0], pose: POSE[id][WAY[id][0]], level: 0, since: 0, wait: 0, there: false, patience: 0, last: 0, lastOf: 0, need: 0, held: 0, slip: 0, lit: 0,
-      isLit: false, shy: 0, bold: 0, grip: 0, sound: 0, glare: 0, pushes: 0, n: 0, visits: 0, lasts: 0, mercy: 0
+      isLit: false, shy: 0, bold: 0, grip: 0, sound: 0, pushes: 0, n: 0, visits: 0, lasts: 0, mercy: 0
     });
     const S = {
       seed, main: !dials, dials, mods, t: 0, len: K.hours * K.hourSecs, hour: 0, part: 0, storm: 0, hush: false, over: null,
@@ -256,7 +258,7 @@
       you: { at: 'middle', spot: 'fire', p: 0, goal: 'middle', use: false, hold: null, held: 0, done: 0, beam: false, open: 1, lightFor: 0, next: null, nextFor: 0, lift: false, still: 0, grip: 0 },
       tablet: { up: false, want: false, k: 0, cam: 'pond', charge: 1, dead: 0, black: false, warned: false },
       fire: K.fire, wound: K.wound, bpm: 0, swing: 0,
-      backup: one('backup'), brace: Object.assign(one('brace'), { ready: false, readyIn: 0, readyFor: 0, faced: false }),
+      backup: one('backup'), brace: Object.assign(one('brace'), { ready: false, readyIn: 0, readyFor: 0 }),
       case: Object.assign(one('case'), { strings: 0, stopped: 0, out: 0, hide: null, watched: false, move: 0, comes: 0, creep: 0, heard: 0 }), resurfacer: one('resurfacer'),
       sees: { backup: false, brace: false, resurfacer: false, case: false }, scare: null, lesson: null
     };
@@ -302,6 +304,8 @@
       emit('there', { place });
       /* the one way the Brace gets you: it was ready, and you turned your back on the door */
       if (B.ready && (place === 'window' || place === 'fire')) caught(B, 'left');
+      /* whoever is there can be heard from here on, and doesn't make you wait for it */
+      const f = place === 'door' ? B : place === 'window' ? S.backup : null; if (f && f.there) f.sound = Math.min(f.sound, 0.1);
     }
     function walk(dt) {
       if (you.at === you.goal) { you.still += dt; return; }
@@ -446,14 +450,13 @@
       S.over = { won: false, by: f.id, why, at: where(), t: S.t, hour: S.hour };
       emit('caught', { id: f.id, why, at: S.over.at });
     }
-    function unface() { if (B.faced) { B.faced = false; emit('face', { on: false }); } }
     function put(f, i) {                                        // it is somewhere else now
       const from = f.place, was = f.i;
       if (S.sees[f.id]) emit('seen', { id: f.id, cam: tab.cam });
-      f.i = i; f.place = WAY[f.id][i]; f.pose = POSE[f.id][f.place]; f.since = 0; f.lit = 0; f.held = 0; f.slip = 0; f.last = 0; f.sound = 0; f.n = 0; f.pushes = 0; f.mercy = 0; f.glare = 0;
+      f.i = i; f.place = WAY[f.id][i]; f.pose = POSE[f.id][f.place]; f.since = 0; f.lit = 0; f.held = 0; f.slip = 0; f.last = 0; f.sound = 0; f.n = 0; f.pushes = 0; f.mercy = 0;
       if (f.isLit) { f.isLit = false; emit('lit', { id: f.id, on: false }); }
       f.there = f.id !== 'case' && i === WAY[f.id].length - 1;
-      if (f === B) { unface(); B.shy = 0; B.ready = false; B.readyFor = 0; B.readyIn = f.there ? K.brace.ready[S.hour] * give(K.brace.vary) * EASY.waits * Math.max(K.brace.least, 1 - K.brace.per * (f.level - 10)) : 0; }
+      if (f === B) { B.shy = 0; B.ready = false; B.readyFor = 0; B.readyIn = f.there ? K.brace.ready[S.hour] * give(K.brace.vary) * EASY.waits * Math.max(K.brace.least, 1 - K.brace.per * (f.level - 10)) : 0; }
       emit('moved', { id: f.id, from, to: f.place, near: f === C ? 1 : NEAR[f.place], back: i < was });
       if (f.there) { f.visits++; f.need = draw(K.need[f.id]); }
       look();
@@ -461,7 +464,8 @@
     }
     function forward(f) {
       put(f, f.i + 1);
-      if (f === B) { legs.left = 0; f.wait = f.there ? 0 : stay(f); return; }                       // not a sound
+      if (f !== S.resurfacer && f.there) { f.sound = 0.9; emit('here', { id: f.id }); }
+      if (f === B) { legs.left = 0; f.wait = f.there ? 0 : stay(f); if (f.there) notable(); return; }          // not a sound on its way
       if (f.i > (f.id === 'resurfacer' ? 0 : 1)) notable();
       if (f.id === 'backup') emit('shuffle', { near: [0, 0.2, 0.5, 0.9][f.i], away: false });
       else {
@@ -471,7 +475,7 @@
       if (f.there) {
         f.patience = K.waits.by[S.hour] * K.waits[f.id] * EASY.waits * give(K.waits.vary) * Math.max(K.waits.least, 1 - K.waits.per * (f.level - 10));
         if (f.id === 'resurfacer' && S.fire <= 0) f.patience *= 0.4;
-        f.sound = 0.35; f.wait = 0;
+        if (f.id === 'resurfacer') f.sound = 0.35; f.wait = 0;
       } else f.wait = stay(f);
     }
     function home(f, how) {
@@ -514,6 +518,8 @@
     /** the Brace, right outside the door. It waits. After a while it is ready, and nothing says so. Letting go of the door costs you the time, and that's all */
     function behind(dt) {
       if (you.hold === 'door') { leaning(B, dt); return; }
+      B.sound -= dt;
+      if (B.sound <= 0) { B.sound = draw(K.hums); emit('motor'); }
       if (B.held > 0) {
         B.slip += dt;
         if (B.slip < K.slip) return;
@@ -557,7 +563,7 @@
         if (secs) lastOf(f, secs); else f.patience = 0.05;                                         // asked again 20 times a second
       }
     }
-    function lastOf(f, secs) { f.last = f.lastOf = secs; f.lasts++; f.bold++; f.n = 0; f.sound = 0; notable(); emit('last', { id: f.id, secs }); }
+    function lastOf(f, secs) { f.last = f.lastOf = secs; f.lasts++; if (f.id === 'resurfacer') f.bold++; f.n = 0; f.sound = 0; notable(); emit('last', { id: f.id, secs }); }
     /** what a last chance sounds like, again and again */
     function calls(f, dt) { f.sound -= dt; if (f.sound <= 0) { f.sound = 0.55; emit('alarm', { id: f.id, n: ++f.n }); } }
     function quietSounds(f, dt) {
@@ -573,9 +579,8 @@
       const at = you.at, out = you.beam && !you.hold && tab.k === 0 && (at === 'door' || at === 'window'), f = at === 'door' ? B : S.backup;
       if (out) you.lightFor += dt; else you.lightFor = 0;
       you.open = you.hold === 'door' ? Math.max(0, you.open - dt / 0.14) : Math.min(1, you.open + dt / 0.45);
-      const on = out && you.lightFor >= K.crack[at];
-      if (on && at === 'door' && B.there) { if (!B.faced) { B.faced = true; emit('face', { on: true }); } } else unface();
-      if (on && at === 'window' && f.there) { if (f.since > K.fresh) f.glare += dt; if (f.glare >= K.glare) { caught(f, 'lit'); f.glare = 0; return; } } else S.backup.glare = Math.max(0, S.backup.glare - dt / 3);
+      const on = out && you.lightFor >= K.crack[at] && (at !== 'door' || you.open >= 0.7);      // at the door he has to have his head out
+      if (on && f.there) { caught(f, 'lit'); return; }            // right there: the first of the light is enough
       const hit = on && !f.there && (f === B ? f.place === 'path' : f.i > 0);
       for (let i = 0; i < 2; i++) {
         const g = i ? S.backup : B, h = hit && g === f;
@@ -627,25 +632,19 @@
     }
 
     /* ------------------------------------------------------- the small ones */
-    const deck = ['couch', 'mask', 'extra', 'breath'];
+    const deck = ['knock', 'creak', 'knock', 'creak'];
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     let scareAt = draw(K.scares.first), scareFor = 0;
+    /** a knock or a creak in the walls, and only when nobody is there: it must never be taken for one of them */
     function small(dt) {
-      const k = S.scare, cabin = shows() && tab.cam === 'cabin';
-      if (k) {
-        scareFor -= dt;
-        if (k === 'couch' || k === 'extra' ? !cabin : scareFor <= 0 || (k === 'mask' && (you.at !== 'middle' || S.backup.i > 1))) { S.scare = null; emit('scare', { kind: k, on: false }); }
-        return;
-      }
+      if (S.scare) { scareFor -= dt; if (scareFor <= 0) { const k = S.scare; S.scare = null; emit('scare', { kind: k, on: false }); } return; }
       if (!deck.length) return;
       scareAt -= dt;
       if (scareAt > 0) return;
-      if (scareAt < -K.scares.wait) { deck.push(deck.shift()); scareAt = 0; if (S.t > S.len - 20) deck.length = 0; return; }        // its moment never came: another one
-      if (anyLast()) return;
-      const n = deck[0], idle = you.still > 0.7 && tab.k === 0 && !you.hold;
-      if (!(n === 'couch' || n === 'extra' ? cabin && camFor <= dt * 1.5 : n === 'mask' ? idle && you.at === 'middle' && S.backup.i < 2 : idle && (you.at === 'middle' || you.at === 'window'))) return;
-      deck.shift(); S.scare = n; scareAt = draw(K.scares.every); scareFor = n === 'mask' ? 0.7 : 1.7;
-      emit('scare', { kind: n, on: true });
+      if (scareAt < -K.scares.wait) { scareAt = K.scares.wait; if (S.t > S.len - 20) deck.length = 0; return; }        // its moment never came
+      if (anyLast() || B.there || S.backup.there || S.resurfacer.there || you.still <= 0.7 || tab.k > 0 || you.hold || you.at !== 'middle') return;
+      S.scare = deck.shift(); scareAt = draw(K.scares.every); scareFor = 1.7;
+      emit('scare', { kind: S.scare, on: true });
     }
 
     /* ------------------------------------------------------- one step */
@@ -759,21 +758,26 @@
       return out;
     }
 
+    /** the Brace is only heard at the door and the Backup only at the window */
+    const hears = id => (id !== 'brace' && id !== 'backup') || (you.at === COMES_TO[id] && tab.k === 0);
     function near(id) {
-      if (id === 'brace') return 0;                             // nothing may give it away
+      if (!hears(id)) return 0;                                 // nothing may give them away
+      if (id === 'brace') return B.there ? NEAR.door : 0;
       if (id === 'case') return C.i ? 0.7 : C.level > 0 && S.wound < K.slow ? 0.7 * (1 - S.wound / K.slow) : 0;
       const f = S[id];
       return f.last > 0 ? 1 : NEAR[f.place];
     }
     const dread = () => 1 - (1 - 0.9 * near('backup')) * (1 - 0.9 * near('case')) * (1 - 0.9 * near('resurfacer'));
     function loud(id) {
+      if (!hears(id)) return 0;
       const f = S[id], here = HEARD[where()][COMES_TO[id]];
-      if (f.last > 0) return Math.max(0.75, here);              // last chances are heard everywhere
+      if (f.last > 0) return Math.max(0.75, here);              // the Resurfacer's last chance is heard everywhere
+      if (f.there && f !== S.resurfacer) return 1;
       const own = id === 'brace' ? (legs.left > 0 ? 0.8 * legs.left / legs.of : 0) : id === 'case' ? (C.i ? 0.7 * Math.min(1, C.heard) : C.stopped ? 1 : 0.8)
         : f.there ? 0.7 : id === 'backup' ? [0, 0.08, 0.25][f.i] : [0.08, 0.5][f.i];
       return own * here * (tab.k > 0 ? HISS : 1) * (1 - (1 - STORMY) * S.storm);
     }
-    return { S, press, step, near, dread, loud, does, walkTo, clock, put: (id, i) => put(S[id], i), emit, forward: id => forward(S[id]), over: () => S.over };
+    return { S, press, step, near, hears, dread, loud, does, walkTo, clock, put: (id, i) => put(S[id], i), emit, forward: id => forward(S[id]), over: () => S.over };
   }
 
   /* ==================================================================== THE WORDS */
@@ -833,11 +837,11 @@
   const TUTORIAL = [
     { id: 'clock', say: 'It\'s almost midnight. When the clock over the fire says 12 AM, four of my own things will come for you.', secs: 5, set: { fire: 0.4, wound: 0.3 } },
     { id: 'door', say: '{Door}.', put: { brace: 'path' }, may: ['door'], want: ['there', 'door'], pause: 0.4 },
-    { id: 'path', say: 'The latch is broken, so the door never stays shut. {Light} to see who\'s out there.', may: ['beam'], want: ['gone', 'brace'], pause: 0.9 },
-    { id: 'hold', say: 'That was the Brace, my knee exoskeleton, and it\'s already back in the doorway. {Shut} to keep the door shut until you hear it walk away.', put: { brace: 'path' }, come: ['brace', 0.1], need: 2, may: ['use', 'beam'], want: ['gone', 'brace'], pause: 0.5,
-      wrong: { early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
+    { id: 'path', say: 'The latch is broken, so the door never stays shut. If it\'s quiet outside, {light} to see who\'s out there.', may: ['beam'], want: ['gone', 'brace'], pause: 0.9 },
+    { id: 'hold', say: 'That was the Brace, my knee exoskeleton, and it\'s already back. Those are its motors, right outside, and light would let it in. {Shut} to keep the door shut until it walks away.', put: { brace: 'path' }, come: ['brace', 0.1], need: 2, may: ['use', 'beam'], want: ['gone', 'brace'], pause: 0.5,
+      wrong: { lit: 'Leave the light off, it\'s right there. {Shut} to keep the door shut.', early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
     { id: 'window', say: '{Window}.', put: { backup: 'snow' }, may: ['middle', 'window'], want: ['there', 'window'], pause: 0.4 },
-    { id: 'snow', say: 'The Backup is my goalie gear, and it\'s too dark to see it coming. {Shine} for two seconds to send it back.', may: ['beam'], want: ['gone', 'backup'], pause: 0.6 },
+    { id: 'snow', say: 'The Backup is my goalie gear, and it\'s too dark to see it coming. Listen first. If the glass is quiet, {shine} for two seconds to send it back.', may: ['beam'], want: ['gone', 'backup'], pause: 0.6 },
     { id: 'glass', say: 'Now it\'s breathing on the glass, and light would bring it in. {Cover} to close the shutters until the pounding stops.', put: { backup: 'snow' }, come: ['backup', 0.3], need: 2, may: ['use', 'beam'], want: ['gone', 'backup'], pause: 0.5,
       wrong: { lit: 'Leave the light off, it\'s right there. {Cover} to close the shutters.', early: 'That was too soon. Don\'t let go until the pounding stops.' } },
     { id: 'fire', say: '{Fire}.', may: ['middle', 'fire'], want: ['there', 'fire'], pause: 0.3 },
@@ -845,14 +849,14 @@
     { id: 'chimney', say: 'When it\'s low, the Resurfacer comes down the chimney. {Hold} to work the bellows until its engine is gone.', put: { resurfacer: 'roof' }, come: ['resurfacer', 0.1], need: 2.1, may: ['use'], want: ['gone', 'resurfacer'], pause: 0.5,
       wrong: { early: 'That was too soon. Don\'t stop until the engine is gone.' } },
     { id: 'tablet', say: '{Lift}.', put: { brace: 'door' }, may: ['middle', 'tablet up'], want: ['tablet', 'up'], pause: 0.5 },
-    { id: 'silent', say: 'You won\'t hear the Brace coming, so look for it on the cameras. {Path}.', may: ['cam'], want: ['cam', 'path'], pause: 0.5 },
-    { id: 'behind', say: 'It\'s in the doorway again. If you go to the window or the fire now, it can come in behind you.', secs: 5, may: ['cam'] },
+    { id: 'silent', say: 'You can\'t hear the Brace from here, only at the door, so look for it on the cameras. {Path}.', may: ['cam'], want: ['cam', 'path'], pause: 0.5 },
+    { id: 'behind', say: 'It\'s at the door again. If you go to the window or the fire now, it can come in behind you.', secs: 5, may: ['cam'] },
     { id: 'cabin', say: 'The metronome behind you keeps my viola case shut. {Cabin}.', may: ['cam'], want: ['cam', 'cabin'], pause: 0.5 },
     { id: 'wind', say: '{Wind} to wind it up. If it stops, the Case gets out, hides, and comes for you.', may: ['use'], want: ['wound'], pause: 0.5 },
     { id: 'lower', say: 'The tablet lasts {charge} seconds and charges while it\'s down. {Lower} to put it down.', may: ['cam', 'use', 'tablet down'], want: ['tablet', 'down'], pause: 0.4 },
-    { id: 'last', say: 'The Brace is still in the doorway. {Again}, and hold the door shut.', need: 1.6, may: ['door', 'use', 'beam'], want: ['gone', 'brace'], pause: 0.6,
-      wrong: { early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
-    { id: 'ready', say: 'Pounding on the glass or an engine in the chimney is your last warning. Don\'t let any of the four get you before 6 a.m.', secs: 5.6 }
+    { id: 'last', say: 'The Brace is still at the door. {Again}, and hold the door shut.', need: 1.6, may: ['door', 'use', 'beam'], want: ['gone', 'brace'], pause: 0.6,
+      wrong: { lit: 'Leave the light off, it\'s right there. {Shut} to keep the door shut.', early: 'It\'s still there. {Shut} to keep the door shut, and don\'t let go until it walks away.' } },
+    { id: 'ready', say: 'You only hear the Backup at the window, too, so keep going back to check. Don\'t let any of the four get you before 6 a.m.', secs: 5.6 }
   ];
   const ENDING = { lamp: 0.9, strike: 2 };                    // s in the dark before the clock strikes; s from there to midnight
 

@@ -64,6 +64,7 @@
        window(win, mode, o)          optional: the frame has filled its window (title, pause, over) and is about to show it:
                                      the game may write its own things into it. Gives back what gets the focus, or nothing
        escape()                      optional: Esc in one of the windows. true: the game has closed a page of its own
+       pausable()                    optional: false while the game can't be paused, whoever asks (a key, a button, another window in front)
      }
      api = {
        area           { x, y, w, h } in art px: the stage minus the HUD, the bar and the buttons
@@ -455,7 +456,7 @@
       score = 0; showScore(); showWin();
     }
     function pause(quiet) {
-      if (mode !== 'play') return;
+      if (mode !== 'play' || call('pausable') === false) return;
       mode = 'pause'; releaseAll(); dropPress(); showWin({ quiet: quiet === true });
       sfx('game.pause');
     }

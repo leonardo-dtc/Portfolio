@@ -14,13 +14,12 @@
    sound key sits at the end of the tabs (V6.sound, sound.js).
 
    STATE AND URL
-     V6.state = { world, archive, sky, motion, night3, view, topic, entry, game, look, me, place }
+     V6.state = { world, archive, sky, motion, view, topic, entry, game, look, me, place }
        world    'pond' (the Trail and the Kit are retired: dev/retired; an old
                 link to them opens the pond)
        archive  'logbook' | 'strata' | 'chest'
        sky      'now' | 'night' | 'dusk' | 'day'      ('now' = Groton's clock, rechecked every minute)
        motion   'on' | 'off'                          (V6.motion is the boolean)
-       night3   'pixel' | '3d'                        the picture of Night Shift, ?shift= in the URL (night-game.js)
        view     'home' | 'topics' | 'archive' | 'games'
        topic    a topic key or null (topics and archive views only)
        entry    an entry index or null (the entry page is open while it is set);
@@ -34,7 +33,7 @@
        look     the character's look code (V6.DEFAULT_LOOK unless chosen; '' is
                 round one's look), see V6.setLook
        me       true while his own page is open (#me)
-     URL  /v6/?world=pond&archive=strata&sky=now&motion=on&shift=3d&look=...#topics/music:arrangement
+     URL  /v6/?world=pond&archive=strata&sky=now&motion=on&look=...#topics/music:arrangement
        In the hash an entry is written by its slug (data.js); old slugs and
        numeric links still work (V6.data.find), and #log/<slug> opens that entry's page over the archive.
        #games is the games to choose from, #games/<id> one game.
@@ -203,7 +202,7 @@
   const userRecent = () => performance.now() - lastInput < 1200;
 
   /* --------------------------------------------------------------- state */
-  const state = V6.state = { world: DEFAULTS.world, archive: DEFAULTS.archive, sky: DEFAULTS.sky, motion: 'on', night3: 'pixel', view: 'home', topic: null, entry: null, game: null, look: DEFAULT_LOOK, me: false, place: null };
+  const state = V6.state = { world: DEFAULTS.world, archive: DEFAULTS.archive, sky: DEFAULTS.sky, motion: 'on', view: 'home', topic: null, entry: null, game: null, look: DEFAULT_LOOK, me: false, place: null };
   let booted = false, lastWorldView = 'home', backPending = false, cardList = null;
 
   const cleanLook = v => (typeof v === 'string' && /^[A-Za-z0-9._~-]{0,160}$/.test(v) ? v : '');
@@ -215,7 +214,6 @@
       archive: ARCHIVES.indexOf(s.archive) >= 0 ? s.archive : DEFAULTS.archive,
       sky: SKIES.indexOf(s.sky) >= 0 ? s.sky : DEFAULTS.sky,
       motion: s.motion === 'off' ? 'off' : 'on',
-      night3: s.night3 === '3d' ? '3d' : 'pixel',   // the picture of Night Shift (night-game.js)
       view: VIEWS.indexOf(s.view) >= 0 ? s.view : 'home',
       topic: null, entry: null, game: null, place: null,
       look: cleanLook(s.look),
@@ -254,12 +252,12 @@
   }
   function readQuery(search) {
     const q = new URLSearchParams(search || '');
-    return { world: q.get('world'), archive: q.get('archive'), sky: q.get('sky'), motion: q.get('motion'), look: q.get('look'), night3: q.get('shift') };
+    return { world: q.get('world'), archive: q.get('archive'), sky: q.get('sky'), motion: q.get('motion'), look: q.get('look') };
   }
   const hashOf = s => (s.me ? '#me' : '#' + s.view + (s.view === 'games' ? (s.game ? '/' + s.game : '') : (s.place ? '/' + s.place : s.topic ? '/' + s.topic : '') + (s.entry !== null ? ':' + slugOf(s.entry) : '')));
   /* the look is left out of the URL when it is his default; round one's look
      (code '') is written as an empty look= so a reload keeps it */
-  const urlOf = s => location.pathname + '?world=' + s.world + '&archive=' + s.archive + '&sky=' + s.sky + '&motion=' + s.motion + '&shift=' + s.night3 + (s.look !== DEFAULT_LOOK ? '&look=' + encodeURIComponent(s.look) : '') + hashOf(s);
+  const urlOf = s => location.pathname + '?world=' + s.world + '&archive=' + s.archive + '&sky=' + s.sky + '&motion=' + s.motion + (s.look !== DEFAULT_LOOK ? '&look=' + encodeURIComponent(s.look) : '') + hashOf(s);
   /** the room a state shows: the pond's Music, Research, Shared and Build */
   const roomOf = s => (s.view === 'topics' && s.world === 'pond' && s.topic && ROOMS[s.topic] ? ROOMS[s.topic] : null);
   const sceneOf = s => (s.view === 'archive' ? s.archive : s.view === 'games' ? (s.game ? 'game-' + s.game : 'arcade') : trip(s.view) ? s.view : roomOf(s) || s.world);
@@ -272,7 +270,6 @@
     s.world = q.world || saved.world;
     s.archive = q.archive || saved.archive;
     s.sky = q.sky || saved.sky;
-    s.night3 = q.night3 || saved.shift;      // saved as shift since round twelve, when the pixel one became the one it opens in: an old night3 isn't read
     // a link's look= wins; else the visitor's last look; else his (an empty saved
     // look is round two's default, which is his default now)
     s.look = q.look !== null && q.look !== undefined ? q.look : (typeof saved.look === 'string' && saved.look ? saved.look : DEFAULT_LOOK);
@@ -284,7 +281,7 @@
   function remember() {
     const saved = store.get(KEY_VARS) || {};
     // round one's look is '' as a code; kept as 'h0' (the same look) so it is not read back as "no choice"
-    store.set(KEY_VARS, { world: state.world, archive: state.archive, sky: state.sky, motion: saved.motion, shift: state.night3, look: state.look === '' ? 'h0' : state.look });
+    store.set(KEY_VARS, { world: state.world, archive: state.archive, sky: state.sky, motion: saved.motion, look: state.look === '' ? 'h0' : state.look });
   }
   function writeHistory(prev, opts) {
     const url = urlOf(state);

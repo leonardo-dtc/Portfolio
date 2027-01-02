@@ -73,9 +73,6 @@ html.night-finger .night-say { padding-right: 56px; }
 .night-set .night-sub + .opt { margin-top: calc(var(--t) * 5); }
 .night-opt { margin: 0; }
 /* the picture: its name, and the two of them beside it */
-.night-pick { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--t) * 5); }
-.night-set .night-sub + .night-pick { margin-top: calc(var(--t) * 5); }
-.night-pick-l { color: var(--text); }
 .night-opt:disabled { opacity: 1; color: var(--sub); cursor: default; }
 
 /* how to play: who comes where, and what to do about it */
@@ -133,7 +130,7 @@ html.night-finger .night-say { padding-right: 56px; }
 }
 @media (max-height: 520px) {
   .layer--game-night .game-win[data-page="settings"] { top: 8px !important; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
-  .game-win[data-page="settings"] .night-page .game-actions, .night-set .night-sub + .night-pick { margin-top: 0; }
+  .game-win[data-page="settings"] .night-page .game-actions { margin-top: 0; }
 }
 /* a phone on its side */
 @media (max-height: 520px) {
